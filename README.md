@@ -6,6 +6,7 @@
 ## Документы
 - [docs/site-audit.md](docs/site-audit.md) — аудит сайта milaautogroup.com и Google-присутствия, приоритеты
 - [docs/ebay-admin-options.md](docs/ebay-admin-options.md) — варианты простой админки для загрузки запчастей на eBay
+- [docs/parts-inventory-crm.md](docs/parts-inventory-crm.md) — учет запчастей (мини-CRM): сравнение готовых решений и рекомендация
 
 ## Ключевые факты
 - Адрес: 11310 Plano Rd, Suite C, Dallas, TX 75243
