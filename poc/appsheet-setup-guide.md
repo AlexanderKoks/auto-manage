@@ -1,165 +1,139 @@
-# PoC: настройка AppSheet для учета запчастей (пошагово)
+# PoC: настройка AppSheet для учета запчастей (v2, упрощенная)
 
-Время: 30–45 минут при первом знакомстве с AppSheet. Цена: $0 (режим прототипа, до 10 тестовых пользователей).
+Обновлено 7 декабря 2026. Цена: $0 (режим прототипа, до 10 тестовых пользователей).
 
-Таблица-шаблон уже создана в вашем Google Drive: **«Mila Auto — учет запчастей (PoC)»**
-(https://docs.google.com/spreadsheets/d/1lqdg3QDWOJllaPe0KPCNePLykbxy3DCPldJo-nm35vg/edit). Копия: `poc/mila-parts-template.xlsx`.
+Таблица-шаблон v2 в вашем Google Drive: **«Mila Auto — учет запчастей (PoC v2)»**
+https://docs.google.com/spreadsheets/d/1tiqN6YiVLhAjQqXxcaOWM1W_0M6E1D8c-vt4-hXjBeI/edit · копия: `poc/mila-parts-template-v2.xlsx`.
+Старая таблица (v1) больше не нужна. Приложение лучше создать заново из v2 (Extensions → AppSheet → Create an app), так быстрее, чем переделывать v1.
 
-> Названия меню AppSheet иногда меняются. Если пункт называется чуть иначе — ищите по смыслу. Места, в которых я не уверен на 100%, помечены «проверить».
+> Названия меню AppSheet иногда меняются, ищите по смыслу. Неуверенные места помечены «проверить».
 
----
+## Что изменилось в v2
+- Деталь описывается так, как в заголовке eBay: **2023-2025 Kia Sportage Left Driver Side Headlight OEM 92101-DW**. Это и есть набор полей.
+- **Обязательных полей 5:** Марка, Модель, Год от, Название детали, Фото 1. Остальное необязательно.
+- **Заголовок объявления (Title) собирается сам** из полей.
+- **До 10 фото** прямо в форме детали: следующее поле фото появляется, когда заполнено предыдущее.
+- **Совместимость** (подходит к другим машинам) — отдельная таблица Fitments: одна деталь → много строк «марка / модель / годы».
+- Машина-донор, даты покупки и т.п. — необязательны (лист Vehicles можно вообще не подключать для PoC).
 
-## 0. Что в таблице
+Заголовки обязательных колонок в шаблоне — оранжевые, необязательных — серые.
 
-| Лист | Назначение | Ключ |
-|---|---|---|
-| Vehicles | Машины-доноры | VIN |
-| Parts | Детали (главный лист) | PartID |
-| Photos | Дополнительные фото детали (сколько угодно) | PhotoID |
-| Listings | Объявления и продажи (eBay, FB…) | ListingID |
-| Справочник | Списки значений (статусы, состояние, коды деталей) — только для справки | — |
+## Таблицы
 
-Строки с пометкой «ПРИМЕР» нужны, чтобы AppSheet правильно угадал типы колонок. **Удалите их перед демо** (шаг 9).
+| Лист | Зачем | Ключ | В PoC |
+|---|---|---|---|
+| Parts | Детали, фото, заголовок | PartID | обязательно |
+| Fitments | Доп. совместимость | FitmentID | обязательно |
+| Listings | Объявления и цена продажи | ListingID | по желанию |
+| Vehicles | Машины-доноры (прибыль с машины) | VIN | по желанию |
+| Справочник | Списки значений, не подключать | — | — |
 
 ## 1. Создать приложение
-1. Откройте таблицу → меню **Extensions (Расширения) → AppSheet → Create an app**.
-2. AppSheet откроется и создаст приложение из первого листа (Vehicles).
-3. Слева **Data → «+» (Add table)** → выберите эту же таблицу → добавьте листы **Parts**, **Photos**, **Listings**. Лист «Справочник» не добавлять.
+1. Откройте таблицу v2 → **Extensions → AppSheet → Create an app**.
+2. Слева **Data → «+» → Add table → Google Sheets → эта таблица** → добавьте **Fitments** (и при желании Listings, Vehicles). Parts AppSheet подключит сам; если нет — добавьте так же.
 
-## 2. Колонки: Vehicles
-**Data → Vehicles → Columns** (или значок «Edit columns»):
+## 2. Колонки Parts (главное)
 
-| Колонка | Type | Настройки |
-|---|---|---|
-| VIN | Text | Key ✔, Required ✔ |
-| Make, Model | Text | |
-| Year | Number | |
-| PurchaseDate | Date | |
-| PurchasePrice | Price | Display name: «Цена покупки» |
-| Notes | LongText | |
+| Колонка | Type | Required | Настройки |
+|---|---|---|---|
+| PartID | Text | | **Key ✔**, Initial value `UNIQUEID()`, Show ✘ |
+| SKU | Text | | Editable ✘, Initial value: `CONCATENATE(UPPER(LEFT([Make],3)), "-", TEXT(TODAY(),"YYMMDD"), "-", RIGHT([PartID],4))` |
+| Title | Text | | **Label ✔**, Editable ✘, App formula — см. ниже |
+| Make | Text | ✔ | «Марка» |
+| Model | Text | ✔ | «Модель» |
+| YearFrom | Number | ✔ | «Год от» |
+| YearTo | Number | | «Год до» (пусто = один год) |
+| PartName | Enum | ✔ | «Деталь». Values — из листа Справочник (Headlight, Tail Light, Side Mirror…). Включить **Allow other values** |
+| Position | Enum | | «Сторона/позиция»: Left Driver Side, Right Passenger Side, Front, Rear, Front Left, Front Right, Rear Left, Rear Right, Upper, Lower |
+| OEMNumber | Text | | «OEM номер» |
+| Condition | Enum | | Used, New, Seller refurbished, For parts or not working. Initial `"Used"` |
+| Price | Price | | «Цена» |
+| Status | Enum | | Новая, Готова, Выставлена, Продана, Отправлена. Initial `"Новая"` |
+| Photo1 | **Image** | ✔ | «Фото 1 (главное)» |
+| Photo2 … Photo10 | **Image** | | **Show_If** для PhotoN: `ISNOTBLANK([Photo{N-1}])`, например у Photo2: `ISNOTBLANK([Photo1])` |
+| DonorVIN | Text (или Ref → Vehicles, если подключили Vehicles) | | «Машина-донор» |
+| Location | Text | | «Полка» |
+| Notes | LongText | | |
+| AddedBy | Email | | Initial `USEREMAIL()`, Editable ✘, Show ✘ |
+| AddedAt | Date | | Initial `TODAY()`, Editable ✘ |
+| ListedAt, SoldAt | Date | | Show ✘ в форме (заполняются кнопками) |
 
-Добавьте **виртуальные колонки** (кнопка «+ Add virtual column»):
-
-| Имя | Формула (App formula) | Type |
-|---|---|---|
-| Title | `CONCATENATE([Year], " ", [Make], " ", [Model])` | Text, **Label ✔** |
-| PartsCount | `COUNT([Related Parts])` | Number |
-| Revenue | `SUM([Related Parts][Revenue])` | Price |
-| Profit | `[Revenue] - [PurchasePrice]` | Price |
-
-`[Related Parts]` появится сам после шага 3 (когда Parts.VIN станет ссылкой). Если ругается — сначала сделайте шаг 3, потом вернитесь.
-
-## 3. Колонки: Parts
-
-| Колонка | Type | Настройки |
-|---|---|---|
-| PartID | Text | Key ✔, Initial value: `UNIQUEID()`, Show ✘ |
-| SKU | Text | Label ✔, Editable ✘, Initial value — см. ниже |
-| VIN | **Ref** → Vehicles | Required ✔, Display name «Машина-донор» |
-| PartName | Text | Required ✔, «Название» |
-| PartCode | Enum | Values: ENG, TRN, ALT, STR, HDL, TLL, DOR, BMP, MIR, ECU, ABS, WHL, SUS, INT, OTH. Required ✔ |
-| OEMNumber | Text | «OEM номер» |
-| Brand | Text | |
-| Condition | Enum | Новое, Отличное, Хорошее, Удовлетворительное, На запчасти |
-| Location | Text | «Полка» |
-| Price | Price | «Цена» |
-| Status | Enum | Новая, Сфотографирована, Готова, Выставлена, Продана, Отправлена. Initial value: `"Новая"` |
-| MainPhoto | **Image** | «Главное фото», Required ✔ |
-| LabelPhoto | **Image** | «Фото бирки» |
-| Notes | LongText | |
-| AddedBy | Email | Initial value: `USEREMAIL()`, Editable ✘ |
-| AddedAt | Date | Initial value: `TODAY()`, Editable ✘ |
-| ListedAt, SoldAt | Date | |
-
-**SKU** (Initial value):
+**Title** (App formula):
 ```
 CONCATENATE(
-  RIGHT([VIN], 6), "-", [PartCode], "-",
-  RIGHT(CONCATENATE("0", COUNT(SELECT(Parts[PartID],
-    AND([VIN] = [_THISROW].[VIN], [PartCode] = [_THISROW].[PartCode]))) + 1), 2)
+  [YearFrom],
+  IF(AND(ISNOTBLANK([YearTo]), [YearTo] <> [YearFrom]), CONCATENATE("-", [YearTo]), ""),
+  " ", [Make], " ", [Model],
+  IF(ISNOTBLANK([Position]), CONCATENATE(" ", [Position]), ""),
+  " ", [PartName],
+  IF(ISNOTBLANK([OEMNumber]), CONCATENATE(" OEM ", [OEMNumber]), "")
 )
 ```
-Получится `00001A-ALT-01`. Проверить: SKU должен обновиться в форме после выбора машины и кода. Если остается пустым — поставьте Editable ✔, чтобы видеть и при необходимости поправить вручную.
+Результат: `2023-2025 Kia Sportage Left Driver Side Headlight OEM 92101-DW`.
 
-**Виртуальная колонка** Revenue (Price): `SUM([Related Listings][SoldPrice]) - SUM([Related Listings][Fees])`.
+**Лимит eBay — 80 символов в заголовке.** Добавьте виртуальную колонку `TitleLength` = `LEN([Title])` и Format rule: если `LEN([Title]) > 80` — красный. Проверить: при длинных названиях может понадобиться сокращать Position (например «Left» вместо «Left Driver Side»).
 
-## 4. Колонки: Photos и Listings
+Почему 10 колонок фото, а не отдельная таблица фото: Сергей снимает все фото в одной форме, без перехода в подформы. Для eBay это массив до 10 ссылок — сопоставляется один к одному. Если когда-то понадобится больше 10 — вынесем в отдельную таблицу, данные переносятся скриптом.
 
-**Photos**
+## 3. Колонки Fitments (совместимость)
 
-| Колонка | Type | Настройки |
-|---|---|---|
-| PhotoID | Text | Key ✔, Initial value `UNIQUEID()`, Show ✘ |
-| PartID | Ref → Parts | **Is a part of ✔** (фото создаются прямо внутри карточки детали) |
-| Image | Image | Required ✔ |
-| SortOrder | Number | |
-| AddedAt | DateTime | Initial value `NOW()` |
+| Колонка | Type | Required | Настройки |
+|---|---|---|---|
+| FitmentID | Text | | Key ✔, Initial `UNIQUEID()`, Show ✘ |
+| PartID | Ref → Parts | ✔ | **Is a part of ✔** |
+| Make | Text | ✔ | Initial value: `[PartID].[Make]` |
+| Model | Text | ✔ | |
+| YearFrom | Number | ✔ | |
+| YearTo | Number | | |
+| Notes | Text | | двигатель/комплектация, если важно |
 
-**Listings**
+Благодаря «Is a part of» в форме детали появится блок **Fitments → New**: Сергей добавляет «BMW / 5 Series / 2017 / 2020» прямо при создании детали.
 
-| Колонка | Type | Настройки |
-|---|---|---|
-| ListingID | Text | Key ✔, Initial value `UNIQUEID()`, Show ✘ |
-| PartID | Ref → Parts | Is a part of ✔ |
-| Platform | Enum | eBay, Facebook, Другое. Initial `"eBay"` |
-| ItemNumber | Text | «Номер объявления» |
-| ListPrice | Price | |
-| ListedAt | Date | Initial `TODAY()` |
-| SoldPrice, Fees | Price | |
-| SoldAt | Date | |
+В Parts AppSheet сам создаст виртуальную колонку `Related Fitments`. Для удобства добавьте виртуальную колонку `FitsAlso`:
+```
+TEXT(SELECT(Fitments[Model], [PartID] = [_THISROW].[PartID]))
+```
 
-Фото, снятые в приложении, AppSheet сам сохраняет в папку приложения на вашем Google Drive, а в таблицу пишет путь к файлу. Раскладывать руками ничего не нужно.
+**Важно про eBay:** с октября 2025 у eBay работает Fitment Plus — если в объявлении указан бренд и OEM номер, eBay сам подбирает совместимые машины. Поэтому Fitments заполнять **только когда номера нет или Сергей точно знает доп. совместимость**. Не нужно вбивать вручную все модели — это долго и источник ошибок. При интеграции с eBay каждая строка Fitments превратится в строки Compatibility (Year / Make / Model) с раскрытием диапазона лет.
 
-## 5. Срезы (фильтры)
-**Data → Slices → New slice** на таблице Parts:
+## 4. Listings и Vehicles (по желанию)
+- **Listings:** ListingID (Key, `UNIQUEID()`), PartID (Ref → Parts, Is a part of ✔), Platform (Enum: eBay, Facebook, Другое; Initial `"eBay"`), ItemNumber, ListPrice, ListedAt (`TODAY()`), SoldPrice, Fees, SoldAt.
+- **Vehicles:** VIN (Key), Make, Model, Year, PurchasePrice — все необязательные кроме VIN. Если подключили, сделайте Parts.DonorVIN типом Ref → Vehicles.
 
-| Slice | Row filter condition |
+## 5. Фильтры (Slices) на Parts
+| Slice | Условие |
 |---|---|
 | Parts_Ready | `[Status] = "Готова"` |
 | Parts_Listed | `[Status] = "Выставлена"` |
 | Parts_Sold | `IN([Status], {"Продана", "Отправлена"})` |
 
-## 6. Кнопки-действия (Actions) для Parts
-**Actions → New action**, тип «Data: set the values of some columns in this row»:
+## 6. Кнопки (Actions) на Parts
+Тип «Data: set the values of some columns in this row», Position: Prominent.
 
-| Кнопка | Что ставит | Показывать, если (Only if) |
+| Кнопка | Что ставит | Показывать, если |
 |---|---|---|
-| Готова | Status = `"Готова"` | `IN([Status], {"Новая", "Сфотографирована"})` |
+| Готова | Status = `"Готова"` | `[Status] = "Новая"` |
 | Выставлено | Status = `"Выставлена"`, ListedAt = `TODAY()` | `[Status] = "Готова"` |
 | Продано | Status = `"Продана"`, SoldAt = `TODAY()` | `[Status] = "Выставлена"` |
 
-Position: «Prominent», чтобы кнопки были крупными в карточке.
-
-## 7. Экраны (Views)
-**UX → Views → New view**:
-
+## 7. Экраны (UX → Views)
 | Экран | Данные | Тип | Настройки |
 |---|---|---|---|
-| Запчасти | Parts | Deck | Main image: MainPhoto, Primary: PartName, Secondary: SKU. Sort: AddedAt ↓. Group by: Status |
-| Готовы | Parts_Ready | Deck | для Карена: что выставить |
+| Запчасти | Parts | Deck | Main image: Photo1, Primary: Title, Secondary: Price. Sort: AddedAt ↓. Group by: Status |
+| Готовы | Parts_Ready | Deck | для Карена |
 | Выставлены | Parts_Listed | Deck | |
 | Проданы | Parts_Sold | Deck | |
-| Машины | Vehicles | Deck | Primary: Title, Secondary: Profit |
 
-Форма добавления детали создается автоматически (кнопка «+» на экране «Запчасти»). В **Parts_Form** выставьте порядок полей: Машина-донор → Главное фото → Фото бирки → Название → Код → OEM → Состояние → Полка → Цена.
-
-**Цвет статусов:** UX → Format rules → правило на Parts: если `[Status] = "Готова"` — оранжевый, `"Выставлена"` — синий, `"Продана"` — зеленый.
+**Порядок полей в форме (Parts_Form → Column order):** Photo1…Photo10 → Make → Model → YearFrom → YearTo → PartName → Position → OEMNumber → Condition → Price → Fitments → Location → Notes.
+Фото первыми — Сергей сначала снимает, потом заполняет, глядя на деталь.
 
 ## 8. Пользователи
-1. Справа вверху **Share** → добавьте Google-почты Карена и Сергея. В прототипе — до 10 тестовых пользователей.
-2. Они получат письмо со ссылкой. Открыть можно в браузере телефона или в приложении **AppSheet** (App Store / Google Play), войдя под своим Google-аккаунтом.
-3. Ярлык на главный экран: в браузере «Поделиться → На экран Домой».
+**Share** → почты Карена и Сергея. Они открывают ссылку в браузере телефона или в приложении **AppSheet** (App Store / Google Play) под своим Google-аккаунтом.
 
-Проверить: если Сергей видит только «Сохранить» и не может удалять — это нормально. Права можно ограничить в **Security → Table → Updates allowed** (например, Сергею запретить Delete).
+## 9. Перед демо
+1. Удалите строки «ПРИМЕР» на всех листах (заголовки не трогать).
+2. Сергей вносит 10–15 реальных деталей.
+3. Проверьте длину заголовков (≤ 80) и что фото открываются.
 
-## 9. Подготовка к демо
-1. В таблице удалите все строки «ПРИМЕР» на листах Vehicles, Parts, Listings (заголовки не трогать).
-2. Добавьте одну реальную машину-донора.
-3. Сергей вносит 10–15 реальных деталей с телефона (тест камеры и скорости).
-4. 2–3 детали проведите по статусам до «Продана» с Listing и ценой — тогда на экране «Машины» появится прибыль.
-
-## 10. Что будет после PoC (если понравится)
-- Переход в рабочий режим: тариф AppSheet (Starter ~$5 / Core ~$10 за пользователя в месяц) или Google Workspace, где Core обычно включен.
-- Интеграция с eBay API (создание объявления из статуса «Готова», автостатус «Продана»).
-- AI: распознавание номера детали по фото бирки.
-- Структура таблиц менять не придется.
+## После PoC
+Интеграция с eBay API: Title → заголовок, Photo1–10 → фото, OEMNumber + Make → Fitment Plus, Fitments → Compatibility, Condition → condition ID. Структура таблиц уже под это.
