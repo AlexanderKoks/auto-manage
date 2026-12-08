@@ -5,10 +5,10 @@
  * Models is a small reference tab, one row per car model (not per part):
  *   Make, Model, BodyStyle (Sedan/SUV/Truck/Coupe/...), Model3D (optional own 3D file), YearFrom, YearTo
  * Swap the source, keep the UI:
- *   SnapshotSource  - static JSON file (this demo)
- *   AppsScriptSource - Apps Script Web App that returns ONLY public columns
- *                      and public statuses (never expose the raw sheet)
- *   later: ApiSource - REST endpoint over Postgres/Supabase, same contract
+ *   SnapshotSource - static JSON file (claude.ai demo, fallback)
+ *   ApiSource      - our /api/parts (Vercel function -> Apps Script Web App, public columns only;
+ *                    never expose the raw sheet). Later the same endpoint can read Postgres.
+ *   SiteSource     - what the site uses: ApiSource, falls back to the snapshot, can add demo samples.
  */
 (function (global) {
   'use strict';
@@ -35,6 +35,11 @@
 
   const num = v => { const n = Number(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : null; };
   const str = v => String(v ?? '').trim();
+  const norm = s => str(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  // Same rule as the AppSheet Title formula, for rows where Title is still empty.
+  const autoTitle = (r, b) => [b.yearFrom ? b.yearFrom + (b.yearTo && b.yearTo !== b.yearFrom ? '-' + b.yearTo : '') : '',
+    b.make, b.model, str(r.Position), str(r.PartName), str(r.TitleExtra)].filter(Boolean).join(' ');
 
   // Sheet row -> public Part DTO. The only place that knows sheet column names.
   function mapSheet(raw) {
@@ -55,7 +60,7 @@
       const photos = [];
       for (let i = 1; i <= 10; i++) { const p = str(r['Photo' + i]); if (p) photos.push(p); }
       parts.push({
-        id: str(r.PartID), sku: str(r.SKU), title: str(r.Title),
+        id: str(r.PartID), sku: str(r.SKU), title: str(r.Title) || autoTitle(r, base),
         partName: str(r.PartName), position: str(r.Position), oem: str(r.OEMNumber),
         brand: str(r.Manufacturer), partslink: str(r.PartslinkNumber), demo: /^(true|1|yes)$/i.test(str(r.IsDemo)),
         condition: str(r.Condition) || 'Used', price: num(r.Price), availability,
@@ -83,17 +88,50 @@
     }
   }
 
-  // Not used in the demo (artifact pages cannot call other hosts). For the real site.
-  class AppsScriptSource {
-    constructor(endpoint) { this.endpoint = endpoint; }
+  // Our API (/api/parts). Same {parts, fitments, models} shape, public columns only, photos as URLs.
+  class ApiSource {
+    constructor(endpoint, timeoutMs) { this.endpoint = endpoint; this.timeoutMs = timeoutMs || 12000; }
     async load() {
-      const res = await fetch(this.endpoint + '?view=public');
-      if (!res.ok) throw new Error('API HTTP ' + res.status);
-      return res.json(); // same {parts, fitments} shape, public columns only
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), this.timeoutMs);
+      try {
+        const res = await fetch(this.endpoint, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('API HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data.parts)) throw new Error('API answer has no parts');
+        return data;
+      } finally { clearTimeout(t); }
     }
   }
 
-  const norm = s => str(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  // Demo samples (IsDemo) from the snapshot go after the live rows; live rows always win.
+  function withSamples(live, snap) {
+    const ids = new Set(live.parts.map(p => str(p.PartID)));
+    const samples = (snap.parts || []).filter(p => /^(true|1|yes)$/i.test(str(p.IsDemo)) && !ids.has(str(p.PartID)));
+    const sampleIds = new Set(samples.map(p => str(p.PartID)));
+    const key = m => norm(m.Make) + '|' + norm(m.Model) + '|' + str(m.YearFrom);
+    const liveModels = live.models || [], have = new Set(liveModels.map(key));
+    return Object.assign({}, live, {
+      parts: live.parts.concat(samples),
+      fitments: (live.fitments || []).concat((snap.fitments || []).filter(f => sampleIds.has(str(f.PartID)))),
+      models: liveModels.concat((snap.models || []).filter(m => !have.has(key(m))))
+    });
+  }
+
+  class SiteSource {
+    constructor(cfg = {}) {
+      this.cfg = cfg; this.snapshot = new SnapshotSource(cfg.snapshot || 'data/sheet-snapshot.json');
+      this.mode = 'snapshot'; this.generatedAt = '';
+    }
+    async load() {
+      if (!this.cfg.api) return this.snapshot.load();
+      let live;
+      try { live = await new ApiSource(this.cfg.api, this.cfg.timeoutMs).load(); }
+      catch (e) { console.warn('[MilaData] live data unavailable, showing the snapshot:', e.message); return this.snapshot.load(); }
+      this.mode = 'live'; this.generatedAt = str(live.generatedAt);
+      if (!this.cfg.includeSamples) return live;
+      try { return withSamples(live, await this.snapshot.load()); } catch (e) { return live; }
+    }
+  }
 
   class PartsRepository {
     constructor(source) { this.source = source; this.parts = []; this.models = []; }
@@ -164,5 +202,5 @@
     counts(list, key) { const c = {}; for (const p of list) c[p[key]] = (c[p[key]] || 0) + 1; return c; }
   }
 
-  global.MilaData = { PartsRepository, SnapshotSource, AppsScriptSource, mapSheet, mapModels, categoryLabel, CATEGORIES };
+  global.MilaData = { PartsRepository, SnapshotSource, ApiSource, SiteSource, withSamples, mapSheet, mapModels, categoryLabel, CATEGORIES };
 })(window);

@@ -1,5 +1,5 @@
 {
-const { PartsRepository, SnapshotSource, categoryLabel, CATEGORIES } = window.MilaData;
+const { PartsRepository, SiteSource, categoryLabel, CATEGORIES } = window.MilaData;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => n == null ? 'Call' : '$' + n.toLocaleString('en-US');
@@ -20,7 +20,8 @@ const ICON = {
 };
 const drawn = (cat, big) => `<svg viewBox="0 0 120 92" width="${big ? '70%' : '78%'}" role="img" aria-label="Photo coming soon"><g>${ICON[cat] || ICON.other}</g><rect x="8" y="70" width="104" height="13" rx="2" fill="#1d1f22"/><text x="60" y="79.5" text-anchor="middle" font-family="Saira Semi Condensed,sans-serif" font-size="7" font-weight="800" font-style="italic" fill="#e1141c">MILA <tspan fill="#fff" font-style="normal" font-weight="600">AUTO PARTS</tspan></text></svg>`;
 
-const repo = new PartsRepository(new SnapshotSource('data/sheet-snapshot.json'));
+const source = new SiteSource(window.MILA_CONFIG || {});
+const repo = new PartsRepository(source);
 const st = Object.assign({ vehicle: { make: '', model: '', year: null }, text: '', categories: [], conditions: [], maxPrice: null, includeSold: false, sort: 'newest' }, store.get('mila.filters', {}));
 const save = () => store.set('mila.filters', { vehicle: st.vehicle, sort: st.sort });
 const vText = v => [v.year, v.make, v.model].filter(Boolean).join(' ');
@@ -175,6 +176,10 @@ repo.init().then(() => {
   $('#sort').value = st.sort;
   const n = repo.parts.filter(p => p.availability === 'available').length;
   $('#heroCount').textContent = n + ' parts in stock';
+  const t = source.generatedAt && new Date(source.generatedAt);
+  $('#dataNote').textContent = source.mode === 'live'
+    ? 'Live inventory' + (t && !isNaN(t) ? ' · updated ' + t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '')
+    : 'UI concept · sample data';
   window.MilaApp = { repo, st, openPart, drawn };
   document.dispatchEvent(new Event('mila:ready'));
   fillFinder(); render(); route();
