@@ -13,11 +13,8 @@
 (function (global) {
   'use strict';
 
-  // Sheet status -> public availability. Anything not listed stays private.
-  const PUBLIC_STATUS = {
-    'Выставлена': 'available', 'Готова': 'available', 'Listed': 'available', 'Ready': 'available',
-    'Продана': 'sold', 'Отправлена': 'sold', 'Sold': 'sold', 'Shipped': 'sold'
-  };
+  // Sheet status -> public availability. Anything not listed (Draft) stays private.
+  const PUBLIC_STATUS = { Ready: 'available', Listed: 'available', Sold: 'sold', Shipped: 'sold' };
 
   const CATEGORIES = [
     ['engine', 'Engine & turbo', ['Turbocharger', 'Engine', 'Transmission', 'Throttle']],

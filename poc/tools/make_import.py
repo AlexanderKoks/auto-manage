@@ -15,17 +15,17 @@ NEW = ['Manufacturer', 'PartslinkNumber', 'TitleExtra', 'DiagramURL']
 REQ = {'Make', 'Model', 'YearFrom', 'PartName', 'Photo1'}
 
 # Per-part decisions for the import (differs from the demo snapshot on purpose:
-# rows with blocking gaps go in as "Новая" so they stay hidden from the public catalog).
+# rows with blocking gaps go in as "Draft" so they stay hidden from the public catalog).
 EXTRA = {
-    'r01': dict(TitleExtra='', Status='Готова'),
-    'r02': dict(TitleExtra='Black', Status='Новая'),
-    'r03': dict(TitleExtra='', Status='Готова'),
-    'r04': dict(TitleExtra='Black', Status='Готова'),
-    'r05': dict(TitleExtra='', Status='Готова'),
-    'r06': dict(TitleExtra='', Status='Новая'),
-    'r07': dict(TitleExtra='', Status='Новая'),
-    'r08': dict(TitleExtra='', Status='Готова'),
-    'r09': dict(TitleExtra='Halogen', Status='Готова'),
+    'r01': dict(TitleExtra='', Status='Ready'),
+    'r02': dict(TitleExtra='Black', Status='Draft'),
+    'r03': dict(TitleExtra='', Status='Ready'),
+    'r04': dict(TitleExtra='Black', Status='Ready'),
+    'r05': dict(TitleExtra='', Status='Ready'),
+    'r06': dict(TitleExtra='', Status='Draft'),
+    'r07': dict(TitleExtra='', Status='Draft'),
+    'r08': dict(TitleExtra='', Status='Ready'),
+    'r09': dict(TitleExtra='Halogen', Status='Ready'),
 }
 NOTES = {
     'r01': 'Minor scratches. Uncertain: new or used? sedan or coupe?',
@@ -246,9 +246,9 @@ ws5.column_dimensions['A'].width = 140
 wb.move_sheet('Как импортировать', offset=-4)
 wb.active = 0
 
-MODELS = [('Honda','Civic','Sedan','',2012,2015,'Civic этих лет бывает и купе: если деталь купе, добавьте отдельную строку'),
+MODELS = [('Honda','Civic','Sedan','',2012,2015,'Civic of these years also came as a coupe: add a separate row if needed'),
           ('Volkswagen','Atlas','SUV','','','',''),('Volkswagen','Atlas Cross Sport','SUV','','','',''),
-          ('Audi','Q5','SUV','','','',''),('Audi','A3','Sedan','','','','У A3 есть и Sportback (Hatchback)'),
+          ('Audi','Q5','SUV','','','',''),('Audi','A3','Sedan','','','','A3 also came as a Sportback (Hatchback)'),
           ('Kia','Optima','Sedan','','','',''),('Dodge','Challenger','Coupe','','','',''),
           ('Kia','Sportage','SUV','','','',''),('Nissan','Rogue','SUV','','','','')]
 ws6 = wb.create_sheet('Models (новый лист)')

@@ -18,6 +18,8 @@ https://docs.google.com/spreadsheets/d/1tiqN6YiVLhAjQqXxcaOWM1W_0M6E1D8c-vt4-hXj
 
 Заголовки обязательных колонок в шаблоне — оранжевые, необязательных — серые.
 
+> Всё содержимое приложения, таблицы и сайта на английском: значения, статусы, названия экранов и кнопок. Русский только в этом гайде.
+
 ## Таблицы
 
 | Лист | Зачем | Ключ | В PoC |
@@ -48,7 +50,7 @@ https://docs.google.com/spreadsheets/d/1tiqN6YiVLhAjQqXxcaOWM1W_0M6E1D8c-vt4-hXj
 | OEMNumber | Text | | «OEM номер» |
 | Condition | Enum | | Used, New, Seller refurbished, For parts or not working. Initial `"Used"` |
 | Price | Price | | «Цена» |
-| Status | Enum | | Новая, Готова, Выставлена, Продана, Отправлена. Initial `"Новая"` |
+| Status | Enum | | Draft, Ready, Listed, Sold, Shipped. Initial `"Draft"` |
 | Photo1 | **Image** | ✔ | «Фото 1 (главное)» |
 | Photo2 … Photo10 | **Image** | | **Show_If** для PhotoN: `ISNOTBLANK([Photo{N-1}])`, например у Photo2: `ISNOTBLANK([Photo1])` |
 | DonorVIN | Text (или Ref → Vehicles, если подключили Vehicles) | | «Машина-донор» |
@@ -97,32 +99,32 @@ TEXT(SELECT(Fitments[Model], [PartID] = [_THISROW].[PartID]))
 **Важно про eBay:** с октября 2025 у eBay работает Fitment Plus — если в объявлении указан бренд и OEM номер, eBay сам подбирает совместимые машины. Поэтому Fitments заполнять **только когда номера нет или Сергей точно знает доп. совместимость**. Не нужно вбивать вручную все модели — это долго и источник ошибок. При интеграции с eBay каждая строка Fitments превратится в строки Compatibility (Year / Make / Model) с раскрытием диапазона лет.
 
 ## 4. Listings и Vehicles (по желанию)
-- **Listings:** ListingID (Key, `UNIQUEID()`), PartID (Ref → Parts, Is a part of ✔), Platform (Enum: eBay, Facebook, Другое; Initial `"eBay"`), ItemNumber, ListPrice, ListedAt (`TODAY()`), SoldPrice, Fees, SoldAt.
+- **Listings:** ListingID (Key, `UNIQUEID()`), PartID (Ref → Parts, Is a part of ✔), Platform (Enum: eBay, Facebook, Other; Initial `"eBay"`), ItemNumber, ListPrice, ListedAt (`TODAY()`), SoldPrice, Fees, SoldAt.
 - **Vehicles:** VIN (Key), Make, Model, Year, PurchasePrice — все необязательные кроме VIN. Если подключили, сделайте Parts.DonorVIN типом Ref → Vehicles.
 
 ## 5. Фильтры (Slices) на Parts
 | Slice | Условие |
 |---|---|
-| Parts_Ready | `[Status] = "Готова"` |
-| Parts_Listed | `[Status] = "Выставлена"` |
-| Parts_Sold | `IN([Status], {"Продана", "Отправлена"})` |
+| Parts_Ready | `[Status] = "Ready"` |
+| Parts_Listed | `[Status] = "Listed"` |
+| Parts_Sold | `IN([Status], {"Sold", "Shipped"})` |
 
 ## 6. Кнопки (Actions) на Parts
 Тип «Data: set the values of some columns in this row», Position: Prominent.
 
 | Кнопка | Что ставит | Показывать, если |
 |---|---|---|
-| Готова | Status = `"Готова"` | `[Status] = "Новая"` |
-| Выставлено | Status = `"Выставлена"`, ListedAt = `TODAY()` | `[Status] = "Готова"` |
-| Продано | Status = `"Продана"`, SoldAt = `TODAY()` | `[Status] = "Выставлена"` |
+| Ready | Status = `"Ready"` | `[Status] = "Draft"` |
+| Listed | Status = `"Listed"`, ListedAt = `TODAY()` | `[Status] = "Ready"` |
+| Sold | Status = `"Sold"`, SoldAt = `TODAY()` | `[Status] = "Listed"` |
 
 ## 7. Экраны (UX → Views)
 | Экран | Данные | Тип | Настройки |
 |---|---|---|---|
-| Запчасти | Parts | Deck | Main image: Photo1, Primary: Title, Secondary: Price. Sort: AddedAt ↓. Group by: Status |
-| Готовы | Parts_Ready | Deck | для Карена |
-| Выставлены | Parts_Listed | Deck | |
-| Проданы | Parts_Sold | Deck | |
+| Parts | Parts | Deck | Main image: Photo1, Primary: Title, Secondary: Price. Sort: AddedAt ↓. Group by: Status |
+| Ready | Parts_Ready | Deck | для Карена |
+| Listed | Parts_Listed | Deck | |
+| Sold | Parts_Sold | Deck | |
 
 **Порядок полей в форме (Parts_Form → Column order):** Photo1…Photo10 → Make → Model → YearFrom → YearTo → PartName → Position → OEMNumber → Condition → Price → Fitments → Location → Notes.
 Фото первыми — Сергей сначала снимает, потом заполняет, глядя на деталь.

@@ -37,6 +37,13 @@ const PARTS = {json.dumps(out, ensure_ascii=False, indent=1)};
 const FITMENTS = {json.dumps(F, ensure_ascii=False, indent=1)};
 const MODELS = {json.dumps(M, ensure_ascii=False)};
 
+// Sheet content is English only. Old Russian values from the first template are translated in place.
+const STATUS_EN = {{ 'Новая': 'Draft', 'Готова': 'Ready', 'Выставлена': 'Listed', 'Продана': 'Sold', 'Отправлена': 'Shipped' }};
+const TEXT_EN = {{
+  'ПРИМЕР — удалить': 'SAMPLE - delete', 'ПРИМЕР: проверить по каталогу': 'SAMPLE: check the catalog',
+  'ПРИМЕР — необязательный лист: машины-доноры': 'SAMPLE - optional sheet: donor cars', 'PartName (подсказки)': 'PartName (suggestions)'
+}};
+
 function importOne() {{ run_(PARTS.slice(0, 1), []); }}
 function importAll() {{ run_(PARTS, FITMENTS); }}
 
@@ -45,14 +52,31 @@ function run_(parts, fitments) {{
   const sh = ss.getSheetByName('Parts');
   if (!sh) throw new Error('Sheet "Parts" not found');
   ensureColumns_(sh, NEW_PART_COLS);
+  const translated = toEnglish_(ss);
   const added = appendByKey_(sh, 'PartID', parts.map(p => Object.assign({{}}, p, {{ AddedAt: new Date(p.AddedAt + 'T12:00:00') }})));
   const fsh = ss.getSheetByName('Fitments');
   const addedF = fitments.length && fsh ? appendByKey_(fsh, 'FitmentID', fitments) : 0;
   const addedM = upsertModels_(ss);
   SpreadsheetApp.flush();
-  const msg = `Parts added: ${{added}}, fitments added: ${{addedF}}, models added: ${{addedM}}`;
+  const msg = `Parts added: ${{added}}, fitments added: ${{addedF}}, models added: ${{addedM}}, cells translated: ${{translated}}`;
   Logger.log(msg);
   try {{ ss.toast(msg, 'Mila import', 8); }} catch (e) {{}}
+}}
+
+// Status columns: Russian -> English statuses; any cell: known Russian sample texts -> English.
+// Only changed cells are written, so formulas elsewhere stay untouched. Sheet tabs are not renamed.
+function toEnglish_(ss) {{
+  let n = 0;
+  ss.getSheets().forEach(sh => {{
+    if (sh.getLastRow() < 1 || sh.getLastColumn() < 1) return;
+    const vals = sh.getDataRange().getValues(), head = vals[0].map(String);
+    vals.forEach((row, r) => row.forEach((v, c) => {{
+      const t = String(v).trim();
+      const en = (r > 0 && head[c] === 'Status' && STATUS_EN[t]) || TEXT_EN[t];
+      if (en) {{ sh.getRange(r + 1, c + 1).setValue(en); n++; }}
+    }}));
+  }});
+  return n;
 }}
 
 // add missing columns to the right of the header, keeping existing order (AppSheet: Regenerate structure afterwards)

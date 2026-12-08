@@ -23,7 +23,7 @@ const PARTS = [
   "Position": "Front Left",
   "Condition": "Used",
   "Price": 110,
-  "Status": "Готова",
+  "Status": "Ready",
   "Notes": "Minor scratches. Uncertain: new or used? sedan or coupe?",
   "Manufacturer": "Tong Yang",
   "PartslinkNumber": "HO1240181",
@@ -44,7 +44,7 @@ const PARTS = [
   "OEMNumber": "3CM8537189B9",
   "Condition": "New",
   "Price": 55,
-  "Status": "Новая",
+  "Status": "Draft",
   "Notes": "No own photos yet. Years needed.",
   "TitleExtra": "Black",
   "AddedAt": "2026-12-08"
@@ -61,7 +61,7 @@ const PARTS = [
   "Position": "Front Right",
   "Condition": "New",
   "Price": 150,
-  "Status": "Готова",
+  "Status": "Ready",
   "Notes": "Price OBO (Best Offer). Label: AD Q5 09-17 FENDER. MPN 99C82R.",
   "Manufacturer": "Gordon",
   "PartslinkNumber": "AU1241122",
@@ -84,7 +84,7 @@ const PARTS = [
   "Position": "Front Right",
   "Condition": "Used",
   "Price": 25,
-  "Status": "Готова",
+  "Status": "Ready",
   "Notes": "Mold marks YC-55-R, GZ.D195 R (not a part number). May fit 2015-2016 - to verify.",
   "TitleExtra": "Black",
   "Photo1": "Parts_Images/2015 Audi A3/WhatsApp Image 2026-12-08 at 7.53.16 AM.jpeg",
@@ -103,7 +103,7 @@ const PARTS = [
   "Position": "Front Left",
   "Condition": "Used",
   "Price": 55,
-  "Status": "Готова",
+  "Status": "Ready",
   "Notes": "Housing marking 92303-D5, full OEM not visible.",
   "Photo1": "Parts_Images/2019-2020 Kia Optima/WhatsApp Image 2026-12-08 at 8.21.54 AM.jpeg",
   "Photo2": "Parts_Images/2019-2020 Kia Optima/WhatsApp Image 2026-12-08 at 8.21.54 AM (1).jpeg",
@@ -120,7 +120,7 @@ const PARTS = [
   "OEMNumber": "06F133062AG",
   "Condition": "Used",
   "Price": 65,
-  "Status": "Новая",
+  "Status": "Draft",
   "Notes": "Continental A2C82494100, dated 09.09.19.",
   "Manufacturer": "Continental",
   "Photo1": "Parts_Images/VW Audi 2.0T/WhatsApp Image 2026-12-08 at 8.25.14 AM (1).jpeg",
@@ -139,7 +139,7 @@ const PARTS = [
   "Position": "Center",
   "OEMNumber": "68184348AH",
   "Condition": "Used",
-  "Status": "Новая",
+  "Status": "Draft",
   "Manufacturer": "Mopar",
   "Photo1": "Parts_Images/2015-2023 Dodge Challenger/WhatsApp Image 2026-12-08 at 8.28.14 AM.jpeg",
   "Photo2": "Parts_Images/2015-2023 Dodge Challenger/WhatsApp Image 2026-12-08 at 8.28.14 AM (1).jpeg",
@@ -161,7 +161,7 @@ const PARTS = [
   "OEMNumber": "92101-DW",
   "Condition": "Used",
   "Price": 220,
-  "Status": "Готова",
+  "Status": "Ready",
   "Notes": "Scratched - add a real photo of the scratches.",
   "Photo1": "Parts_Images/2023-2025 Kia Sportage/WhatsApp Image 2026-12-08 at 8.32.36 AM.jpeg",
   "DiagramURL": "Parts_Images/2023-2025 Kia Sportage/WhatsApp Image 2026-12-08 at 8.32.36 AM (1).jpeg",
@@ -179,7 +179,7 @@ const PARTS = [
   "Position": "Left Driver Side",
   "Condition": "Used",
   "Price": 65,
-  "Status": "Готова",
+  "Status": "Ready",
   "Notes": "Halogen version (not LED, not Rogue Sport).",
   "TitleExtra": "Halogen",
   "Photo1": "Parts_Images/2017-2019 Nissan Rogue/WhatsApp Image 2026-12-08 at 8.37.31 AM.jpeg",
@@ -204,7 +204,14 @@ const FITMENTS = [
   "Notes": "list exact models"
  }
 ];
-const MODELS = [["Honda", "Civic", "Sedan", "", 2012, 2015, "Civic этих лет бывает и купе: если деталь купе, добавьте отдельную строку"], ["Volkswagen", "Atlas", "SUV", "", "", "", ""], ["Volkswagen", "Atlas Cross Sport", "SUV", "", "", "", ""], ["Audi", "Q5", "SUV", "", "", "", ""], ["Audi", "A3", "Sedan", "", "", "", "У A3 есть и Sportback (Hatchback)"], ["Kia", "Optima", "Sedan", "", "", "", ""], ["Dodge", "Challenger", "Coupe", "", "", "", ""], ["Kia", "Sportage", "SUV", "", "", "", ""], ["Nissan", "Rogue", "SUV", "", "", "", ""]];
+const MODELS = [["Honda", "Civic", "Sedan", "", 2012, 2015, "Civic of these years also came as a coupe: add a separate row if needed"], ["Volkswagen", "Atlas", "SUV", "", "", "", ""], ["Volkswagen", "Atlas Cross Sport", "SUV", "", "", "", ""], ["Audi", "Q5", "SUV", "", "", "", ""], ["Audi", "A3", "Sedan", "", "", "", "A3 also came as a Sportback (Hatchback)"], ["Kia", "Optima", "Sedan", "", "", "", ""], ["Dodge", "Challenger", "Coupe", "", "", "", ""], ["Kia", "Sportage", "SUV", "", "", "", ""], ["Nissan", "Rogue", "SUV", "", "", "", ""]];
+
+// Sheet content is English only. Old Russian values from the first template are translated in place.
+const STATUS_EN = { 'Новая': 'Draft', 'Готова': 'Ready', 'Выставлена': 'Listed', 'Продана': 'Sold', 'Отправлена': 'Shipped' };
+const TEXT_EN = {
+  'ПРИМЕР — удалить': 'SAMPLE - delete', 'ПРИМЕР: проверить по каталогу': 'SAMPLE: check the catalog',
+  'ПРИМЕР — необязательный лист: машины-доноры': 'SAMPLE - optional sheet: donor cars', 'PartName (подсказки)': 'PartName (suggestions)'
+};
 
 function importOne() { run_(PARTS.slice(0, 1), []); }
 function importAll() { run_(PARTS, FITMENTS); }
@@ -214,14 +221,31 @@ function run_(parts, fitments) {
   const sh = ss.getSheetByName('Parts');
   if (!sh) throw new Error('Sheet "Parts" not found');
   ensureColumns_(sh, NEW_PART_COLS);
+  const translated = toEnglish_(ss);
   const added = appendByKey_(sh, 'PartID', parts.map(p => Object.assign({}, p, { AddedAt: new Date(p.AddedAt + 'T12:00:00') })));
   const fsh = ss.getSheetByName('Fitments');
   const addedF = fitments.length && fsh ? appendByKey_(fsh, 'FitmentID', fitments) : 0;
   const addedM = upsertModels_(ss);
   SpreadsheetApp.flush();
-  const msg = `Parts added: ${added}, fitments added: ${addedF}, models added: ${addedM}`;
+  const msg = `Parts added: ${added}, fitments added: ${addedF}, models added: ${addedM}, cells translated: ${translated}`;
   Logger.log(msg);
   try { ss.toast(msg, 'Mila import', 8); } catch (e) {}
+}
+
+// Status columns: Russian -> English statuses; any cell: known Russian sample texts -> English.
+// Only changed cells are written, so formulas elsewhere stay untouched. Sheet tabs are not renamed.
+function toEnglish_(ss) {
+  let n = 0;
+  ss.getSheets().forEach(sh => {
+    if (sh.getLastRow() < 1 || sh.getLastColumn() < 1) return;
+    const vals = sh.getDataRange().getValues(), head = vals[0].map(String);
+    vals.forEach((row, r) => row.forEach((v, c) => {
+      const t = String(v).trim();
+      const en = (r > 0 && head[c] === 'Status' && STATUS_EN[t]) || TEXT_EN[t];
+      if (en) { sh.getRange(r + 1, c + 1).setValue(en); n++; }
+    }));
+  });
+  return n;
 }
 
 // add missing columns to the right of the header, keeping existing order (AppSheet: Regenerate structure afterwards)

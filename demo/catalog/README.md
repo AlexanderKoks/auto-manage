@@ -6,7 +6,7 @@
 ## Архитектура
 - `js/data.js` — слой данных. UI работает только с `PartsRepository`.
   - `mapSheet()` — единственное место, которое знает колонки Google Sheet "Mila Auto Parts v2" (Parts + Fitments).
-    Скрывает непубличные статусы (`Новая`) и внутренние поля (AddedBy, Location, DonorVIN, Notes).
+    Скрывает непубличные статусы (`Draft`; публичные: Ready, Listed, Sold, Shipped) и внутренние поля (AddedBy, Location, DonorVIN, Notes).
   - Источники: `SnapshotSource` (JSON-файл, сейчас), `AppsScriptSource` (для настоящего сайта).
     Позже `ApiSource` поверх Postgres/Supabase с тем же контрактом.
 - `js/app.js` — UI: подбор Make → Model → Year с учётом Fitments, поиск по OEM/SKU, фильтры, карточка детали (`#part-<id>`).
