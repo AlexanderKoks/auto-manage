@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila Auto Parts catalog</title>
+<meta name="claude:search" content="A concept parts catalog page for a Dallas used auto parts seller. Visitors pick make, model and year or search by OEM number, filter by category, condition and price, and open a part to see a photo gallery, fitment list and contact buttons. Dark graphite header with red accents and studio product photos on grey, similar to online auto parts stores.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, workshop-honest parts counter; plain facts, no hype.
+   IDEA: the black MILA display stand under a studio light; every part sits on it.
+   PICTURE: the real turbo photo in the hero; parts without photos get a drawn part on the same stand.
+   COLOUR and TYPE: graphite #15171a + studio grey + MILA red #e1141c; Saira Semi Condensed (logo-like) + Inter.
+   LAYOUT: dark hero with vehicle finder, filter rail + card grid, part sheet as a side panel. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#0f1113);--card:light-dark(#fff,#191c20);--ink:light-dark(#15171a,#eceef0);--mute:light-dark(#5d636b,#9aa1a9);--line:light-dark(#d6d9dd,#2a2e34);--red:#e1141c;--redk:light-dark(#c30f17,#ff4a50);--g:#15171a;--ok:light-dark(#1d7a3e,#5fd08a);--studio:light-dark(linear-gradient(180deg,#f3f3f4,#d9dadc),linear-gradient(180deg,#2a2d31,#1a1c1f))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.price{font-family:"Saira Semi Condensed",Inter,sans-serif;line-height:1.05}
+a{color:inherit}
+button,select,input{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+/* header */
+header{position:sticky;top:0;z-index:20;background:#0d0e10;color:#fff;border-bottom:1px solid #26292e}
+.bar{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;flex-direction:column;text-decoration:none;line-height:.9}
+.brand b{font-style:italic;font-weight:800;font-size:30px;letter-spacing:.01em;color:var(--red)}
+.brand b i{font-style:inherit;display:inline-block;width:14px;margin-right:6px;height:20px;background:repeating-linear-gradient(115deg,var(--red) 0 3px,transparent 3px 6px)}
+.brand span{font-size:11px;font-weight:600;letter-spacing:.32em;color:#d8dadd;padding-left:22px}
+nav{display:flex;gap:18px;margin-left:auto;font-size:15px}
+nav a{text-decoration:none;color:#c9ccd0}nav a:hover{color:#fff}
+.call{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
+/* hero */
+.hero{background:radial-gradient(120% 90% at 78% 40%,#3a3e44 0,#1b1d21 45%,#0d0e10 100%);color:#fff}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:32px;align-items:center;padding-block:clamp(28px,4vw,56px)}
+.hero h1{font-size:clamp(34px,4.6vw,52px);margin:0 0 12px;text-wrap:balance;font-weight:700}
+.hero p.lead{color:#c4c8cd;margin:0 0 22px;max-width:52ch}
+.finder{background:#fff;color:#15171a;border-radius:14px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.finder .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.finder label{display:block;font-size:13px;font-weight:600;color:#4a5058;margin-bottom:4px}
+select,input[type=search],input[type=text],textarea{width:100%;min-height:44px;border:1px solid #c9cdd2;border-radius:8px;padding:8px 10px;background:#fff;color:#15171a}
+.finder .go{display:flex;gap:10px;margin-top:12px}
+.finder .go input{flex:1}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.shot{position:relative;aspect-ratio:1/1;max-height:520px;justify-self:center;width:100%}
+.shot img{width:100%;height:100%;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 54%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 50% 54%,#000 58%,transparent 100%)}
+.shot figcaption{position:absolute;right:0;bottom:6%;background:rgba(13,14,16,.82);border-left:3px solid var(--red);padding:10px 14px;font-size:14px}
+.shot figcaption b{display:block;font-family:"Saira Semi Condensed";font-size:22px}
+.trust{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 28px;padding:14px 0;border-top:1px solid #2a2d32;color:#c4c8cd;font-size:14px}
+.trust span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;background:var(--red);transform:skewX(-20deg)}
+/* catalog */
+.cat .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;padding-block:28px 48px}
+aside h3{font-size:18px;margin:18px 0 8px}aside h3:first-child{margin-top:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;font-size:15px}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+.chk small{margin-left:auto;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.tools h2{font-size:26px;margin:0 auto 0 0}
+.tools select{width:auto;background:var(--card);color:var(--ink);border-color:var(--line)}
+.garage{display:inline-flex;align-items:center;gap:8px;background:var(--g);color:#fff;border-radius:999px;padding:4px 6px 4px 14px;font-size:14px}
+.garage button{width:32px;height:32px;border-radius:50%;border:0;background:#33373d;color:#fff;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;color:inherit;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.14)}
+.card.sold{opacity:.62}
+.ph{position:relative;aspect-ratio:1/1;background:var(--studio);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 58%}
+.ph .tag{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:#0d0e10;color:#fff}
+.ph .tag.sold{background:var(--red)}
+.ph .n{position:absolute;right:10px;top:10px;font-size:12px;padding:3px 8px;border-radius:6px;background:rgba(13,14,16,.7);color:#fff}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{font-size:19px;margin:0}
+.meta{font-size:13px;color:var(--mute)}
+.fit{font-size:13px;font-weight:600;color:var(--ok)}
+.foot{display:flex;align-items:end;justify-content:space-between;margin-top:auto;padding-top:6px}
+.price{font-size:26px;font-weight:700;white-space:nowrap}
+.cond{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.empty{padding:48px 20px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.filt-toggle{display:none}
+/* part sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(980px,100%);background:var(--bg);z-index:41;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease;display:block}
+.open .scrim{display:block}.open .sheet{transform:none}
+.sh-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.sh-top b{font-size:14px;color:var(--mute);font-weight:500}
+.x{margin-left:auto;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.sh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;padding:20px}
+.gal{position:relative}
+.slides{display:flex;aspect-ratio:4/3;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;background:var(--studio);scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides>*{flex:0 0 100%;scroll-snap-align:start;height:100%;overflow:hidden;position:relative;display:grid;place-items:center}
+.slides img.bk{object-fit:cover;filter:blur(24px) brightness(1.05);transform:scale(1.2)}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.nav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(13,14,16,.75);color:#fff;font-size:20px;cursor:pointer}
+.nav.p{left:10px}.nav.n{right:10px}
+.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.thumbs button{flex:none;width:68px;height:68px;border-radius:8px;border:2px solid transparent;padding:0;overflow:hidden;background:var(--studio);cursor:pointer}
+.thumbs button[aria-current=true]{border-color:var(--red)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.info h2{font-size:clamp(26px,3vw,34px);margin:4px 0 10px;text-wrap:balance}
+.info .price{font-size:40px}
+.verdict{margin:12px 0;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;background:light-dark(#e6f4ea,#153222);color:var(--ok)}
+.verdict.no{background:light-dark(#fde8e8,#3a1517);color:var(--redk)}
+.ctas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.ctas a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.ctas a.main{grid-column:1/-1;background:var(--red);color:#fff;border:0}
+.small{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);width:38%}
+.blk{padding:0 20px 20px}
+.blk h3{font-size:22px;margin:8px 0 10px}
+.fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.fits div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+.fits div.me{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
+.diag{border-radius:12px;overflow:hidden;background:#d9dadc}.diag img{display:block;width:100%}
+form.ask{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+form.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{padding:10px 12px;border-radius:8px;background:light-dark(#fff4d6,#3a2f10);font-size:14px}
+/* install band + footer */
+.install{background:var(--g);color:#fff}
+.install .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding-block:36px}
+.install h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
+.install p{margin:0;color:#c4c8cd;max-width:60ch}
+footer{background:#0d0e10;color:#9aa1a9;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;padding-block:22px}
+@media(max-width:900px){.hero .top{grid-template-columns:1fr}.shot{max-height:320px;order:-1}.cat .wrap{grid-template-columns:1fr}
+ aside{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}aside.show{display:block}.filt-toggle{display:inline-block}
+ .sh{grid-template-columns:1fr}nav{display:none}}
+@media(max-width:600px){.finder .row{grid-template-columns:1fr 1fr}.finder .row>div:first-child{grid-column:1/-1}.finder .go{flex-direction:column}.bar .call span{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.body h3{font-size:16px}.price{font-size:21px}.install .wrap{grid-template-columns:1fr}form.ask .two{grid-template-columns:1fr}.shot figcaption{display:none}}
+@media(prefers-reduced-motion:reduce){.card,.sheet{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <a class="brand" href="#" aria-label="Mila Auto Parts home"><b><i></i>MILA</b><span>AUTO PARTS</span></a>
+ <nav><a href="#catalog">Catalog</a><a href="#install">Installation</a><a href="#visit">Visit us</a></nav>
+ <a class="call" href="tel:+14695877645">☎ <span>(469) 587-7645</span></a>
+</div></header>
+
+<section class="hero"><div class="wrap top">
+ <div>
+  <h1>Used OEM parts, pulled from cars we repair in Dallas</h1>
+  <p class="lead">Every part is photographed in our shop and listed with its exact OEM number. Choose your car to see only what fits it.</p>
+  <form class="finder" id="finder">
+   <div class="row">
+    <div><label for="fMake">Make</label><select id="fMake"><option value="">Any make</option></select></div>
+    <div><label for="fModel">Model</label><select id="fModel" disabled><option value="">Any model</option></select></div>
+    <div><label for="fYear">Year</label><select id="fYear" disabled><option value="">Any year</option></select></div>
+   </div>
+   <div class="go">
+    <input type="search" id="fText" placeholder="OEM number, SKU or part name, e.g. 06K145722H" aria-label="Search by OEM number or keyword">
+    <button class="btn" type="submit">Find parts</button>
+   </div>
+  </form>
+ </div>
+ <figure class="shot" style="margin:0"><img src="img/turbo-ihi-front-sq.webp" alt="Used turbocharger on a black MILA Auto Parts display stand"><figcaption><b id="heroCount">In stock</b>parts ready to ship or pick up</figcaption></figure>
+</div>
+<div class="wrap"><div class="trust"><span>Photographed in-house</span><span>Exact OEM numbers</span><span>Pickup at 11310 Plano Rd</span><span>Also sold on eBay</span></div></div>
+</section>
+
+<section class="cat" id="catalog"><div class="wrap">
+ <aside id="filters" aria-label="Filters">
+  <h3>Category</h3><div id="cats"></div>
+  <h3>Condition</h3><div id="conds"></div>
+  <h3>Max price <span id="pv" class="small"></span></h3><input type="range" id="price" min="50" max="1000" step="25" value="1000" aria-label="Maximum price">
+  <h3>Show</h3><label class="chk"><input type="checkbox" id="sold"> Recently sold</label>
+  <button class="btn ghost" id="reset" type="button" style="width:100%;margin-top:14px">Clear filters</button>
+ </aside>
+ <div>
+  <div class="tools">
+   <h2 id="count">Loading parts…</h2>
+   <span id="garage"></span>
+   <button class="btn ghost filt-toggle" id="ft" type="button" aria-controls="filters" aria-expanded="false">Filters</button>
+   <select id="sort" aria-label="Sort"><option value="newest">Newest first</option><option value="priceAsc">Price: low to high</option><option value="priceDesc">Price: high to low</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="small" style="margin-top:18px">Concept demo with sample inventory. In production this list reads from the inventory Sergey keeps in AppSheet.</p>
+ </div>
+</div></section>
+
+<section class="install" id="install"><div class="wrap">
+ <div><h2>Need it installed?</h2><p>Our service shop at the same address can install the part you buy here. Mention the part number when you call and we will quote the labor.</p></div>
+ <a class="call" href="tel:+14695877645">Call (469) 587-7645</a>
+</div></section>
+<footer id="visit"><div class="wrap"><b style="color:#fff">Mila Auto Group</b><span>11310 Plano Rd, Suite C, Dallas, TX 75243</span><span>(469) 587-7645</span><span>UI concept · sample data</span></div></footer>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+/* Mila Auto Parts: data-access layer.
+ *
+ * UI talks only to PartsRepository. A "source" just has load() -> {parts, fitments}
+ * in the Google Sheet column format ("Mila Auto Parts v2": Parts + Fitments tabs).
+ * Swap the source, keep the UI:
+ *   SnapshotSource  - static JSON file (this demo)
+ *   AppsScriptSource - Apps Script Web App that returns ONLY public columns
+ *                      and public statuses (never expose the raw sheet)
+ *   later: ApiSource - REST endpoint over Postgres/Supabase, same contract
+ */
+(function (global) {
+  'use strict';
+
+  // Sheet status -> public availability. Anything not listed stays private.
+  const PUBLIC_STATUS = {
+    'Выставлена': 'available', 'Готова': 'available', 'Listed': 'available', 'Ready': 'available',
+    'Продана': 'sold', 'Отправлена': 'sold', 'Sold': 'sold', 'Shipped': 'sold'
+  };
+
+  const CATEGORIES = [
+    ['engine', 'Engine & turbo', ['Turbocharger', 'Engine', 'Transmission']],
+    ['lighting', 'Lighting', ['Headlight', 'Tail Light']],
+    ['body', 'Body & mirrors', ['Bumper', 'Hood', 'Fender', 'Grille', 'Door', 'Mirror']],
+    ['electrical', 'Electrical', ['Alternator', 'Starter', 'ECU', 'Instrument Cluster', 'Radio']],
+    ['cooling', 'Cooling & A/C', ['Radiator', 'AC Compressor']],
+    ['interior', 'Interior', ['Seat', 'Steering Wheel', 'Airbag']],
+    ['chassis', 'Wheels & suspension', ['Wheel', 'Control Arm', 'Strut']],
+    ['brakes', 'Brakes', ['ABS']]
+  ];
+  const categoryOf = name => {
+    const n = String(name || '').toLowerCase();
+    const hit = CATEGORIES.find(c => c[2].some(k => n.includes(k.toLowerCase())));
+    return hit ? hit[0] : 'other';
+  };
+  const categoryLabel = id => (CATEGORIES.find(c => c[0] === id) || [0, 'Other'])[1];
+
+  const num = v => { const n = Number(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : null; };
+  const str = v => String(v ?? '').trim();
+
+  // Sheet row -> public Part DTO. The only place that knows sheet column names.
+  function mapSheet(raw) {
+    const fitByPart = {};
+    for (const f of raw.fitments || []) {
+      const id = str(f.PartID); if (!id) continue;
+      (fitByPart[id] = fitByPart[id] || []).push({
+        make: str(f.Make), model: str(f.Model),
+        yearFrom: num(f.YearFrom), yearTo: num(f.YearTo) ?? num(f.YearFrom), notes: str(f.Notes)
+      });
+    }
+    const parts = [];
+    for (const r of raw.parts || []) {
+      const availability = PUBLIC_STATUS[str(r.Status)];
+      if (!availability || !str(r.PartID) || !str(r.Make)) continue;
+      const base = { make: str(r.Make), model: str(r.Model), yearFrom: num(r.YearFrom), yearTo: num(r.YearTo) ?? num(r.YearFrom), notes: '' };
+      const extra = (fitByPart[str(r.PartID)] || []).filter(f => !(f.make === base.make && f.model === base.model && f.yearFrom === base.yearFrom && f.yearTo === base.yearTo));
+      const photos = [];
+      for (let i = 1; i <= 10; i++) { const p = str(r['Photo' + i]); if (p) photos.push(p); }
+      parts.push({
+        id: str(r.PartID), sku: str(r.SKU), title: str(r.Title),
+        partName: str(r.PartName), position: str(r.Position), oem: str(r.OEMNumber),
+        condition: str(r.Condition) || 'Used', price: num(r.Price), availability,
+        category: categoryOf(r.PartName), photos, diagram: str(r.DiagramURL),
+        addedAt: str(r.AddedAt), fitments: [base, ...extra]
+      });
+    }
+    return parts;
+  }
+
+  class SnapshotSource {
+    constructor(url) { this.url = url; }
+    async load() {
+      const res = await fetch(this.url, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('Data file HTTP ' + res.status);
+      return res.json();
+    }
+  }
+
+  // Not used in the demo (artifact pages cannot call other hosts). For the real site.
+  class AppsScriptSource {
+    constructor(endpoint) { this.endpoint = endpoint; }
+    async load() {
+      const res = await fetch(this.endpoint + '?view=public');
+      if (!res.ok) throw new Error('API HTTP ' + res.status);
+      return res.json(); // same {parts, fitments} shape, public columns only
+    }
+  }
+
+  const norm = s => str(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  class PartsRepository {
+    constructor(source) { this.source = source; this.parts = []; }
+    async init() { this.parts = mapSheet(await this.source.load()); return this; }
+    get(id) { return this.parts.find(p => p.id === id) || null; }
+
+    static fits(part, v) {
+      if (!v || !v.make) return true;
+      return part.fitments.some(f => f.make === v.make && (!v.model || f.model === v.model) &&
+        (!v.year || ((f.yearFrom ?? -Infinity) <= v.year && v.year <= (f.yearTo ?? Infinity))));
+    }
+
+    // Vehicle options come from parts + fitments, so a cross-fit part shows up under every car it fits.
+    vehicles() {
+      const makes = {};
+      for (const p of this.parts) for (const f of p.fitments) {
+        const m = (makes[f.make] = makes[f.make] || {});
+        const yrs = (m[f.model] = m[f.model] || new Set());
+        if (f.yearFrom) for (let y = f.yearFrom; y <= (f.yearTo || f.yearFrom); y++) yrs.add(y);
+      }
+      return makes;
+    }
+
+    search(q = {}) {
+      const text = norm(q.text);
+      let list = this.parts.filter(p =>
+        (q.includeSold || p.availability === 'available') &&
+        PartsRepository.fits(p, q.vehicle) &&
+        (!q.categories || !q.categories.length || q.categories.includes(p.category)) &&
+        (!q.conditions || !q.conditions.length || q.conditions.includes(p.condition)) &&
+        (q.maxPrice == null || p.price == null || p.price <= q.maxPrice) &&
+        (!text || norm(p.oem).includes(text) || norm(p.sku).includes(text) ||
+          norm([p.title, p.partName, p.position, ...p.fitments.map(f => f.make + f.model)].join(' ')).includes(text))
+      );
+      const by = {
+        newest: (a, b) => b.addedAt.localeCompare(a.addedAt),
+        priceAsc: (a, b) => (a.price ?? 1e9) - (b.price ?? 1e9),
+        priceDesc: (a, b) => (b.price ?? -1) - (a.price ?? -1)
+      }[q.sort || 'newest'];
+      list = list.slice().sort((a, b) => (a.availability === b.availability ? 0 : a.availability === 'available' ? -1 : 1) || by(a, b));
+      return list;
+    }
+
+    counts(list, key) { const c = {}; for (const p of list) c[p[key]] = (c[p[key]] || 0) + 1; return c; }
+  }
+
+  global.MilaData = { PartsRepository, SnapshotSource, AppsScriptSource, mapSheet, categoryLabel, CATEGORIES };
+})(window);
