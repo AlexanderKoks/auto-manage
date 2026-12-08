@@ -370,18 +370,16 @@ function boot(app) {
       : 'Body type not set for this model, showing a generic sedan';
     return { style, model3d: info ? info.model3d : '', illus, styleLabel: raw ? (STYLES[raw] ? STYLES[raw].label : raw[0].toUpperCase() + raw.slice(1)) : '' };
   }
-  const ICON = {
-    sedan: 'M1 12V9l6-1 6-4h12l6 4 8 1v3', suv: 'M1 12V7l5-1 4-4h23l5 4 1 1v5',
-    truck: 'M1 12V7l7-1 3-4h10l1 5h17v5', coupe: 'M1 12V9l7-1 7-4h9l9 4 6 1v3'
-  };
-  const icon = s => `<svg viewBox="0 0 40 16" width="34" height="14" aria-hidden="true"><path d="${ICON[s] || ICON.sedan}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9.5" cy="12.5" r="2.4" fill="currentColor"/><circle cx="30.5" cy="12.5" r="2.4" fill="currentColor"/></svg>`;
-  function chips(cur) {
-    const el = $('#xCars'); if (!el) return;
-    const list = app.repo.stockVehicles();
-    el.innerHTML = list.map(c => {
-      const d = bodyDef(c), on = c.make === cur.make && c.model === cur.model;
-      return `<button type="button" class="xcar${c.real ? '' : ' demo'}" aria-pressed="${on}" data-make="${esc(c.make)}" data-model="${esc(c.model)}">${icon(d.style)}<span><b>${esc(label(c))}</b><small>${esc(d.styleLabel || 'Body type not set')}${c.real ? '' : ' · sample'}</small></span><span class="n" aria-label="${c.count} parts">${c.count}</span></button>`;
-    }).join('');
+  // car picker: real stock first, then sample listings; the current car is always an option
+  function picker(cur) {
+    const el = $('#xCar'); if (!el) return;
+    const list = app.repo.stockVehicles(), key = c => c.make + '|' + c.model;
+    const opt = c => { const d = bodyDef(c); return `<option value="${esc(key(c))}"${key(c) === key(cur) ? ' selected' : ''}>${esc(label(c))}${d.styleLabel ? ' · ' + esc(d.styleLabel) : ''}${c.count != null ? ` · ${c.count} part${c.count === 1 ? '' : 's'}` : ''}</option>`; };
+    const real = list.filter(c => c.real), demo = list.filter(c => !c.real);
+    const extra = cur.make && cur.model && !list.some(c => key(c) === key(cur)) ? [cur] : [];
+    el.innerHTML = (extra.length ? `<optgroup label="Your pick">${extra.map(opt).join('')}</optgroup>` : '') +
+      (real.length ? `<optgroup label="In stock">${real.map(opt).join('')}</optgroup>` : '') +
+      (demo.length ? `<optgroup label="Sample listings">${demo.map(opt).join('')}</optgroup>` : '');
   }
   function refresh() {
     const f = app.st.vehicle, fk = [f.make, f.model, f.year].join('|');
@@ -390,15 +388,17 @@ function boot(app) {
     for (const p of app.repo.search({ vehicle: v, sort: 'priceAsc' })) { const k = zoneKey(p); if (k && Z[k]) (stock[k] = stock[k] || []).push(p); }
     const n = Object.values(stock).reduce((a, l) => a + l.length, 0);
     const d = bodyDef(v);
-    $('#xVeh').textContent = v.make ? `${[v.year, v.make, v.model].filter(Boolean).join(' ')}${d.styleLabel ? ' · ' + d.styleLabel : ''}: ${n} part${n === 1 ? '' : 's'} in stock` : 'No parts in stock right now';
-    chips(v);
+    // the picker already shows the count; this line only adds what it can't: a year filter or an empty stock
+    const vt = !v.make ? 'No parts in stock right now' : v.year ? `${v.year}: ${n} part${n === 1 ? '' : 's'} in stock` : '';
+    $('#xVeh').textContent = vt; $('#xVeh').hidden = !vt;
+    picker(v);
     setBody(d);
     paint();
     if (sel) showPanel(sel);
   }
-  $('#xCars') && $('#xCars').addEventListener('click', e => {
-    const b = e.target.closest('.xcar'); if (!b) return;
-    chip = { make: b.dataset.make, model: b.dataset.model, year: null };
+  $('#xCar') && $('#xCar').addEventListener('change', e => {
+    const [make, model] = e.target.value.split('|');
+    chip = { make, model, year: null };
     clearSel(); refresh();
   });
   function paint() {
@@ -410,6 +410,7 @@ function boot(app) {
         mat.color.copy(has ? RED : GREY);
         mat.opacity = has ? (on ? 1 : 0.88) : on ? 0.7 : 0.22;
         mat.emissive.setHex(has ? (on ? 0xff3030 : 0x5a0408) : on ? 0x555c63 : 0x000000);
+        mat.depthWrite = has; m.renderOrder = has ? 2 : 1; // grey zones never hide a red one behind them
       }
       const sc = z.key === sel ? 1.18 : z.key === hover ? 1.08 : 1;
       z.group.scale.setScalar(sc);
@@ -454,8 +455,21 @@ function boot(app) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObjects(meshes.filter(m => m.parent.visible), false)[0];
-    return hit ? hit.object.userData.key : null;
+    const hits = ray.intersectObjects(meshes.filter(m => m.parent.visible), false);
+    // parts in stock win, even when a grey zone (hood, engine) is in front of them
+    const inStock = hits.find(h => stock[h.object.userData.key]);
+    if (inStock) return inStock.object.userData.key;
+    // small parts (turbo, ECU) are hard to hit: accept a near miss on an in-stock zone
+    const tol = (e.pointerType === 'touch' ? 30 : 20), v = new T.Vector3();
+    let best = null, bd = tol;
+    for (const k of Object.keys(stock)) {
+      if (!Z[k].group.visible) continue;
+      v.copy(Z[k].center).project(camera);
+      const d = Math.hypot((v.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - v.y) / 2 * r.height - (e.clientY - r.top));
+      if (d < bd) { bd = d; best = k; }
+    }
+    if (best) return best;
+    return hits[0] ? hits[0].object.userData.key : null;
   }
   let down = null;
   const cv = renderer.domElement;
