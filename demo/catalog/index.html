@@ -130,7 +130,7 @@ form.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .x-head p{margin:0;color:#aeb4bb;flex:1 1 320px}
 .stage{position:relative;height:clamp(420px,62vh,640px);border-radius:16px;overflow:hidden;background:radial-gradient(90% 80% at 50% 45%,#2b2f35 0,#16181b 60%,#0d0e10 100%);border:1px solid #23262b;touch-action:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-.xbar{position:absolute;left:14px;top:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.xbar{position:absolute;top:14px;right:14px;max-width:calc(100% - 300px);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;align-items:center;pointer-events:none}
 .xbar>*{pointer-events:auto}
 .xbar .veh[hidden]{display:none}
 .xbar .veh{background:rgba(13,14,16,.78);padding:8px 12px;font-size:14px;border-radius:8px;max-width:min(520px,100%)}
@@ -139,10 +139,21 @@ form.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .legend{position:absolute;left:14px;bottom:12px;display:flex;gap:14px;font-size:13px;color:#c4c8cd;pointer-events:none}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .illus{position:absolute;right:14px;bottom:12px;margin:0;font-size:12px;color:#8a9199;pointer-events:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.xbar .xsel{width:auto;max-width:min(360px,100%);min-height:40px;padding:0 34px 0 12px;border-radius:8px;border:1px solid #3a3e44;border-left:3px solid var(--red);background:rgba(13,14,16,.88) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center;color:#fff;font-size:15px;font-weight:600;appearance:none;-webkit-appearance:none;color-scheme:dark;cursor:pointer}
-.xbar .xsel:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.xbar .xsel option,.xbar .xsel optgroup{background:#16181b;color:#fff}
+.xside{position:absolute;z-index:3;left:14px;top:14px;width:256px;max-height:calc(100% - 56px);display:flex;flex-direction:column;background:rgba(13,14,16,.88);border:1px solid #2e3237;border-radius:12px;overflow:hidden;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.xs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:8px 14px 8px 12px;background:none;border:0;border-left:3px solid var(--red);color:#fff;cursor:pointer;text-align:left;font:inherit}
+.xs-h small{display:block;color:#8a9199;font-size:12px}.xs-h b{display:block;font-size:15px;font-weight:600}
+.xs-h svg{flex:none;transition:transform .2s}.xside[data-open=false] .xs-h svg{transform:rotate(-90deg)}
+.xs-h:focus-visible,.xs-i:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.xs-b{list-style:none;margin:0;padding:4px 6px 8px;overflow-y:auto;border-top:1px solid #2e3237;scrollbar-width:thin;scrollbar-color:#3a3e44 transparent}
+.xside[data-open=false] .xs-b{display:none}
+.xs-g{padding:10px 8px 4px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#7d848c}
+.xs-i{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 8px;border:0;border-radius:8px;background:none;color:#aeb4bb;cursor:pointer;text-align:left;font:inherit;font-size:14px;line-height:1.2}
+.xs-i:hover{background:#1d2024;color:#fff}
+.xs-i b{display:block;font-weight:600;color:#fff}.xs-i small{display:block;font-size:12px;color:#8a9199}
+.xs-i .n{margin-left:auto;flex:none;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.xs-i.demo .n{background:#4a5058}
+.xs-i[aria-pressed=true]{background:#2a1315;color:#fff;box-shadow:inset 3px 0 0 var(--red)}
+@media(max-width:719px){.xside{right:14px;width:auto;max-height:calc(100% - 28px);z-index:5}.xbar{top:auto;bottom:42px;left:14px;max-width:none;justify-content:flex-start}.xpanel{top:80px}}
 .tip{position:absolute;z-index:3;pointer-events:none;background:#fff;color:#15171a;border-radius:8px;padding:8px 10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:220px}
 .tip b{display:block}.tip span{display:block;color:#5d636b;font-size:13px}.tip .in{color:#c30f17;font-weight:600}
 .xpanel{position:absolute;z-index:4;top:64px;right:14px;width:min(340px,calc(100% - 28px));max-height:calc(100% - 110px);overflow-y:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
@@ -154,7 +165,7 @@ form.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .xp-f{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.xp-f .price{font-size:22px}.xp-f .btn{min-height:38px;padding:0 12px}
 .xpanel .call{margin-top:6px}
 #xMsg{position:absolute;inset:0;display:grid;place-items:center;color:#aeb4bb;pointer-events:none}
-@media(max-width:600px){.xbar .xsel{flex:1 1 100%;max-width:none}.stage{height:72vh}.xpanel{top:auto;bottom:0;right:0;left:0;width:100%;max-height:55%;border-radius:12px 12px 0 0}.legend{bottom:12px}.illus{display:none}.x-head p{font-size:15px}}
+@media(max-width:600px){.stage{height:72vh}.xpanel{top:auto;bottom:0;right:0;left:0;width:100%;max-height:55%;border-radius:12px 12px 0 0}.legend{bottom:12px}.illus{display:none}.x-head p{font-size:15px}}
 /* install band + footer */
 .install{background:var(--g);color:#fff}
 .install .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding-block:36px}
@@ -202,7 +213,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;padding-block:22px}
  <div class="x-head"><h2>Explore the car</h2><p>Pick a car we have parts for. Drag to rotate, scroll or pinch to zoom. Parts in stock glow red, click one to see it.</p></div>
  <div class="stage" id="stage">
   <div id="xMsg">Loading 3D view…</div>
-  <div class="xbar"><label class="sr" for="xCar">Car</label><select class="xsel" id="xCar"></select><span class="veh" id="xVeh"></span><button class="xbtn" type="button" id="xReset">Reset view</button><label class="xbtn"><input type="checkbox" id="xOnly"> In stock only</label></div>
+  <aside class="xside" id="xSide" data-open="true" aria-label="Cars with parts in stock">
+   <button type="button" class="xs-h" id="xSideBtn" aria-expanded="true" aria-controls="xCarList"><span><small id="xCnt">Cars with parts</small><b id="xCur"></b></span><svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="M1 1.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+   <ul class="xs-b" id="xCarList"></ul>
+  </aside>
+  <div class="xbar"><span class="veh" id="xVeh"></span><button class="xbtn" type="button" id="xReset">Reset view</button><label class="xbtn"><input type="checkbox" id="xOnly"> In stock only</label></div>
   <div class="tip" id="tip" hidden></div>
   <div class="xpanel" id="xPanel" hidden></div>
   <div class="legend"><span><i style="background:#e1141c"></i>In stock</span><span><i style="background:#6b737c"></i>Ask us</span></div>

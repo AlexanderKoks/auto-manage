@@ -370,17 +370,46 @@ function boot(app) {
       : 'Body type not set for this model, showing a generic sedan';
     return { style, model3d: info ? info.model3d : '', illus, styleLabel: raw ? (STYLES[raw] ? STYLES[raw].label : raw[0].toUpperCase() + raw.slice(1)) : '' };
   }
-  // car picker: real stock first, then sample listings; the current car is always an option
+  // car list in the left expander: real stock first, then sample listings; the current car is always listed
+  const ICON = {
+    sedan: 'M1 12V9l6-1 6-4h12l6 4 8 1v3', suv: 'M1 12V7l5-1 4-4h23l5 4 1 1v5',
+    truck: 'M1 12V7l7-1 3-4h10l1 5h17v5', coupe: 'M1 12V9l7-1 7-4h9l9 4 6 1v3'
+  };
+  const icon = s => `<svg viewBox="0 0 40 16" width="34" height="14" aria-hidden="true"><path d="${ICON[s] || ICON.sedan}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9.5" cy="12.5" r="2.4" fill="currentColor"/><circle cx="30.5" cy="12.5" r="2.4" fill="currentColor"/></svg>`;
+  const side = $('#xSide'), sideBtn = $('#xSideBtn');
   function picker(cur) {
-    const el = $('#xCar'); if (!el) return;
+    const el = $('#xCarList'); if (!el) return;
     const list = app.repo.stockVehicles(), key = c => c.make + '|' + c.model;
-    const opt = c => { const d = bodyDef(c); return `<option value="${esc(key(c))}"${key(c) === key(cur) ? ' selected' : ''}>${esc(label(c))}${d.styleLabel ? ' · ' + esc(d.styleLabel) : ''}${c.count != null ? ` · ${c.count} part${c.count === 1 ? '' : 's'}` : ''}</option>`; };
-    const real = list.filter(c => c.real), demo = list.filter(c => !c.real);
+    const item = c => {
+      const d = bodyDef(c), on = key(c) === key(cur);
+      return `<li><button type="button" class="xs-i${c.real ? '' : ' demo'}" aria-pressed="${on}" data-car="${esc(key(c))}">${icon(d.style)}<span><b>${esc(label(c))}</b><small>${esc(d.styleLabel || 'Body type not set')}</small></span>${c.count != null ? `<span class="n" aria-label="${c.count} parts">${c.count}</span>` : ''}</button></li>`;
+    };
+    const group = (t, l) => l.length ? `<li class="xs-g">${t}</li>${l.map(item).join('')}` : '';
     const extra = cur.make && cur.model && !list.some(c => key(c) === key(cur)) ? [cur] : [];
-    el.innerHTML = (extra.length ? `<optgroup label="Your pick">${extra.map(opt).join('')}</optgroup>` : '') +
-      (real.length ? `<optgroup label="In stock">${real.map(opt).join('')}</optgroup>` : '') +
-      (demo.length ? `<optgroup label="Sample listings">${demo.map(opt).join('')}</optgroup>` : '');
+    el.innerHTML = group('Your pick', extra) + group('In stock', list.filter(c => c.real)) + group('Sample listings', list.filter(c => !c.real));
+    const d = bodyDef(cur);
+    $('#xCur').textContent = cur.make ? label(cur) + (d.styleLabel ? ' · ' + d.styleLabel : '') : 'No cars yet';
+    $('#xCnt').textContent = `${list.length} car${list.length === 1 ? '' : 's'} with parts`;
   }
+  const wide = () => stage.clientWidth >= 720;
+  function setSide(open) {
+    side.dataset.open = open; sideBtn.setAttribute('aria-expanded', open);
+    applyOffset();
+  }
+  // keep the car centred in the free part of the stage while the list is open on wide screens
+  function applyOffset() {
+    const w = stage.clientWidth, h = stage.clientHeight, s = side.dataset.open === 'true' && wide() ? Math.round((side.offsetWidth + 14) / 2) : 0;
+    if (s) camera.setViewOffset(w, h, -s, 0, w, h); else camera.clearViewOffset();
+  }
+  sideBtn.addEventListener('click', () => setSide(side.dataset.open !== 'true'));
+  $('#xCarList').addEventListener('click', e => {
+    const b = e.target.closest('.xs-i'); if (!b) return;
+    const [make, model] = b.dataset.car.split('|');
+    chip = { make, model, year: null };
+    clearSel(); refresh();
+    if (!wide()) setSide(false);
+  });
+  stage.addEventListener('keydown', e => { if (e.key === 'Escape' && !wide() && side.dataset.open === 'true') { setSide(false); sideBtn.focus(); } });
   function refresh() {
     const f = app.st.vehicle, fk = [f.make, f.model, f.year].join('|');
     if (fk !== lastFinder) { if (lastFinder !== null) chip = null; lastFinder = fk; }
@@ -396,11 +425,6 @@ function boot(app) {
     paint();
     if (sel) showPanel(sel);
   }
-  $('#xCar') && $('#xCar').addEventListener('change', e => {
-    const [make, model] = e.target.value.split('|');
-    chip = { make, model, year: null };
-    clearSel(); refresh();
-  });
   function paint() {
     for (const z of Object.values(Z)) {
       const has = !!stock[z.key], on = z.key === hover || z.key === sel;
@@ -499,9 +523,10 @@ function boot(app) {
   function homeView() { HOME.pos.copy(BASE).multiplyScalar(arF * view.dist); HOME.target.set(0, view.ty, 0); }
   const size = () => {
     const w = stage.clientWidth, h = stage.clientHeight, ar = w / h; renderer.setSize(w, h, false); camera.aspect = ar; camera.fov = 32; camera.updateProjectionMatrix();
-    arF = ar < 0.8 ? 1.85 : ar < 1.25 ? 1.45 : 1; homeView();
+    arF = ar < 0.8 ? 1.85 : ar < 1.25 ? 1.45 : 1; homeView(); applyOffset();
     if (!sized) { camera.position.copy(HOME.pos); sized = true; }
   };
+  setSide(wide()); // open on desktop, folded on phones
   const ro = new ResizeObserver(size); ro.observe(stage); size();
   let visible = true;
   const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) loop(); }); io.observe(stage);
