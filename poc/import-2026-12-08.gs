@@ -6,7 +6,8 @@
  *   2) If the photos show in AppSheet, run importAll() — adds the remaining parts and fitments.
  * Before importAll(): move "WhatsApp Image 2026-12-08 at 8.25.15 AM.jpeg" from Parts_Images/VW Audi 2.0T
  * to Parts_Images/2015-2023 Dodge Challenger (it is a Challenger photo). The script only touches this spreadsheet.
- * Re-running is safe: rows whose PartID already exists are skipped. Nothing is deleted.
+ * Re-running is safe: rows whose PartID already exists are skipped. import* functions never delete anything.
+ *   removeSamples() — optional, deletes the template's sample rows p001/p002 and their examples.
  */
 const NEW_PART_COLS = ["Manufacturer", "PartslinkNumber", "TitleExtra", "DiagramURL"];
 const MODELS_HEAD = ['Make', 'Model', 'BodyStyle', 'Model3D', 'YearFrom', 'YearTo', 'Notes'];
@@ -207,17 +208,40 @@ const FITMENTS = [
 const MODELS = [["Honda", "Civic", "Sedan", "", 2012, 2015, "Civic of these years also came as a coupe: add a separate row if needed"], ["Volkswagen", "Atlas", "SUV", "", "", "", ""], ["Volkswagen", "Atlas Cross Sport", "SUV", "", "", "", ""], ["Audi", "Q5", "SUV", "", "", "", ""], ["Audi", "A3", "Sedan", "", "", "", "A3 also came as a Sportback (Hatchback)"], ["Kia", "Optima", "Sedan", "", "", "", ""], ["Dodge", "Challenger", "Coupe", "", "", "", ""], ["Kia", "Sportage", "SUV", "", "", "", ""], ["Nissan", "Rogue", "SUV", "", "", "", ""]];
 
 // Sheet content is English only. Old Russian values from the first template are translated in place.
-const STATUS_EN = { 'Новая': 'Draft', 'Готова': 'Ready', 'Выставлена': 'Listed', 'Продана': 'Sold', 'Отправлена': 'Shipped' };
+const STATUS_EN = { 'New': 'Draft', 'Новая': 'Draft', 'Готова': 'Ready', 'Выставлена': 'Listed', 'Продана': 'Sold', 'Отправлена': 'Shipped' };
 const TEXT_EN = {
   'ПРИМЕР — удалить': 'SAMPLE - delete', 'ПРИМЕР: проверить по каталогу': 'SAMPLE: check the catalog',
   'ПРИМЕР — необязательный лист: машины-доноры': 'SAMPLE - optional sheet: donor cars', 'PartName (подсказки)': 'PartName (suggestions)'
 };
 
 function importOne() { run_(PARTS.slice(0, 1), []); }
+
+// Optional: removes the template's sample rows (p001, p002, f001, l001, SAMPLE VIN). Run only if you want them gone.
+function removeSamples() {
+  const ss = book_();
+  const plan = { Parts: ['PartID', ['p001', 'p002']], Fitments: ['FitmentID', ['f001']], Listings: ['ListingID', ['l001']], Vehicles: ['VIN', ['SAMPLE0000000001A']] };
+  let n = 0;
+  Object.keys(plan).forEach(name => {
+    const sh = ss.getSheetByName(name); if (!sh || sh.getLastRow() < 2) return;
+    const [col, ids] = plan[name];
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String), k = head.indexOf(col);
+    if (k < 0) return;
+    const vals = sh.getRange(2, k + 1, sh.getLastRow() - 1, 1).getValues().flat().map(String);
+    for (let i = vals.length - 1; i >= 0; i--) if (ids.indexOf(vals[i]) >= 0) { sh.deleteRow(i + 2); n++; }
+  });
+  Logger.log('Sample rows removed: ' + n);
+  try { ss.toast('Sample rows removed: ' + n, 'Mila import', 8); } catch (e) {}
+}
+
+function book_() {
+  const ss = SpreadsheetApp.getActive();
+  if (!ss) throw new Error('Open this script from the spreadsheet itself: Mila Auto Parts v2 → Extensions → Apps Script (a project created on script.google.com cannot see the sheet).');
+  return ss;
+}
 function importAll() { run_(PARTS, FITMENTS); }
 
 function run_(parts, fitments) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book_();
   const sh = ss.getSheetByName('Parts');
   if (!sh) throw new Error('Sheet "Parts" not found');
   ensureColumns_(sh, NEW_PART_COLS);
