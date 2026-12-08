@@ -18,9 +18,9 @@
   };
 
   const CATEGORIES = [
-    ['engine', 'Engine & turbo', ['Turbocharger', 'Engine', 'Transmission']],
-    ['lighting', 'Lighting', ['Headlight', 'Tail Light']],
-    ['body', 'Body & mirrors', ['Bumper', 'Hood', 'Fender', 'Grille', 'Door', 'Mirror']],
+    ['engine', 'Engine & turbo', ['Turbocharger', 'Engine', 'Transmission', 'Throttle']],
+    ['lighting', 'Lighting', ['Headlight', 'Tail Light', 'Turn Signal', 'Fog Light']],
+    ['body', 'Body & mirrors', ['Bumper', 'Hood', 'Fender', 'Grille', 'Door', 'Mirror', 'Molding']],
     ['electrical', 'Electrical', ['Alternator', 'Starter', 'ECU', 'Instrument Cluster', 'Radio']],
     ['cooling', 'Cooling & A/C', ['Radiator', 'AC Compressor']],
     ['interior', 'Interior', ['Seat', 'Steering Wheel', 'Airbag']],
@@ -58,6 +58,7 @@
       parts.push({
         id: str(r.PartID), sku: str(r.SKU), title: str(r.Title),
         partName: str(r.PartName), position: str(r.Position), oem: str(r.OEMNumber),
+        brand: str(r.Manufacturer), partslink: str(r.PartslinkNumber), demo: /^(true|1|yes)$/i.test(str(r.IsDemo)),
         condition: str(r.Condition) || 'Used', price: num(r.Price), availability,
         category: categoryOf(r.PartName), photos, diagram: str(r.DiagramURL),
         addedAt: str(r.AddedAt), fitments: [base, ...extra]
@@ -117,15 +118,15 @@
         (!q.categories || !q.categories.length || q.categories.includes(p.category)) &&
         (!q.conditions || !q.conditions.length || q.conditions.includes(p.condition)) &&
         (q.maxPrice == null || p.price == null || p.price <= q.maxPrice) &&
-        (!text || norm(p.oem).includes(text) || norm(p.sku).includes(text) ||
-          norm([p.title, p.partName, p.position, ...p.fitments.map(f => f.make + f.model)].join(' ')).includes(text))
+        (!text || norm(p.oem).includes(text) || norm(p.sku).includes(text) || norm(p.partslink).includes(text) ||
+          norm([p.title, p.partName, p.position, p.brand, ...p.fitments.map(f => f.make + f.model)].join(' ')).includes(text))
       );
       const by = {
         newest: (a, b) => b.addedAt.localeCompare(a.addedAt),
         priceAsc: (a, b) => (a.price ?? 1e9) - (b.price ?? 1e9),
         priceDesc: (a, b) => (b.price ?? -1) - (a.price ?? -1)
       }[q.sort || 'newest'];
-      list = list.slice().sort((a, b) => (a.availability === b.availability ? 0 : a.availability === 'available' ? -1 : 1) || by(a, b));
+      list = list.slice().sort((a, b) => (a.availability === b.availability ? 0 : a.availability === 'available' ? -1 : 1) || (a.demo - b.demo) || by(a, b));
       return list;
     }
 

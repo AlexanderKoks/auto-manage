@@ -53,10 +53,10 @@ function card(p) {
   return `<button class="card${p.availability === 'sold' ? ' sold' : ''}" data-id="${esc(p.id)}" type="button">
    <div class="ph">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : `<div style="display:grid;place-items:center;height:100%">${drawn(p.category)}</div>`}
     <span class="tag${p.availability === 'sold' ? ' sold' : ''}">${p.availability === 'sold' ? 'Sold' : esc(categoryLabel(p.category))}</span>
-    ${p.photos.length > 1 ? `<span class="n">${p.photos.length} photos</span>` : ''}</div>
+    ${p.photos.length > 1 ? `<span class="n">${p.photos.length} photos</span>` : ''}${p.demo ? '<span class="demo">Sample listing</span>' : ''}</div>
    <div class="body"><h3>${esc(p.partName)}${p.position ? ` <span class="meta">· ${esc(p.position)}</span>` : ''}</h3>
     <div class="meta">${esc(years)} ${esc(p.fitments[0].make)} ${esc(p.fitments[0].model)}${esc(more)}</div>
-    <div class="meta">OEM ${esc(p.oem || '—')}</div>${fit}
+    <div class="meta">${p.oem ? 'OEM ' + esc(p.oem) : p.partslink ? 'Partslink ' + esc(p.partslink) : esc(p.brand || 'Part # on request')}</div>${fit}
     <div class="foot"><span class="price">${money(p.price)}</span><span class="cond">${esc(p.condition)}</span></div></div></button>`;
 }
 
@@ -88,13 +88,15 @@ function openPart(id) {
     <div class="thumbs">${p.photos.map((s, i) => `<button type="button" data-go="${i}" aria-label="Photo ${i + 1}"${i ? '' : ' aria-current="true"'}><img src="${esc(s)}" alt=""></button>`).join('')}</div>` : (p.photos.length ? '' : '<p class="small">Photos coming soon. Ask us and we will text you pictures.</p>')}</div>
    <div class="info">
     <div class="small">${esc(categoryLabel(p.category))} · ${esc(p.condition)}</div>
-    <h2 id="shTitle">${esc(p.title)}</h2>
+    <h2 id="shTitle">${esc(p.title)}</h2>${p.demo ? '<div class="note" style="margin-bottom:8px">Sample listing for the demo, not real stock.</div>' : ''}
     <div class="price">${money(p.price)}</div>
     ${p.availability === 'sold' ? '<div class="verdict no">This part has been sold. Call us, we may have another one.</div>' :
       fitsMe === true ? `<div class="verdict">✓ Fits your ${esc(vText(v))}</div>` : fitsMe === false ? `<div class="verdict no">Not listed for your ${esc(vText(v))}. Check the OEM number or ask us.</div>` : ''}
-    <div class="ctas"><a class="main" href="tel:${PHONE}">Call ${PHONE_TXT}</a><a href="sms:${PHONE}?&body=${msg}">Text us</a><a href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(p.oem)}" target="_blank" rel="noopener">Find on eBay</a></div>
+    <div class="ctas"><a class="main" href="tel:${PHONE}">Call ${PHONE_TXT}</a><a href="sms:${PHONE}?&body=${msg}">Text us</a><a href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(p.oem || p.partslink || p.title)}" target="_blank" rel="noopener">Find on eBay</a></div>
     <table><tbody>
      <tr><th>OEM number</th><td>${esc(p.oem || '—')}</td></tr>
+     ${p.brand ? `<tr><th>Brand</th><td>${esc(p.brand)}</td></tr>` : ''}
+     ${p.partslink ? `<tr><th>Partslink #</th><td>${esc(p.partslink)}</td></tr>` : ''}
      ${p.position ? `<tr><th>Position</th><td>${esc(p.position)}</td></tr>` : ''}
      <tr><th>Condition</th><td>${esc(p.condition)}</td></tr>
      <tr><th>From vehicle</th><td>${esc(ft(p.fitments[0]))}</td></tr>

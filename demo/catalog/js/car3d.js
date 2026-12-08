@@ -121,7 +121,7 @@ function boot(app) {
   const zoneKey = p => {
     const n = p.partName.toLowerCase(), pos = p.position.toLowerCase();
     const s = pos.includes('right') ? 'R' : 'L', rear = pos.includes('rear');
-    const rules = [['turbo', 'turbo'], ['headlight', 'headlight_' + s], ['tail light', 'taillight_' + s], ['mirror', 'mirror_' + s],
+    const rules = [['turbo', 'turbo'], ['throttle', 'engine'], ['molding', 'fender_' + s], ['arch', 'fender_' + s], ['turn signal', 'bumperF'], ['fog', 'bumperF'], ['scoop', 'hood'], ['headlight', 'headlight_' + s], ['tail light', 'taillight_' + s], ['mirror', 'mirror_' + s],
       ['front bumper', 'bumperF'], ['rear bumper', 'bumperR'], ['hood', 'hood'], ['grille', 'grille'], ['door', (rear ? 'doorR_' : 'doorF_') + s],
       ['fender', 'fender_' + s], ['steering', 'steering'], ['airbag', 'steering'], ['wheel', 'wheels'], ['control arm', 'arm_' + s], ['strut', 'strut_' + s],
       ['engine', 'engine'], ['transmission', 'trans'], ['radiator', 'radiator'], ['ac compressor', 'ac'], ['alternator', 'alternator'], ['starter', 'starter'],
