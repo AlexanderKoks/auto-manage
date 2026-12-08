@@ -69,6 +69,7 @@ function render() {
   $('#grid').innerHTML = list.length ? list.map(card).join('') :
     `<div class="empty" style="grid-column:1/-1"><h3 style="margin:0 0 6px">No matching parts right now</h3><p class="small">New parts come in every week from the cars we repair. Call ${PHONE_TXT} and we will check the warehouse for your ${esc(vText(v) || 'car')}.</p><button class="btn" type="button" id="clrAll">Clear filters</button></div>`;
   save();
+  document.dispatchEvent(new Event('mila:render'));
 }
 
 // ---- part sheet
@@ -172,6 +173,8 @@ repo.init().then(() => {
   $('#sort').value = st.sort;
   const n = repo.parts.filter(p => p.availability === 'available').length;
   $('#heroCount').textContent = n + ' parts in stock';
+  window.MilaApp = { repo, st, openPart, drawn };
+  document.dispatchEvent(new Event('mila:ready'));
   fillFinder(); render(); route();
 }).catch(err => {
   $('#count').textContent = 'Could not load parts';
