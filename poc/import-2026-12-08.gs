@@ -1,9 +1,11 @@
+/** @OnlyCurrentDoc */
 /**
  * Mila Auto Parts — one-time import, 2026-12-08 (generated).
  * Open the sheet "Mila Auto Parts v2" → Extensions → Apps Script → paste this file → Save.
  *   1) Run importOne()  — adds 4 optional columns, the Models sheet and ONE part (Honda Civic) to test photos in AppSheet.
  *   2) If the photos show in AppSheet, run importAll() — adds the remaining parts and fitments.
- *   fixFolders() — moves the Challenger photo that was saved in the "VW Audi 2.0T" folder into the Challenger folder.
+ * Before importAll(): move "WhatsApp Image 2026-12-08 at 8.25.15 AM.jpeg" from Parts_Images/VW Audi 2.0T
+ * to Parts_Images/2015-2023 Dodge Challenger (it is a Challenger photo). The script only touches this spreadsheet.
  * Re-running is safe: rows whose PartID already exists are skipped. Nothing is deleted.
  */
 const NEW_PART_COLS = ["Manufacturer", "PartslinkNumber", "TitleExtra", "DiagramURL"];
@@ -255,14 +257,3 @@ function upsertModels_(ss) {
   return rows.length;
 }
 
-function fixFolders() {
-  const root = DriveApp.getFoldersByName('Parts_Images');
-  if (!root.hasNext()) throw new Error('Folder Parts_Images not found');
-  const base = root.next();
-  const sub = name => { const it = base.getFoldersByName(name); if (!it.hasNext()) throw new Error('Folder not found: ' + name); return it.next(); };
-  const name = "WhatsApp Image 2026-12-08 at 8.25.15 AM.jpeg";
-  const it = sub('VW Audi 2.0T').getFilesByName(name);
-  if (!it.hasNext()) { Logger.log('Already moved or not found: ' + name); return; }
-  it.next().moveTo(sub('2015-2023 Dodge Challenger'));
-  Logger.log('Moved ' + name + ' to 2015-2023 Dodge Challenger');
-}
