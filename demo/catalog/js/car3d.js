@@ -132,16 +132,99 @@ function boot(app) {
   const RED = new T.Color(0xe1141c), GREY = new T.Color(0x6b737c);
   const meshes = [];
   for (const z of Object.values(Z)) {
-    z.group = new T.Group(); z.group.userData.key = z.key;
+    z.group = new T.Group(); z.group.userData.key = z.key; z.center = new T.Vector3();
     for (const [geo, pos, rot] of z.items) {
       const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: GREY, transparent: true, opacity: 0.35, roughness: 0.5, metalness: 0.2 }));
-      m.position.set(...pos); if (rot) m.rotation.set(...rot);
-      m.userData.key = z.key; z.group.add(m); meshes.push(m);
+      m.userData = { key: z.key, base: new T.Vector3(...pos) }; if (rot) m.rotation.set(...rot);
+      z.group.add(m); meshes.push(m);
     }
-    z.center = new T.Box3().setFromObject(z.group).getCenter(new T.Vector3());
-    z.group.children.forEach(m => { m.position.sub(z.center); });
-    z.group.position.copy(z.center);
     scene.add(z.group);
+  }
+
+  // ---- body landmarks: zones are authored on the generic sedan and re-placed onto any body
+  // by piecewise-linear mapping between landmarks (bumper tips, axles, cowl, trunk start).
+  const GENERIC = { tipF: 2.47, tipR: -2.47, axleF: 1.42, axleR: -1.42, cowl: 1.16, trunk: -1.82, yScale: 1, zScale: 1, wheelY: 0.33, wheelZ: 0.8, wheelScale: 1, overrides: {} };
+  function mapper(b) {
+    const g = GENERIC, kx = [g.tipR, g.trunk, g.axleR, g.cowl, g.axleF, g.tipF], ky = [b.tipR, b.trunk, b.axleR, b.cowl, b.axleF, b.tipF];
+    return x => {
+      if (x <= kx[0]) return ky[0] + (x - kx[0]);
+      for (let i = 0; i < kx.length - 1; i++) if (x <= kx[i + 1]) return ky[i] + (x - kx[i]) * (ky[i + 1] - ky[i]) / (kx[i + 1] - kx[i]);
+      return ky[5] + (x - kx[5]);
+    };
+  }
+  function placeZones(b) {
+    const mx = mapper(b);
+    for (const z of Object.values(Z)) {
+      const ov = Object.entries(b.overrides || {}).find(([k]) => z.key === k || z.key.startsWith(k + '_'));
+      const pts = z.group.children.map(m => {
+        const p = m.userData.base, side = Math.sign(p.z) || 1;
+        if (ov) return new T.Vector3(ov[1][0] + (p.x - z.items[0][1][0]), ov[1][1], ov[1][2] * side);
+        if (z.key === 'wheels') return new T.Vector3(mx(p.x), b.wheelY + (p.y - GENERIC.wheelY), side * b.wheelZ);
+        return new T.Vector3(mx(p.x), p.y * b.yScale, p.z * b.zScale);
+      });
+      z.center.set(0, 0, 0); pts.forEach(p => z.center.add(p)); z.center.divideScalar(pts.length);
+      z.group.position.copy(z.center);
+      z.group.children.forEach((m, i) => {
+        m.position.copy(pts[i]).sub(z.center);
+        const ov = Object.entries(b.overrides || {}).find(([k]) => z.key === k || z.key.startsWith(k + '_'));
+        if (z.key === 'wheels') m.scale.setScalar(b.wheelScale); else if (ov && ov[1].length > 3) m.scale.set(ov[1][3], ov[1][4], ov[1][5]); else m.scale.set(1, b.yScale, b.zScale);
+      });
+    }
+  }
+  placeZones(GENERIC);
+
+  // ---- per-model bodies (AI-generated shells). Others fall back to the generic sedan.
+  const BODY_MODELS = [{ make: 'Mercedes-Benz', model: 'C300', meta: 'models/c300.json' }];
+  const xrayMat = new T.ShaderMaterial({
+    uniforms: { c: { value: new T.Color(0x9cc4ff) }, p: { value: 2.0 }, a: { value: 0.85 } },
+    vertexShader: 'varying vec3 vn; varying vec3 vv; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vn = normalize(normalMatrix * normal); vv = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 c; uniform float p; uniform float a; varying vec3 vn; varying vec3 vv; void main(){ float f = pow(1.0 - abs(dot(normalize(vn), normalize(vv))), p); gl_FragColor = vec4(c, f * a + 0.025); }',
+    transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending
+  });
+  const cache = {};
+  let activeBody = 'generic', want = 'generic';
+  function loadBody(def) {
+    if (cache[def.meta]) return cache[def.meta];
+    return (cache[def.meta] = fetch(def.meta).then(r => { if (!r.ok) throw new Error('meta ' + r.status); return r.json(); }).then(meta => new Promise((res, rej) => {
+      const url = meta.file.includes('/') ? meta.file : def.meta.replace(/[^/]+$/, '') + meta.file;
+      const onLoad = gltf => {
+        let geo = null; gltf.scene.traverse(o => { if (o.isMesh && !geo) geo = o.geometry; });
+        if (!geo) return rej(new Error('no mesh'));
+        geo.computeVertexNormals();
+        const g = new T.Group();
+        g.add(new T.Mesh(geo, xrayMat));
+        g.add(new T.LineSegments(new T.EdgesGeometry(geo, 32), new T.LineBasicMaterial({ color: 0xb9c9da, transparent: true, opacity: 0.2, depthWrite: false })));
+        if ((meta.viewer || {}).left_side === '+Z') g.scale.z = -1; // our convention: driver side = -Z
+        res({ group: g, meta });
+      };
+      const emb = (window.MILA_EMBED || {})[url], loader = new T.GLTFLoader();
+      if (emb) { const bin = Uint8Array.from(atob(emb), ch => ch.charCodeAt(0)); loader.parse(bin.buffer, '', onLoad, rej); }
+      else loader.load(url, onLoad, undefined, rej);
+    })));
+  }
+  function bodyFor(v) { return BODY_MODELS.find(b => b.make === v.make && b.model === v.model) || null; }
+  function setBody(def) {
+    const key = def ? def.meta : 'generic';
+    want = key;
+    if (key === activeBody) return;
+    if (!def) { swap('generic'); return; }
+    $('#xMsg').textContent = 'Loading 3D model…';
+    loadBody(def).then(({ group, meta }) => {
+      if (want !== key) return;
+      if (!group.parent) scene.add(group);
+      swap(key, group, meta);
+    }).catch(() => { $('#xMsg').textContent = ''; swap('generic'); });
+  }
+  function swap(key, group, meta) {
+    $('#xMsg').textContent = '';
+    body.visible = key === 'generic';
+    Object.values(cache).forEach(p => p.then(b => { b.group.visible = b.group === group; }).catch(() => {}));
+    activeBody = key;
+    const v = meta && meta.viewer;
+    placeZones(v ? Object.assign({}, GENERIC, v.landmarks, { yScale: v.y_scale, zScale: v.z_scale, wheelY: v.wheel.y, wheelZ: v.wheel.z, wheelScale: v.wheel.scale, overrides: v.overrides || {} }) : GENERIC);
+    $('#xIllus').textContent = v ? 'AI-generated 3D shell from photos, part zones approximate' : 'Illustrative body, not to scale';
+    paint();
+    if (sel) focus(sel);
   }
 
   // ---- state from inventory
@@ -154,6 +237,7 @@ function boot(app) {
     const n = Object.values(stock).reduce((a, l) => a + l.length, 0);
     const name = [v.year, v.make, v.model].filter(Boolean).join(' ');
     $('#xVeh').textContent = app.st.vehicle.make ? `${name}: ${n} part${n === 1 ? '' : 's'} in stock on the model` : `Demo car: Mercedes-Benz C300. ${n} parts in stock. Pick your car above to light up its parts.`;
+    setBody(bodyFor(v));
     paint();
     if (sel) showPanel(sel);
   }
@@ -260,6 +344,7 @@ function boot(app) {
     controls.update(); renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   }
+  window.MilaCar3D = { camera, controls, scene };
   refresh(); loop();
 }
 

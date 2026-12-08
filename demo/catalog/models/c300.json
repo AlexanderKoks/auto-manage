@@ -33,5 +33,80 @@
     "half_track_rear": 0.785,
     "wheel_radius_225_45R18": 0.33
   },
-  "notes": "Measured on c300.glb itself (1.5M surface samples). Axle X = mean X of the ground contact patches (surface points with y<12 mm), front and rear. Half track = centre |Z| of those contact patches (L/R averaged) (patch spans |Z| 0.63-0.81). The wheel/rim face in the side depth raster sits at |Z|~0.85, almost flush with the body side (0.87), so the generated wheels are wider than real; the patch centre is the better hub-centre estimate. Wheel radius: side-view depth raster (ray cast from +/-Z); the dark gap between tyre and wheel arch gives a chord at heights 0.12-0.39 m, circle tangent to the ground fitted per row, median of 4 wheels x 17 rows = 0.35 m (IQR +/-3 mm); wheel centre height = radius. Bumper tips = mesh X extremes (y = mean height of points within 1 cm of the tip). Hood = highest surface point in a 2 cm slice at the front axle. Roof = max Y and the X where it occurs (roof is flat within ~5 mm from x=-0.6 to -0.3). Beltline: body half-width vs height in cross-sections at x=-0.6/-0.2/+0.2; the shoulder rolls in between y~0.88 and 1.03, then a constant glass tumblehome starts -> window bottom ~1.03 m (approx, +/-3 cm). Width with mirrors includes the mirror housings; width_body is measured below 55% of height. Model is AI-generated: wheelbase is ~9 cm shorter and wheels ~2 cm larger in radius than the real car; hidden right side is inferred from the left."
+  "notes": "Measured on c300.glb itself (1.5M surface samples). Axle X = mean X of the ground contact patches (surface points with y<12 mm), front and rear. Half track = centre |Z| of those contact patches (L/R averaged) (patch spans |Z| 0.63-0.81). The wheel/rim face in the side depth raster sits at |Z|~0.85, almost flush with the body side (0.87), so the generated wheels are wider than real; the patch centre is the better hub-centre estimate. Wheel radius: side-view depth raster (ray cast from +/-Z); the dark gap between tyre and wheel arch gives a chord at heights 0.12-0.39 m, circle tangent to the ground fitted per row, median of 4 wheels x 17 rows = 0.35 m (IQR +/-3 mm); wheel centre height = radius. Bumper tips = mesh X extremes (y = mean height of points within 1 cm of the tip). Hood = highest surface point in a 2 cm slice at the front axle. Roof = max Y and the X where it occurs (roof is flat within ~5 mm from x=-0.6 to -0.3). Beltline: body half-width vs height in cross-sections at x=-0.6/-0.2/+0.2; the shoulder rolls in between y~0.88 and 1.03, then a constant glass tumblehome starts -> window bottom ~1.03 m (approx, +/-3 cm). Width with mirrors includes the mirror housings; width_body is measured below 55% of height. Model is AI-generated: wheelbase is ~9 cm shorter and wheels ~2 cm larger in radius than the real car; hidden right side is inferred from the left.",
+  "cowl_x_est": 0.95,
+  "trunk_start_x_est": -1.94,
+  "viewer": {
+    "left_side": "+Z",
+    "landmarks": {
+      "tipF": 2.343,
+      "tipR": -2.343,
+      "axleF": 1.501,
+      "axleR": -1.253,
+      "cowl": 0.95,
+      "trunk": -1.94
+    },
+    "y_scale": 1.03,
+    "z_scale": 0.93,
+    "wheel": {
+      "y": 0.35,
+      "z": 0.72,
+      "scale": 1.05
+    },
+    "overrides": {
+      "mirror": [
+        0.49,
+        1.0,
+        0.93
+      ],
+      "bumperF": [
+        2.17,
+        0.42,
+        0,
+        1,
+        1,
+        0.7
+      ],
+      "bumperR": [
+        -2.22,
+        0.47,
+        0,
+        1,
+        1,
+        0.85
+      ],
+      "grille": [
+        2.27,
+        0.62,
+        0
+      ],
+      "headlight": [
+        2.15,
+        0.74,
+        0.52
+      ],
+      "taillight": [
+        -2.15,
+        0.9,
+        0.56
+      ],
+      "radiator": [
+        2.0,
+        0.55,
+        0,
+        1,
+        1,
+        0.8
+      ],
+      "hood": [
+        1.5,
+        0.95,
+        0,
+        0.85,
+        1,
+        0.88
+      ]
+    },
+    "notes": "Used by js/car3d.js to re-place the generic part zones on this body. cowl/trunk estimated from the top profile (windshield base, rear window base); mirror position from mesh points with |z|>0.92. Overrides: [x, y, |z|] or [x, y, |z|, sx, sy, sz] per zone key prefix, hand-fitted to this shell."
+  }
 }
