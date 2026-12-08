@@ -768,6 +768,70 @@
    "Notes": "",
    "AddedAt": "2026-11-25",
    "IsDemo": "TRUE"
+  },
+  {
+   "PartID": "p139",
+   "SKU": "FOR-151120-p139",
+   "Title": "2018-2020 Ford F-150 Left Driver Side Tail Light",
+   "Make": "Ford",
+   "Model": "F-150",
+   "YearFrom": 2018,
+   "YearTo": 2020,
+   "PartName": "Tail Light",
+   "Position": "Left Driver Side",
+   "OEMNumber": "",
+   "Manufacturer": "",
+   "PartslinkNumber": "",
+   "Condition": "Used",
+   "Price": 145,
+   "Status": "Выставлена",
+   "Photo1": "",
+   "Photo2": "",
+   "Photo3": "",
+   "Photo4": "",
+   "Photo5": "",
+   "Photo6": "",
+   "Photo7": "",
+   "Photo8": "",
+   "Photo9": "",
+   "Photo10": "",
+   "DiagramURL": "",
+   "Location": "",
+   "Notes": "",
+   "AddedAt": "2026-11-20",
+   "IsDemo": "TRUE"
+  },
+  {
+   "PartID": "p140",
+   "SKU": "FOR-151120-p140",
+   "Title": "2015-2020 Ford F-150 Right Passenger Side Mirror",
+   "Make": "Ford",
+   "Model": "F-150",
+   "YearFrom": 2015,
+   "YearTo": 2020,
+   "PartName": "Side Mirror",
+   "Position": "Right Passenger Side",
+   "OEMNumber": "",
+   "Manufacturer": "",
+   "PartslinkNumber": "",
+   "Condition": "Used",
+   "Price": 180,
+   "Status": "Выставлена",
+   "Photo1": "",
+   "Photo2": "",
+   "Photo3": "",
+   "Photo4": "",
+   "Photo5": "",
+   "Photo6": "",
+   "Photo7": "",
+   "Photo8": "",
+   "Photo9": "",
+   "Photo10": "",
+   "DiagramURL": "",
+   "Location": "",
+   "Notes": "",
+   "AddedAt": "2026-11-20",
+   "IsDemo": "TRUE"
   }
  ],
  "fitments": [
@@ -842,6 +906,136 @@
    "YearFrom": 2015,
    "YearTo": 2019,
    "Notes": ""
+  }
+ ],
+ "models": [
+  {
+   "Make": "Honda",
+   "Model": "Civic",
+   "BodyStyle": "Sedan",
+   "Model3D": "",
+   "YearFrom": 2012,
+   "YearTo": 2015
+  },
+  {
+   "Make": "Volkswagen",
+   "Model": "Atlas",
+   "BodyStyle": "SUV",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Volkswagen",
+   "Model": "Atlas Cross Sport",
+   "BodyStyle": "SUV",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Audi",
+   "Model": "Q5",
+   "BodyStyle": "SUV",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Audi",
+   "Model": "A3",
+   "BodyStyle": "Sedan",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Kia",
+   "Model": "Optima",
+   "BodyStyle": "Sedan",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Dodge",
+   "Model": "Challenger",
+   "BodyStyle": "Coupe",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Kia",
+   "Model": "Sportage",
+   "BodyStyle": "SUV",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Nissan",
+   "Model": "Rogue",
+   "BodyStyle": "SUV",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Mercedes-Benz",
+   "Model": "C300",
+   "BodyStyle": "Sedan",
+   "Model3D": "models/c300.json",
+   "YearFrom": 2015,
+   "YearTo": 2021
+  },
+  {
+   "Make": "Mercedes-Benz",
+   "Model": "E300",
+   "BodyStyle": "Sedan",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Mercedes-Benz",
+   "Model": "GLC300",
+   "BodyStyle": "SUV",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Volkswagen",
+   "Model": "GTI",
+   "BodyStyle": "Hatchback",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Volkswagen",
+   "Model": "Golf R",
+   "BodyStyle": "Hatchback",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Volkswagen",
+   "Model": "Jetta GLI",
+   "BodyStyle": "Sedan",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
+  },
+  {
+   "Make": "Ford",
+   "Model": "F-150",
+   "BodyStyle": "Truck",
+   "Model3D": "",
+   "YearFrom": "",
+   "YearTo": ""
   }
  ]
 }

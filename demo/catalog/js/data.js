@@ -1,7 +1,9 @@
 /* Mila Auto Parts: data-access layer.
  *
- * UI talks only to PartsRepository. A "source" just has load() -> {parts, fitments}
- * in the Google Sheet column format ("Mila Auto Parts v2": Parts + Fitments tabs).
+ * UI talks only to PartsRepository. A "source" just has load() -> {parts, fitments, models}
+ * in the Google Sheet column format ("Mila Auto Parts v2": Parts + Fitments + Models tabs).
+ * Models is a small reference tab, one row per car model (not per part):
+ *   Make, Model, BodyStyle (Sedan/SUV/Truck/Coupe/...), Model3D (optional own 3D file), YearFrom, YearTo
  * Swap the source, keep the UI:
  *   SnapshotSource  - static JSON file (this demo)
  *   AppsScriptSource - Apps Script Web App that returns ONLY public columns
@@ -67,6 +69,14 @@
     return parts;
   }
 
+  // Models tab -> body style lookup. YearFrom/YearTo let one model have generations with different bodies.
+  function mapModels(rows) {
+    return (rows || []).filter(r => str(r.Make) && str(r.Model)).map(r => ({
+      make: str(r.Make), model: str(r.Model), bodyStyle: str(r.BodyStyle).toLowerCase(),
+      model3d: str(r.Model3D), yearFrom: num(r.YearFrom), yearTo: num(r.YearTo) ?? num(r.YearFrom)
+    }));
+  }
+
   class SnapshotSource {
     constructor(url) { this.url = url; }
     async load() {
@@ -89,8 +99,8 @@
   const norm = s => str(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
   class PartsRepository {
-    constructor(source) { this.source = source; this.parts = []; }
-    async init() { this.parts = mapSheet(await this.source.load()); return this; }
+    constructor(source) { this.source = source; this.parts = []; this.models = []; }
+    async init() { const raw = await this.source.load(); this.parts = mapSheet(raw); this.models = mapModels(raw.models); return this; }
     get(id) { return this.parts.find(p => p.id === id) || null; }
 
     static fits(part, v) {
@@ -108,6 +118,30 @@
         if (f.yearFrom) for (let y = f.yearFrom; y <= (f.yearTo || f.yearFrom); y++) yrs.add(y);
       }
       return makes;
+    }
+
+    // Body style for a vehicle: exact model + year first, then model without years. null = unknown.
+    modelInfo(v) {
+      if (!v || !v.make || !v.model) return null;
+      const hits = this.models.filter(m => norm(m.make) === norm(v.make) && norm(m.model) === norm(v.model));
+      const yearOk = m => !v.year || !m.yearFrom || (m.yearFrom <= v.year && v.year <= (m.yearTo || m.yearFrom));
+      // a year outside every generation keeps the body style but not a generation-specific 3D file
+      return hits.find(m => m.yearFrom && v.year && yearOk(m)) || hits.find(m => !m.yearFrom) || hits.find(yearOk) ||
+        (hits[0] ? Object.assign({}, hits[0], { model3d: '' }) : null);
+    }
+
+    // Cars that have parts in stock (the part's own make/model, not every cross-fit), real stock first.
+    stockVehicles() {
+      const by = {};
+      for (const p of this.parts) {
+        if (p.availability !== 'available') continue;
+        const f = p.fitments[0], k = f.make + '|' + f.model;
+        const e = (by[k] = by[k] || { make: f.make, model: f.model, count: 0, real: 0 });
+        e.count++; if (!p.demo) e.real++;
+      }
+      // count what the 3D view will light up (cross-fit parts included), so the chip and the view agree
+      for (const e of Object.values(by)) { const l = this.search({ vehicle: { make: e.make, model: e.model } }); e.count = l.length; e.real = l.filter(p => !p.demo).length; }
+      return Object.values(by).sort((a, b) => (b.real > 0) - (a.real > 0) || b.count - a.count || (a.make + a.model).localeCompare(b.make + b.model));
     }
 
     search(q = {}) {
@@ -133,5 +167,5 @@
     counts(list, key) { const c = {}; for (const p of list) c[p[key]] = (c[p[key]] || 0) + 1; return c; }
   }
 
-  global.MilaData = { PartsRepository, SnapshotSource, AppsScriptSource, mapSheet, categoryLabel, CATEGORIES };
+  global.MilaData = { PartsRepository, SnapshotSource, AppsScriptSource, mapSheet, mapModels, categoryLabel, CATEGORIES };
 })(window);

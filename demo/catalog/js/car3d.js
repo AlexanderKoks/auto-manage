@@ -1,7 +1,8 @@
 /* 3D "x-ray" car explorer.
- * One illustrative body per body type (sedan for now) + named part zones.
- * Inventory parts map to zones by PartName/Position (zoneKey), so the same
- * model lights up stock for any make/model without a per-car 3D file.
+ * One procedural body per body style (sedan, SUV, truck, coupe) + named part zones.
+ * The car's body style comes from the Models table (repo.modelInfo); a model can also
+ * point to its own 3D file (Model3D). Inventory parts map to zones by PartName/Position
+ * (zoneKey), so any make/model in stock lights up without per-car 3D work.
  */
 {
 const T = window.THREE, stage = document.getElementById('stage');
@@ -35,17 +36,87 @@ function boot(app) {
   const shadow = new T.Mesh(new T.PlaneGeometry(6, 2.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sh), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.005; scene.add(shadow);
 
-  // ---- illustrative sedan body (front = +X, left/driver = -Z), lofted from cross-sections
-  const KX = [2.47, 2.36, 2.05, 1.2, 0.95, 0.25, -0.9, -1.55, -1.85, -2.3, -2.47];
-  const KEYS = {
-    top:   [0.56, 0.71, 0.8, 0.93, 1.02, 1.37, 1.42, 1.16, 1.0, 0.96, 0.72],
-    belt:  [0.5, 0.63, 0.73, 0.86, 0.88, 0.92, 0.95, 0.95, 0.94, 0.9, 0.66],
-    w:     [0.66, 0.8, 0.87, 0.9, 0.9, 0.91, 0.91, 0.9, 0.89, 0.84, 0.7],
-    ratio: [1, 1, 1, 0.98, 0.9, 0.76, 0.74, 0.8, 0.95, 1, 1],
-    bot:   [0.36, 0.3, 0.27, 0.26, 0.26, 0.26, 0.26, 0.26, 0.27, 0.3, 0.38]
+  // ---- procedural bodies, one per body style (front = +X, left/driver = -Z), lofted from cross-sections.
+  // A style is a side profile (keys at stations KX) + landmarks. Part zones are authored once on the sedan
+  // and re-placed onto every body by those landmarks, so a new style needs no per-zone work beyond overrides.
+  const STYLES = {
+    sedan: {
+      label: 'Sedan',
+      KX:    [2.47, 2.36, 2.05, 1.2, 0.95, 0.25, -0.9, -1.55, -1.85, -2.3, -2.47],
+      top:   [0.56, 0.71, 0.8, 0.93, 1.02, 1.37, 1.42, 1.16, 1.0, 0.96, 0.72],
+      belt:  [0.5, 0.63, 0.73, 0.86, 0.88, 0.92, 0.95, 0.95, 0.94, 0.9, 0.66],
+      w:     [0.66, 0.8, 0.87, 0.9, 0.9, 0.91, 0.91, 0.9, 0.89, 0.84, 0.7],
+      ratio: [1, 1, 1, 0.98, 0.9, 0.76, 0.74, 0.8, 0.95, 1, 1],
+      bot:   [0.36, 0.3, 0.27, 0.26, 0.26, 0.26, 0.26, 0.26, 0.27, 0.3, 0.38],
+      lm: { tipF: 2.47, tipR: -2.47, axleF: 1.42, axleR: -1.42, cowl: 1.16, trunk: -1.82 },
+      yScale: 1, zScale: 1, wheel: { y: 0.33, z: 0.8, scale: 1 }, overrides: {}, view: { dist: 1, ty: 0.62 }
+    },
+    suv: {
+      label: 'SUV',
+      KX:    [2.35, 2.24, 1.95, 1.18, 0.92, 0.2, -0.9, -1.7, -2.1, -2.27, -2.35],
+      top:   [0.84, 1.0, 1.06, 1.13, 1.22, 1.64, 1.68, 1.67, 1.64, 1.56, 1.18],
+      belt:  [0.76, 0.9, 0.97, 1.02, 1.04, 1.06, 1.08, 1.08, 1.07, 1.03, 0.92],
+      w:     [0.72, 0.85, 0.9, 0.93, 0.93, 0.94, 0.94, 0.93, 0.91, 0.86, 0.74],
+      ratio: [1, 1, 1, 0.98, 0.9, 0.8, 0.79, 0.8, 0.84, 0.92, 1],
+      bot:   [0.5, 0.45, 0.43, 0.42, 0.42, 0.42, 0.42, 0.42, 0.43, 0.47, 0.54],
+      lm: { tipF: 2.35, tipR: -2.35, axleF: 1.42, axleR: -1.38, cowl: 1.18, trunk: -2.05 },
+      yScale: 1.15, zScale: 1.03, wheel: { y: 0.385, z: 0.83, scale: 1.15 },
+      overrides: { taillight: [-2.3, 1.12, 0.72, 1, 1.5, 0.55] }, view: { dist: 1.04, ty: 0.75 }
+    },
+    coupe: {
+      label: 'Coupe',
+      KX:    [2.42, 2.31, 2.0, 1.1, 0.75, 0.0, -0.7, -1.45, -1.8, -2.25, -2.42],
+      top:   [0.54, 0.68, 0.78, 0.89, 0.97, 1.31, 1.3, 1.07, 0.98, 0.94, 0.7],
+      belt:  [0.5, 0.62, 0.72, 0.84, 0.86, 0.9, 0.92, 0.92, 0.91, 0.88, 0.64],
+      w:     [0.68, 0.82, 0.89, 0.93, 0.93, 0.94, 0.95, 0.94, 0.92, 0.86, 0.72],
+      ratio: [1, 1, 1, 0.98, 0.88, 0.72, 0.7, 0.82, 0.96, 1, 1],
+      bot:   [0.34, 0.28, 0.25, 0.24, 0.24, 0.24, 0.24, 0.24, 0.25, 0.28, 0.36],
+      lm: { tipF: 2.42, tipR: -2.42, axleF: 1.5, axleR: -1.4, cowl: 0.85, trunk: -1.65 },
+      yScale: 0.97, zScale: 1.03, wheel: { y: 0.33, z: 0.83, scale: 1.05 },
+      overrides: { doorF: [0.02, 0.63, 0.96, 1.3, 1, 1] }, hide: ['doorR'], view: { dist: 1, ty: 0.6 }
+    },
+    truck: { // crew-cab pickup: lofted front + cab, separate open bed
+      label: 'Truck',
+      KX:    [2.95, 2.86, 2.62, 1.35, 1.05, 0.42, -0.5, -0.8, -0.88],
+      top:   [1.22, 1.3, 1.34, 1.4, 1.48, 1.93, 1.96, 1.94, 1.9],
+      belt:  [1.12, 1.22, 1.26, 1.3, 1.31, 1.32, 1.34, 1.34, 1.34],
+      w:     [0.88, 0.97, 0.99, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+      ratio: [1, 1, 1, 0.98, 0.92, 0.82, 0.8, 0.8, 0.8],
+      bot:   [0.48, 0.44, 0.43, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42],
+      caps: true,
+      bed: { x0: -0.93, x1: -2.95, bot: 0.55, belt: 1.12, rail: 1.36, w: 1.0, floor: 0.9 },
+      lm: { tipF: 2.95, tipR: -2.95, axleF: 1.95, axleR: -1.75, cowl: 1.2, trunk: -2.4 },
+      yScale: 1.42, zScale: 1.1, wheel: { y: 0.41, z: 0.86, scale: 1.22 },
+      overrides: {
+        doorF: [0.5, 1.0, 1.01, 0.95, 1.25, 1], doorR: [-0.4, 1.0, 1.01, 0.72, 1.25, 1],
+        seatF: [-0.02, 0.72, 0.42], seatR: [-0.6, 0.74, 0],
+        taillight: [-2.95, 1.12, 0.9, 1, 1.9, 0.35], bumperR: [-2.98, 0.56, 0, 1, 1, 1.5],
+        bumperF: [2.99, 0.6, 0, 1, 1.3, 1.5], grille: [2.97, 0.96, 0, 1, 2.2, 2.0],
+        headlight: [2.9, 1.1, 0.68, 1, 1.2, 0.9], hood: [2.1, 1.43, 0, 1.45, 1, 1.25],
+        mirror: [1.0, 1.46, 1.13], radiator: [2.76, 0.92, 0, 1, 1.4, 1.4]
+      },
+      view: { dist: 1.22, ty: 0.85 }
+    }
   };
-  const prof = (k, x) => {
-    const a = KEYS[k];
+  // Body styles in the data we have no own body for yet: show the closest one and say so.
+  const STYLE_ALIAS = { hatchback: 'sedan', wagon: 'suv', crossover: 'suv', van: 'suv', minivan: 'suv', convertible: 'coupe', pickup: 'truck' };
+
+  const xrayMat = new T.ShaderMaterial({
+    uniforms: { c: { value: new T.Color(0x9cc4ff) }, p: { value: 2.0 }, a: { value: 0.85 } },
+    vertexShader: 'varying vec3 vn; varying vec3 vv; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vn = normalize(normalMatrix * normal); vv = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 c; uniform float p; uniform float a; varying vec3 vn; varying vec3 vv; void main(){ float f = pow(1.0 - abs(dot(normalize(vn), normalize(vv))), p); gl_FragColor = vec4(c, f * a + 0.025); }',
+    transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending
+  });
+  const shellMat = xrayMat.clone(); shellMat.uniforms.a.value = 0.5; shellMat.uniforms.p.value = 2.4;
+  const capMat = new T.MeshBasicMaterial({ color: 0x9cc4ff, transparent: true, opacity: 0.045, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending });
+  const ribMat = new T.LineBasicMaterial({ color: 0x8e98a3, transparent: true, opacity: 0.4 });
+  const strMat = new T.LineBasicMaterial({ color: 0xb8c0c8, transparent: true, opacity: 0.55 });
+  const line = (pts, m) => new T.Line(new T.BufferGeometry().setFromPoints(pts), m);
+
+  const NA = 14; // points per quarter arc
+  const se = (c, e) => Math.sign(c) * Math.abs(c) ** e;
+  const profile = spec => (k, x) => {
+    const KX = spec.KX, a = spec[k];
     if (x >= KX[0]) return a[0];
     for (let i = 0; i < KX.length - 1; i++) if (x <= KX[i] && x >= KX[i + 1]) {
       const t = (KX[i] - x) / (KX[i] - KX[i + 1]), sm = t * t * (3 - 2 * t);
@@ -53,33 +124,66 @@ function boot(app) {
     }
     return a[a.length - 1];
   };
-  const NS = 56, NA = 14; // stations, points per quarter arc
-  const se = (c, e) => Math.sign(c) * Math.abs(c) ** e;
-  const ring = x => {
-    const top = prof('top', x), belt = prof('belt', x), w = prof('w', x), wt = w * prof('ratio', x), bot = prof('bot', x);
-    const pts = [];
-    for (let i = 0; i <= NA; i++) { const a = -Math.PI / 2 + (i / NA) * Math.PI / 2; pts.push([w * se(Math.cos(a), 0.35), belt + (belt - bot) * se(Math.sin(a), 0.5)]); }
-    for (let i = 1; i <= NA; i++) { const a = (i / NA) * Math.PI / 2; pts.push([wt * se(Math.cos(a), 0.45), belt + (top - belt) * se(Math.sin(a), 0.6)]); }
-    const half = pts.slice(); // right side (+z) bottom->top; mirror for left side top->bottom
+  // cross-section as [z, y]: superellipse lower body + narrower greenhouse. open = no roof (pickup bed walls).
+  function section(top, belt, w, wt, bot, open) {
+    const lower = [];
+    for (let i = 0; i <= NA; i++) { const a = -Math.PI / 2 + (i / NA) * Math.PI / 2; lower.push([w * se(Math.cos(a), 0.35), belt + (belt - bot) * se(Math.sin(a), 0.5)]); }
+    if (open) return [[w, top], ...lower.slice().reverse(), ...lower.slice(1).map(([z, y]) => [-z, y]), [-w, top]];
+    const half = lower.slice();
+    for (let i = 1; i <= NA; i++) { const a = (i / NA) * Math.PI / 2; half.push([wt * se(Math.cos(a), 0.45), belt + (top - belt) * se(Math.sin(a), 0.6)]); }
+    const pts = half.slice();
     for (let i = half.length - 2; i >= 0; i--) pts.push([-half[i][0], half[i][1]]);
-    return pts.map(([z, y]) => new T.Vector3(x, y, z));
-  };
-  const rings = [];
-  for (let i = 0; i <= NS; i++) rings.push(ring(2.47 - (i / NS) * 4.94));
-  const per = rings[0].length, pos = [], idx = [];
-  rings.forEach(r => r.forEach(v => pos.push(v.x, v.y, v.z)));
-  for (let i = 0; i < NS; i++) for (let j = 0; j < per - 1; j++) { const a = i * per + j, b = a + per; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const shellGeo = new T.BufferGeometry(); shellGeo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); shellGeo.setIndex(idx); shellGeo.computeVertexNormals();
-  const body = new T.Group();
-  body.add(new T.Mesh(shellGeo, new T.MeshStandardMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.08, depthWrite: false, side: T.DoubleSide, roughness: 0.2, metalness: 0.6 })));
-  const ribMat = new T.LineBasicMaterial({ color: 0x8e98a3, transparent: true, opacity: 0.42 });
-  const strMat = new T.LineBasicMaterial({ color: 0xb8c0c8, transparent: true, opacity: 0.55 });
-  for (let i = 1; i < NS; i += 3) body.add(new T.Line(new T.BufferGeometry().setFromPoints(rings[i]), ribMat));
-  for (let j = 0; j < per; j += 3) body.add(new T.Line(new T.BufferGeometry().setFromPoints(rings.map(r => r[j])), j % 6 ? ribMat : strMat));
-  // belt line + end caps, brighter
-  for (const j of [NA, per - 1 - NA]) body.add(new T.Line(new T.BufferGeometry().setFromPoints(rings.map(r => r[j])), strMat));
-  body.add(new T.Line(new T.BufferGeometry().setFromPoints(rings[0]), strMat), new T.Line(new T.BufferGeometry().setFromPoints(rings[NS]), strMat));
-  scene.add(body);
+    return pts;
+  }
+  function cap(ring) {
+    const c = ring.map(v => new T.Vector2(v.z, v.y)), x = ring[0].x;
+    const tris = T.ShapeUtils.triangulateShape(c, []); // drops a duplicated end point in place
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(c.flatMap(p => [x, p.y, p.x]), 3));
+    geo.setIndex(tris.flat());
+    return new T.Mesh(geo, capMat);
+  }
+  function addLoft(g, rings, belts, caps) {
+    const per = rings[0].length, ns = rings.length - 1, pos = [], idx = [];
+    rings.forEach(r => r.forEach(v => pos.push(v.x, v.y, v.z)));
+    for (let i = 0; i < ns; i++) for (let j = 0; j < per - 1; j++) { const a = i * per + j, b = a + per; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    g.add(new T.Mesh(geo, shellMat));
+    const step = Math.max(3, Math.round(ns / 18));
+    for (let i = step; i < ns; i += step) g.add(line(rings[i], ribMat));
+    for (let j = 0; j < per; j += 3) g.add(line(rings.map(r => r[j]), j % 6 ? ribMat : strMat));
+    for (const j of belts) g.add(line(rings.map(r => r[j]), strMat));
+    g.add(line(rings[0], strMat), line(rings[ns], strMat));
+    if (caps) g.add(cap(rings[0]), cap(rings[ns]));
+  }
+  function buildBody(spec) {
+    const g = new T.Group(), pf = profile(spec), x0 = spec.KX[0], x1 = spec.KX[spec.KX.length - 1];
+    // wheel arches: lift the bottom of the skin around each axle so the silhouette reads as a car
+    const wr = 0.335 * spec.wheel.scale, ra = wr + 0.055, axles = [spec.lm.axleF, spec.lm.axleR];
+    const arch = (x, base) => axles.reduce((y, a) => Math.abs(x - a) < ra ? Math.max(y, spec.wheel.y + Math.sqrt(ra * ra - (x - a) ** 2)) : y, base);
+    const ns = Math.round((x0 - x1) * 16), rings = [];
+    for (let i = 0; i <= ns; i++) {
+      const x = x0 - (i / ns) * (x0 - x1), w = pf('w', x), belt = pf('belt', x);
+      rings.push(section(pf('top', x), belt, w, w * pf('ratio', x), Math.min(arch(x, pf('bot', x)), belt - 0.05)).map(([z, y]) => new T.Vector3(x, y, z)));
+    }
+    addLoft(g, rings, [NA, rings[0].length - 1 - NA], spec.caps);
+    // tyre outlines, part of the body silhouette (the clickable wheel zone sits inside)
+    for (const a of axles) for (const zc of [-spec.wheel.z, spec.wheel.z]) for (const dz of [-0.1, 0.1]) {
+      const pts = []; for (let i = 0; i <= 40; i++) { const t = (i / 40) * Math.PI * 2; pts.push(new T.Vector3(a + Math.cos(t) * wr, spec.wheel.y + Math.sin(t) * wr, zc + dz)); }
+      g.add(line(pts, ribMat));
+    }
+    if (spec.bed) {
+      const b = spec.bed, nb = Math.round((b.x0 - b.x1) * 14), br = [];
+      for (let i = 0; i <= nb; i++) { const x = b.x0 - (i / nb) * (b.x0 - b.x1); br.push(section(b.rail, b.belt, b.w, b.w, Math.min(arch(x, b.bot), b.belt - 0.05), true).map(([z, y]) => new T.Vector3(x, y, z))); }
+      addLoft(g, br, [0, br[0].length - 1], true);
+      const fl = new T.Mesh(new T.PlaneGeometry(b.x0 - b.x1 - 0.06, 2 * b.w - 0.1).rotateX(-Math.PI / 2), capMat);
+      fl.position.set((b.x0 + b.x1) / 2, b.floor, 0);
+      g.add(fl, new T.LineSegments(new T.EdgesGeometry(fl.geometry), ribMat).translateX((b.x0 + b.x1) / 2).translateY(b.floor));
+    }
+    const len = x0 - (spec.bed ? spec.bed.x1 : x1);
+    g.userData.size = { len, width: 2 * Math.max(...spec.w) };
+    return g;
+  }
 
   // ---- part zones
   const box = (w, h, d) => new T.BoxGeometry(w, h, d);
@@ -135,15 +239,18 @@ function boot(app) {
     z.group = new T.Group(); z.group.userData.key = z.key; z.center = new T.Vector3();
     for (const [geo, pos, rot] of z.items) {
       const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: GREY, transparent: true, opacity: 0.35, roughness: 0.5, metalness: 0.2 }));
-      m.userData = { key: z.key, base: new T.Vector3(...pos) }; if (rot) m.rotation.set(...rot);
+      m.userData = { key: z.key, base: new T.Vector3(...pos) }; if (rot) m.rotation.set(...rot); m.userData.rot0 = m.rotation.clone();
       z.group.add(m); meshes.push(m);
     }
     scene.add(z.group);
   }
 
-  // ---- body landmarks: zones are authored on the generic sedan and re-placed onto any body
+  // ---- body landmarks: zones are authored on the sedan and re-placed onto any body
   // by piecewise-linear mapping between landmarks (bumper tips, axles, cowl, trunk start).
-  const GENERIC = { tipF: 2.47, tipR: -2.47, axleF: 1.42, axleR: -1.42, cowl: 1.16, trunk: -1.82, yScale: 1, zScale: 1, wheelY: 0.33, wheelZ: 0.8, wheelScale: 1, overrides: {} };
+  // overrides: zone key (or prefix) -> [x, y, |z|] or [x, y, |z|, sx, sy, sz] for zones the mapping can't place.
+  const GENERIC = Object.assign({}, STYLES.sedan.lm, { yScale: 1, zScale: 1, wheelY: 0.33, wheelZ: 0.8, wheelScale: 1, overrides: {}, hide: [] });
+  const specToBody = s => Object.assign({}, s.lm, { yScale: s.yScale, zScale: s.zScale, wheelY: s.wheel.y, wheelZ: s.wheel.z, wheelScale: s.wheel.scale, overrides: s.overrides || {}, hide: s.hide || [], surf: profile(s) });
+  const byPrefix = (map, key) => Object.entries(map || {}).find(([k]) => key === k || key.startsWith(k + '_'));
   function mapper(b) {
     const g = GENERIC, kx = [g.tipR, g.trunk, g.axleR, g.cowl, g.axleF, g.tipF], ky = [b.tipR, b.trunk, b.axleR, b.cowl, b.axleF, b.tipF];
     return x => {
@@ -155,10 +262,15 @@ function boot(app) {
   function placeZones(b) {
     const mx = mapper(b);
     for (const z of Object.values(Z)) {
-      const ov = Object.entries(b.overrides || {}).find(([k]) => z.key === k || z.key.startsWith(k + '_'));
+      const ov = byPrefix(b.overrides, z.key), o = ov && ov[1], first = z.items[0][1];
+      z.hidden = (b.hide || []).some(k => z.key === k || z.key.startsWith(k + '_'));
+      const sx = o && o.length > 3 ? o[3] : 1, sy = o && o.length > 3 ? o[4] : b.yScale, sf = b.surf;
       const pts = z.group.children.map(m => {
         const p = m.userData.base, side = Math.sign(p.z) || 1;
-        if (ov) return new T.Vector3(ov[1][0] + (p.x - z.items[0][1][0]), ov[1][1], ov[1][2] * side);
+        if (o) return new T.Vector3(o[0] + (p.x - first[0]) * sx, o[1] + (p.y - first[1]) * sy, side * (o[2] + Math.abs(p.z) - Math.abs(first[2])));
+        // procedural bodies know their surface: sit side panels and mirrors on the skin, the hood on top
+        if (sf && /^(fender|doorF|doorR|mirror)_/.test(z.key)) { const x = mx(p.x); return new T.Vector3(x, p.y * b.yScale, side * (sf('w', x) + (z.key.startsWith('mirror') ? 0.09 : 0.012))); }
+        if (sf && z.key === 'hood') { const xa = b.cowl + 0.05, xb = b.tipF - 0.28; return new T.Vector3((xa + xb) / 2, (sf('top', xa) + sf('top', xb)) / 2 + 0.03, 0); }
         if (z.key === 'wheels') return new T.Vector3(mx(p.x), b.wheelY + (p.y - GENERIC.wheelY), side * b.wheelZ);
         return new T.Vector3(mx(p.x), p.y * b.yScale, p.z * b.zScale);
       });
@@ -166,27 +278,30 @@ function boot(app) {
       z.group.position.copy(z.center);
       z.group.children.forEach((m, i) => {
         m.position.copy(pts[i]).sub(z.center);
-        const ov = Object.entries(b.overrides || {}).find(([k]) => z.key === k || z.key.startsWith(k + '_'));
-        if (z.key === 'wheels') m.scale.setScalar(b.wheelScale); else if (ov && ov[1].length > 3) m.scale.set(ov[1][3], ov[1][4], ov[1][5]); else m.scale.set(1, b.yScale, b.zScale);
+        m.rotation.copy(m.userData.rot0);
+        if (z.key === 'wheels') m.scale.setScalar(b.wheelScale); else if (o && o.length > 3) m.scale.set(o[3], o[4], o[5]); else m.scale.set(1, b.yScale, b.zScale);
+        if (sf && !o && z.key === 'hood') {
+          const xa = b.cowl + 0.05, xb = b.tipF - 0.28, x = pts[i].x; // hood spans cowl -> just behind the nose
+          m.rotation.z = Math.atan((sf('top', xb) - sf('top', xa)) / (xb - xa));
+          m.scale.set((xb - xa) / 1.12, 1, Math.min(b.zScale, (2 * sf('w', x) * sf('ratio', x) - 0.12) / 1.5));
+        }
       });
     }
   }
+
   placeZones(GENERIC);
 
-  // ---- per-model bodies (AI-generated shells). Others fall back to the generic sedan.
-  const BODY_MODELS = [{ make: 'Mercedes-Benz', model: 'C300', meta: 'models/c300.json' }];
-  const xrayMat = new T.ShaderMaterial({
-    uniforms: { c: { value: new T.Color(0x9cc4ff) }, p: { value: 2.0 }, a: { value: 0.85 } },
-    vertexShader: 'varying vec3 vn; varying vec3 vv; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vn = normalize(normalMatrix * normal); vv = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 c; uniform float p; uniform float a; varying vec3 vn; varying vec3 vv; void main(){ float f = pow(1.0 - abs(dot(normalize(vn), normalize(vv))), p); gl_FragColor = vec4(c, f * a + 0.025); }',
-    transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending
-  });
-  const cache = {};
-  let activeBody = 'generic', want = 'generic';
-  function loadBody(def) {
-    if (cache[def.meta]) return cache[def.meta];
-    return (cache[def.meta] = fetch(def.meta).then(r => { if (!r.ok) throw new Error('meta ' + r.status); return r.json(); }).then(meta => new Promise((res, rej) => {
-      const url = meta.file.includes('/') ? meta.file : def.meta.replace(/[^/]+$/, '') + meta.file;
+  // ---- bodies: own 3D file for a model (Models.Model3D, e.g. the AI-generated C300 shell) > body style > sedan
+  const cache = {}, built = {};
+  let activeBody = '', want = '', view = STYLES.sedan.view;
+  function styleBody(style) {
+    if (!built[style]) { built[style] = buildBody(STYLES[style]); built[style].visible = false; scene.add(built[style]); }
+    return built[style];
+  }
+  function loadModel3d(metaUrl) {
+    if (cache[metaUrl]) return cache[metaUrl];
+    return (cache[metaUrl] = fetch(metaUrl).then(r => { if (!r.ok) throw new Error('meta ' + r.status); return r.json(); }).then(meta => new Promise((res, rej) => {
+      const url = meta.file.includes('/') ? meta.file : metaUrl.replace(/[^/]+$/, '') + meta.file;
       const onLoad = gltf => {
         let geo = null; gltf.scene.traverse(o => { if (o.isMesh && !geo) geo = o.geometry; });
         if (!geo) return rej(new Error('no mesh'));
@@ -195,6 +310,9 @@ function boot(app) {
         g.add(new T.Mesh(geo, xrayMat));
         g.add(new T.LineSegments(new T.EdgesGeometry(geo, 32), new T.LineBasicMaterial({ color: 0xb9c9da, transparent: true, opacity: 0.2, depthWrite: false })));
         if ((meta.viewer || {}).left_side === '+Z') g.scale.z = -1; // our convention: driver side = -Z
+        const m = meta.measurements || {};
+        g.userData.size = { len: m.length || meta.length || 4.7, width: m.width_body || meta.width_body || 1.8 };
+        g.visible = false; scene.add(g);
         res({ group: g, meta });
       };
       const emb = (window.MILA_EMBED || {})[url], loader = new T.GLTFLoader();
@@ -202,49 +320,91 @@ function boot(app) {
       else loader.load(url, onLoad, undefined, rej);
     })));
   }
-  function bodyFor(v) { return BODY_MODELS.find(b => b.make === v.make && b.model === v.model) || null; }
+  // def: { style, model3d, illus }
   function setBody(def) {
-    const key = def ? def.meta : 'generic';
+    const key = def.model3d || 'style:' + def.style;
     want = key;
-    if (key === activeBody) return;
-    if (!def) { swap('generic'); return; }
+    if (key === activeBody) { $('#xIllus').textContent = def.illus; return; }
+    const spec = STYLES[def.style];
+    if (!def.model3d) return swap(key, styleBody(def.style), specToBody(spec), spec.view, def.illus);
     $('#xMsg').textContent = 'Loading 3D model…';
-    loadBody(def).then(({ group, meta }) => {
+    loadModel3d(def.model3d).then(({ group, meta }) => {
       if (want !== key) return;
-      if (!group.parent) scene.add(group);
-      swap(key, group, meta);
-    }).catch(() => { $('#xMsg').textContent = ''; swap('generic'); });
+      const v = meta.viewer || {};
+      const b = Object.assign({}, GENERIC, v.landmarks, { yScale: v.y_scale, zScale: v.z_scale, wheelY: v.wheel.y, wheelZ: v.wheel.z, wheelScale: v.wheel.scale, overrides: v.overrides || {}, hide: v.hide || [] });
+      swap(key, group, b, spec.view, 'AI-generated 3D shell from photos, part zones approximate');
+    }).catch(() => { if (want === key) swap('style:' + def.style, styleBody(def.style), specToBody(spec), spec.view, def.illus); });
   }
-  function swap(key, group, meta) {
+  function swap(key, group, b, v, illus) {
     $('#xMsg').textContent = '';
-    body.visible = key === 'generic';
-    Object.values(cache).forEach(p => p.then(b => { b.group.visible = b.group === group; }).catch(() => {}));
-    activeBody = key;
-    const v = meta && meta.viewer;
-    placeZones(v ? Object.assign({}, GENERIC, v.landmarks, { yScale: v.y_scale, zScale: v.z_scale, wheelY: v.wheel.y, wheelZ: v.wheel.z, wheelScale: v.wheel.scale, overrides: v.overrides || {} }) : GENERIC);
-    $('#xIllus').textContent = v ? 'AI-generated 3D shell from photos, part zones approximate' : 'Illustrative body, not to scale';
+    const first = !activeBody;
+    Object.values(built).forEach(g => { g.visible = g === group; });
+    Object.values(cache).forEach(p => p.then(m => { m.group.visible = m.group === group; }).catch(() => {}));
+    activeBody = key; view = v;
+    placeZones(b);
+    const sz = group.userData.size || { len: 4.94, width: 1.82 };
+    shadow.scale.set(sz.len / 4.94, sz.width / 1.82, 1);
+    $('#xIllus').textContent = illus;
+    homeView();
     paint();
-    if (sel) focus(sel);
+    if (first) { camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+    else if (sel) focus(sel); else flyTo(HOME.target.clone(), HOME.pos.clone());
   }
 
-  // ---- state from inventory
-  let stock = {}, hover = null, sel = null, onlyStock = false;
-  const DEFAULT_V = { make: 'Mercedes-Benz', model: 'C300', year: null };
-  const vehicle = () => (app.st.vehicle.make ? app.st.vehicle : DEFAULT_V);
+  // ---- state: which car the 3D shows. Finder choice wins; the "in stock" chips override it until the finder changes.
+  let stock = {}, hover = null, sel = null, onlyStock = false, chip = null, lastFinder = null;
+  const label = v => [v.make, v.model].filter(Boolean).join(' ');
+  function vehicle() {
+    const f = app.st.vehicle, list = app.repo.stockVehicles();
+    if (chip) return chip;
+    if (f.make && f.model) return f;
+    if (f.make) { const m = list.find(x => x.make === f.make); return m ? { make: m.make, model: m.model, year: null } : f; }
+    return list[0] ? { make: list[0].make, model: list[0].model, year: null } : { make: '', model: '', year: null };
+  }
+  function bodyDef(v) {
+    const info = app.repo.modelInfo(v), raw = info ? info.bodyStyle : '';
+    const style = STYLES[raw] ? raw : STYLE_ALIAS[raw] || 'sedan';
+    const lc = l => (l === l.toUpperCase() ? l : l.toLowerCase());
+    const illus = STYLES[raw] ? `Generic ${lc(STYLES[raw].label)} body, not to scale`
+      : raw ? `No ${raw} body yet, showing a generic ${lc(STYLES[style].label)}`
+      : 'Body type not set for this model, showing a generic sedan';
+    return { style, model3d: info ? info.model3d : '', illus, styleLabel: raw ? (STYLES[raw] ? STYLES[raw].label : raw[0].toUpperCase() + raw.slice(1)) : '' };
+  }
+  const ICON = {
+    sedan: 'M1 12V9l6-1 6-4h12l6 4 8 1v3', suv: 'M1 12V7l5-1 4-4h23l5 4 1 1v5',
+    truck: 'M1 12V7l7-1 3-4h10l1 5h17v5', coupe: 'M1 12V9l7-1 7-4h9l9 4 6 1v3'
+  };
+  const icon = s => `<svg viewBox="0 0 40 16" width="34" height="14" aria-hidden="true"><path d="${ICON[s] || ICON.sedan}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9.5" cy="12.5" r="2.4" fill="currentColor"/><circle cx="30.5" cy="12.5" r="2.4" fill="currentColor"/></svg>`;
+  function chips(cur) {
+    const el = $('#xCars'); if (!el) return;
+    const list = app.repo.stockVehicles();
+    el.innerHTML = list.map(c => {
+      const d = bodyDef(c), on = c.make === cur.make && c.model === cur.model;
+      return `<button type="button" class="xcar${c.real ? '' : ' demo'}" aria-pressed="${on}" data-make="${esc(c.make)}" data-model="${esc(c.model)}">${icon(d.style)}<span><b>${esc(label(c))}</b><small>${esc(d.styleLabel || 'Body type not set')}${c.real ? '' : ' · sample'}</small></span><span class="n" aria-label="${c.count} parts">${c.count}</span></button>`;
+    }).join('');
+  }
   function refresh() {
+    const f = app.st.vehicle, fk = [f.make, f.model, f.year].join('|');
+    if (fk !== lastFinder) { if (lastFinder !== null) chip = null; lastFinder = fk; }
     const v = vehicle(); stock = {};
     for (const p of app.repo.search({ vehicle: v, sort: 'priceAsc' })) { const k = zoneKey(p); if (k && Z[k]) (stock[k] = stock[k] || []).push(p); }
     const n = Object.values(stock).reduce((a, l) => a + l.length, 0);
-    const name = [v.year, v.make, v.model].filter(Boolean).join(' ');
-    $('#xVeh').textContent = app.st.vehicle.make ? `${name}: ${n} part${n === 1 ? '' : 's'} in stock on the model` : `Demo car: Mercedes-Benz C300. ${n} parts in stock. Pick your car above to light up its parts.`;
-    setBody(bodyFor(v));
+    const d = bodyDef(v);
+    $('#xVeh').textContent = v.make ? `${[v.year, v.make, v.model].filter(Boolean).join(' ')}${d.styleLabel ? ' · ' + d.styleLabel : ''}: ${n} part${n === 1 ? '' : 's'} in stock` : 'No parts in stock right now';
+    chips(v);
+    setBody(d);
     paint();
     if (sel) showPanel(sel);
   }
+  $('#xCars') && $('#xCars').addEventListener('click', e => {
+    const b = e.target.closest('.xcar'); if (!b) return;
+    chip = { make: b.dataset.make, model: b.dataset.model, year: null };
+    clearSel(); refresh();
+  });
   function paint() {
     for (const z of Object.values(Z)) {
       const has = !!stock[z.key], on = z.key === hover || z.key === sel;
-      z.group.visible = has || !onlyStock;
+      z.group.visible = (has || !onlyStock) && (has || !z.hidden);
       for (const m of z.group.children) {
         const mat = m.material;
         mat.color.copy(has ? RED : GREY);
@@ -321,10 +481,11 @@ function boot(app) {
   document.addEventListener('mila:render', refresh);
 
   // ---- size + loop (paused off-screen)
-  const BASE = HOME.pos.clone(); let sized = false;
+  const BASE = HOME.pos.clone(); let sized = false, arF = 1;
+  function homeView() { HOME.pos.copy(BASE).multiplyScalar(arF * view.dist); HOME.target.set(0, view.ty, 0); }
   const size = () => {
     const w = stage.clientWidth, h = stage.clientHeight, ar = w / h; renderer.setSize(w, h, false); camera.aspect = ar; camera.fov = 32; camera.updateProjectionMatrix();
-    HOME.pos.copy(BASE).multiplyScalar(ar < 0.8 ? 1.85 : ar < 1.25 ? 1.45 : 1);
+    arF = ar < 0.8 ? 1.85 : ar < 1.25 ? 1.45 : 1; homeView();
     if (!sized) { camera.position.copy(HOME.pos); sized = true; }
   };
   const ro = new ResizeObserver(size); ro.observe(stage); size();

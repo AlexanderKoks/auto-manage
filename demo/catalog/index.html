@@ -138,6 +138,15 @@ form.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .legend{position:absolute;left:14px;bottom:12px;display:flex;gap:14px;font-size:13px;color:#c4c8cd;pointer-events:none}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .illus{position:absolute;right:14px;bottom:12px;margin:0;font-size:12px;color:#8a9199;pointer-events:none}
+.xcars{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:#3a3e44 transparent}
+.xcar{flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px 6px 12px;border-radius:10px;border:1px solid #33373d;background:#16181b;color:#d9dde1;cursor:pointer;text-align:left;font-size:14px;line-height:1.2}
+.xcar:hover{border-color:#5a6068;color:#fff}
+.xcar b{display:block;font-weight:600;color:#fff;white-space:nowrap}
+.xcar small{display:block;color:#8a9199;font-size:12px;white-space:nowrap}
+.xcar .n{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.xcar.demo .n{background:#4a5058}
+.xcar[aria-pressed=true]{border-color:var(--red);background:#2a1315;color:#fff;box-shadow:inset 0 0 0 1px var(--red)}
+.xcar:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .tip{position:absolute;z-index:3;pointer-events:none;background:#fff;color:#15171a;border-radius:8px;padding:8px 10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:220px}
 .tip b{display:block}.tip span{display:block;color:#5d636b;font-size:13px}.tip .in{color:#c30f17;font-weight:600}
 .xpanel{position:absolute;z-index:4;top:64px;right:14px;width:min(340px,calc(100% - 28px));max-height:calc(100% - 110px);overflow-y:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
@@ -194,7 +203,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;padding-block:22px}
 </section>
 
 <section class="x3d" id="explore"><div class="wrap">
- <div class="x-head"><h2>Explore the car</h2><p>Drag to rotate, scroll or pinch to zoom. Parts we have in stock glow red. Click a part to see it.</p></div>
+ <div class="x-head"><h2>Explore the car</h2><p>Pick a car we have parts for. Drag to rotate, scroll or pinch to zoom. Parts in stock glow red, click one to see it.</p></div>
+ <div class="xcars" id="xCars" role="group" aria-label="Cars with parts in stock"></div>
  <div class="stage" id="stage">
   <div id="xMsg">Loading 3D view…</div>
   <div class="xbar"><span class="veh" id="xVeh"></span><button class="xbtn" type="button" id="xReset">Reset view</button><label class="xbtn"><input type="checkbox" id="xOnly"> In stock only</label></div>
