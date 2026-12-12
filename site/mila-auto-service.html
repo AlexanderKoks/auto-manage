@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila Auto Service — Auto Repair, Body Shop, Cars & Parts in Dallas, TX</title>
+<meta name="description" content="Dallas auto repair, diagnostics, brakes, A/C and body work. Free estimate with photos by text before any work. Reconditioned cars and used OEM parts. 11310 Plano Rd, Dallas TX.">
+<meta name="theme-color" content="#0a0a0b">
+<!-- PRODUCTION: one URL per language (/, /es/, /ru/) + hreflang; the JS switcher is prototype-only -->
+<link rel="alternate" hreflang="en" href="https://milaautogroup.com/">
+<link rel="alternate" hreflang="es" href="https://milaautogroup.com/es/">
+<link rel="alternate" hreflang="ru" href="https://milaautogroup.com/ru/">
+<link rel="alternate" hreflang="x-default" href="https://milaautogroup.com/">
+<link rel="preload" as="image" href="img/hero-car.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["AutoRepair","AutoDealer"],"@id":"https://milaautogroup.com/#business",
+ "name":"Mila Auto Service","parentOrganization":{"@type":"Organization","name":"Mila Auto Group LLC"},
+ "url":"https://milaautogroup.com/","telephone":"+1-469-587-7645",
+ "address":{"@type":"PostalAddress","streetAddress":"11310 Plano Rd Ste C","addressLocality":"Dallas","addressRegion":"TX","postalCode":"75243","addressCountry":"US"},
+ "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"18:00"},
+  {"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"10:00","closes":"16:00"}],
+ "availableLanguage":["English","Spanish","Russian"],"areaServed":["Dallas","Richardson","Garland","Plano","Mesquite"]}
+</script>
+<style>
+/* =========================================================
+   DESIGN TOKENS — change the look here.
+   Accent: Mila red. For the theme's orange use #f05a22.
+   ========================================================= */
+:root{
+  --accent:#e1141c;
+  --dark-2:#1a1a1b;
+  --dark-3:#3b3b3c;      /* theme's grey button */
+  --mute:#9a9a9e;
+  --line:#2b2b2d;
+  --light:#f1f1f1;
+  --light-ink:#111;
+  --light-mute:#6c6c70;
+  --font:"Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --max:1240px;
+  --tap:48px;
+  /* car silhouette (inline so the shine also works when the file is opened locally) */
+  --car-mask:url(data:image/png;base64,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);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:#000;color:#fff;font:400 15px/1.65 var(--font);-webkit-font-smoothing:antialiased;padding-bottom:64px}
+@media (min-width:960px){body{padding-bottom:0}}
+h1,h2,h3,h4{font-weight:700;text-transform:uppercase;line-height:1.05;margin:0 0 .4em;letter-spacing:.01em}
+h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}
+h3{font-size:1.05rem;letter-spacing:.04em}
+p{margin:0 0 1em}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+section{padding:110px 0}
+.light{background:#fff;color:var(--light-ink)}
+.grey{background:var(--light);color:var(--light-ink)}
+.over{font:600 .72rem/1 var(--font);text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin-bottom:14px;display:block}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;z-index:300;background:#fff;color:#000;padding:8px 12px}
+
+/* Theme button: grey block, accent bar on the left, "+" icon */
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:var(--tap);padding:0 26px 0 24px;background:var(--dark-3);color:#fff;border:0;border-left:3px solid var(--accent);font:700 .75rem/1 var(--font);text-transform:uppercase;letter-spacing:.1em;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.btn::before{content:"+";font-size:1.15rem;font-weight:500;line-height:0;transition:transform .25s}
+.btn:hover{background:var(--accent)}
+.btn:hover::before{transform:rotate(90deg)}
+.btn-white{background:#fff;color:#111}
+.btn-white:hover{color:#fff}
+.btn-red{background:var(--accent)}
+.btn-red:hover{background:#b80f16}
+.btn-block{width:100%;justify-content:center}
+
+/* Corner dots — the theme's small accent squares */
+.dots{position:relative}
+.dots::after{content:"";position:absolute;inset:-3px;pointer-events:none;z-index:2;
+  background:
+   linear-gradient(var(--accent),var(--accent)) left top/6px 6px no-repeat,
+   linear-gradient(var(--accent),var(--accent)) right top/6px 6px no-repeat,
+   linear-gradient(var(--accent),var(--accent)) left bottom/6px 6px no-repeat,
+   linear-gradient(var(--accent),var(--accent)) right bottom/6px 6px no-repeat}
+
+/* ================= HEADER ================= */
+.topbar{background:#000;color:var(--mute);font-size:.74rem;border-bottom:1px solid #161617}
+.topbar .wrap{display:flex;gap:16px;align-items:center;min-height:34px}
+.topbar span+span::before{content:"|";color:var(--accent);margin-right:16px}
+.topbar .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.lang button{background:none;border:0;color:var(--mute);font:700 .72rem/1 var(--font);letter-spacing:.08em;padding:8px 6px;cursor:pointer}
+.lang button[aria-pressed="true"]{color:#fff;box-shadow:inset 0 -2px var(--accent)}
+@media (max-width:700px){.topbar .hide-sm{display:none}}
+header.site{position:sticky;top:0;z-index:100;background:rgb(0 0 0 / .86);backdrop-filter:blur(8px)}
+.hdr{display:flex;align-items:stretch;min-height:68px}
+.logo{display:flex;align-items:center;gap:2px;text-decoration:none;font:800 1.45rem/1 var(--font);letter-spacing:.06em;text-transform:uppercase}
+.logo i{font-style:normal;color:var(--accent)}
+.logo small{font:600 .62rem/1 var(--font);letter-spacing:.3em;color:var(--mute);margin-left:10px;align-self:center}
+nav.main{display:none;margin:0 auto}
+nav.main a{display:flex;align-items:center;padding:0 22px;font:700 .74rem/1 var(--font);text-transform:uppercase;letter-spacing:.1em;text-decoration:none;color:#d0d0d3;border-top:3px solid transparent;transition:background .2s}
+nav.main a:hover,nav.main a[aria-current]{background:rgb(255 255 255 / .1);border-top-color:var(--accent);color:#fff}
+.hdr-r{display:flex;align-items:center;gap:18px;margin-left:auto}
+.hdr-phone{display:none;font-weight:700;text-decoration:none;letter-spacing:.04em}
+.hdr-phone small{display:block;font-size:.66rem;color:var(--mute);font-weight:500;letter-spacing:.04em}
+.burger{width:28px;height:14px;background:linear-gradient(#fff,#fff) top/100% 2px no-repeat,linear-gradient(#fff,#fff) center/70% 2px no-repeat,linear-gradient(#fff,#fff) bottom/100% 2px no-repeat;border:0;cursor:pointer}
+@media (min-width:1000px){nav.main{display:flex}.hdr-phone{display:block}.burger{display:none}}
+.mnav{display:none;background:#000;border-top:1px solid var(--line)}
+.mnav.open{display:block}
+.mnav a{display:block;padding:14px 24px;border-bottom:1px solid var(--line);text-decoration:none;font:700 .85rem/1 var(--font);text-transform:uppercase;letter-spacing:.1em}
+
+/* ================= HERO SLIDER ================= */
+.hero{position:relative;height:clamp(600px,calc(100svh - 102px),860px);overflow:hidden;background:#111;padding:0}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
+.slide.on{opacity:1;visibility:visible}
+.slide .wrap{position:relative;height:100%}
+
+/* Slide 1 — the car scene */
+.s-car{background:#141414}
+.scene{position:absolute;inset:0;overflow:hidden}
+/* concrete wall with diagonal light; panel seams scroll with the road (parallax) */
+.wall{position:absolute;inset:0 0 34% 0;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 239px,rgb(0 0 0 / .28) 239px 241px),
+    linear-gradient(0deg,transparent 0 31%,rgb(0 0 0 / .25) 31% 31.4%,transparent 31.4% 66%,rgb(0 0 0 / .22) 66% 66.4%,transparent 66.4%),
+    linear-gradient(162deg,#a39e97 0 30%,#7a7671 46%,#26272a 46.2%,#1b1c1e 100%)}
+.wall::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 20%,transparent,rgb(0 0 0 / .55))}
+.floor{position:absolute;inset:66% 0 0 0;background:linear-gradient(#202022,#09090a 70%)}
+.lane{position:absolute;left:0;right:0;top:78.4%;height:3px;opacity:.3;
+  background:repeating-linear-gradient(90deg,#d8d8d8 0 90px,transparent 90px 260px)}
+.streaks{position:absolute;inset:40% 0 20% 0;opacity:0;transition:opacity .6s;
+  background:
+   repeating-linear-gradient(90deg,transparent 0 380px,rgb(255 255 255 / .09) 380px 520px,transparent 520px 900px) 0 22%/100% 1px no-repeat,
+   repeating-linear-gradient(90deg,transparent 0 600px,rgb(255 255 255 / .07) 600px 700px,transparent 700px 1300px) 0 58%/100% 1px no-repeat,
+   repeating-linear-gradient(90deg,transparent 0 250px,rgb(255 255 255 / .06) 250px 420px,transparent 420px 760px) 0 80%/100% 1px no-repeat}
+.moving .streaks{opacity:1}
+.bigword{position:absolute;left:0;right:0;top:25%;text-align:center;font:800 clamp(4.5rem,18vw,16rem)/.9 var(--font);letter-spacing:.02em;color:#f2f2f2;text-transform:uppercase;user-select:none;white-space:nowrap;pointer-events:none}
+.bigword.ghost{color:transparent;-webkit-text-stroke:1px rgb(255 255 255 / .3);z-index:3}
+
+/* car = body image + two wheel layers cut from the same photo */
+.car-wrap{position:absolute;left:50%;bottom:21%;width:clamp(340px,64vw,920px);aspect-ratio:900/290;transform:translateX(-50%);z-index:2}
+.car{position:absolute;inset:0;will-change:transform}
+.car .body{position:absolute;inset:0;background:url(img/hero-car.webp) center/100% 100% no-repeat;will-change:transform}
+.car .sheen{position:absolute;inset:0;-webkit-mask:var(--car-mask) center/100% 100% no-repeat;mask:var(--car-mask) center/100% 100% no-repeat;
+  background:linear-gradient(100deg,transparent 42%,rgb(255 255 255 / .38) 50%,transparent 58%) 0 0/300% 100% no-repeat;animation:sheen 5.5s linear infinite}
+@keyframes sheen{from{background-position:130% 0}to{background-position:-30% 0}}
+.wheel{position:absolute;width:12.45%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.wheel img{width:100%;height:100%;will-change:transform}
+.wheel.f{left:17.11%;top:77.07%}
+.wheel.r{left:78.89%;top:77.07%}
+.beam{position:absolute;right:95%;top:42%;width:60%;height:28%;background:radial-gradient(ellipse at right center,rgb(255 245 220 / .38),transparent 70%);filter:blur(6px);animation:beam 3s ease-in-out infinite}
+.tail{position:absolute;left:95.5%;top:34%;width:7%;height:14%;background:radial-gradient(ellipse at left center,rgb(255 30 30 / .55),transparent 70%);filter:blur(4px)}
+@keyframes beam{50%{opacity:.75}}
+.shadow{position:absolute;left:4%;right:3%;bottom:-3%;height:10%;background:radial-gradient(ellipse,rgb(0 0 0 / .85),transparent 70%);filter:blur(4px)}
+/* wet-floor reflection = mirrored copy of the same car */
+.reflect{position:absolute;inset:0;transform:translateY(98%) scaleY(-1);opacity:.2;-webkit-mask:linear-gradient(to top,#000,transparent 55%);mask:linear-gradient(to top,#000,transparent 55%);pointer-events:none}
+
+.s-car .caption{position:absolute;left:0;right:0;bottom:7%;text-align:center;z-index:4;padding:0 20px}
+.s-car h1{font-size:clamp(1.4rem,3vw,2.5rem);margin:0 0 18px;text-shadow:0 2px 20px rgb(0 0 0 / .6)}
+.ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* Other slides */
+.s-light{background:var(--light);color:var(--light-ink)}
+.s-dark{background:radial-gradient(60% 80% at 30% 50%,#2a2a2c,#0d0d0e)}
+.slide .grid2{display:grid;height:100%;align-items:center;gap:30px}
+@media (min-width:900px){.slide .grid2{grid-template-columns:1.2fr .8fr}}
+.slide .pic{position:relative;display:flex;justify-content:center;align-items:center;height:100%;max-height:520px}
+.slide .pic img{position:relative;z-index:1;max-height:min(440px,48vh);width:auto;object-fit:contain;filter:drop-shadow(0 30px 40px rgb(0 0 0 / .35));animation:float 6s ease-in-out infinite}
+.s-light .pic img{mix-blend-mode:multiply;filter:none}
+@keyframes float{50%{transform:translateY(-12px)}}
+.slide .tag{position:absolute;left:4%;bottom:8%;font:800 clamp(4rem,10vw,9rem)/1 var(--font);color:transparent;-webkit-text-stroke:1px rgb(0 0 0 / .14);z-index:0}
+.s-dark .tag{-webkit-text-stroke-color:rgb(255 255 255 / .16)}
+.slide .txt h2{font-size:clamp(1.7rem,3.4vw,2.7rem)}
+.slide .txt p{color:var(--light-mute);max-width:40ch}
+.s-dark .txt p{color:var(--mute)}
+@media (max-width:899px){.slide .grid2{align-content:center;padding-bottom:70px}.slide .pic{height:auto}.slide .pic img{max-height:32vh}}
+
+.hero-nav{position:absolute;left:0;right:0;bottom:22px;z-index:10;pointer-events:none}
+.hero-nav .wrap{display:flex;justify-content:space-between;align-items:center}
+.arrows,.count{display:flex;gap:4px;pointer-events:auto}
+.arrows button,.count button{background:none;border:0;color:inherit;cursor:pointer;font:700 .8rem/1 var(--font);padding:10px 8px;min-width:40px;min-height:40px}
+.arrows button{font-size:1.4rem}
+.count button{opacity:.6}
+.count button[aria-current="true"]{opacity:1;font-size:1.3rem}
+.hero[data-theme="light"] .hero-nav{color:#111}
+.hero[data-theme="dark"] .hero-nav{color:#fff}
+@media (max-width:699px){.s-car .caption{bottom:13%}.hero-nav{bottom:6px}.car-wrap{width:96vw;bottom:42%}.bigword{top:22%}.lane{top:57%}}
+
+/* ================= SERVICES "SPEC LIST" ================= */
+.spec{display:grid;gap:50px}
+@media (min-width:960px){.spec{grid-template-columns:1.2fr .8fr;align-items:center}}
+.spec-list{list-style:none;margin:0;padding:0}
+.spec-list button{position:relative;display:block;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;font:700 clamp(2.1rem,5.4vw,4.4rem)/1.12 var(--font);text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgb(255 255 255 / .22);transition:color .25s,-webkit-text-stroke-color .25s}
+.spec-list button:hover{-webkit-text-stroke-color:rgb(255 255 255 / .6)}
+.spec-list button[aria-selected="true"]{color:#fff;-webkit-text-stroke-color:#fff}
+.spec-list button[aria-selected="true"]::after{content:"+";position:absolute;right:12%;top:-16%;width:.62em;height:.62em;background:var(--accent);color:#fff;-webkit-text-stroke:0;font:500 .32em/1.95 var(--font);text-align:center}
+.spec-panel h3{font-size:1.05rem;margin-bottom:10px}
+.spec-panel p{color:var(--mute);font-size:.92rem}
+.spec-panel ul{list-style:none;padding:0;margin:0 0 10px}
+.spec-panel li{position:relative;padding-left:16px;color:#cfcfd2;font-size:.9rem;margin:6px 0}
+.spec-panel li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;background:var(--accent)}
+.spec-panel .price{font:700 .8rem/1 var(--font);letter-spacing:.12em;text-transform:uppercase;margin:18px 0 26px}
+
+/* ================= CATEGORY TILES 01/02/03 ================= */
+.tiles{display:grid;gap:6px;background:#fff;padding:6px 0}
+@media (min-width:860px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{position:relative;display:block;min-height:250px;padding:30px;background:var(--light);color:var(--light-ink);text-decoration:none;overflow:hidden}
+.tile h3{font-size:1.25rem;position:relative;z-index:2}
+.tile .n{position:absolute;left:30px;bottom:18px;font:700 5rem/1 var(--font);color:transparent;-webkit-text-stroke:1px rgb(0 0 0 / .16);z-index:1}
+.tile img{position:absolute;right:6%;top:50%;transform:translateY(-50%);width:52%;max-height:78%;object-fit:contain;mix-blend-mode:multiply;transition:transform .5s}
+.tile:hover img{transform:translateY(-50%) scale(1.06)}
+.tile.dark{background:linear-gradient(135deg,#2c2c2e,#0e0e0f);color:#fff;overflow:visible}
+.tile.dark .n{-webkit-text-stroke-color:rgb(255 255 255 / .3)}
+.tile.dark img{width:78%;right:-4%;top:60%;mix-blend-mode:normal}
+
+/* ================= WHY (feature grid) ================= */
+.why{display:grid;gap:40px}
+@media (min-width:960px){.why{grid-template-columns:.8fr 2fr}}
+.feats{display:grid;gap:40px 34px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.feat h3{font-size:.92rem;border-left:2px solid var(--accent);padding-left:10px;margin-bottom:10px}
+.feat p{color:var(--light-mute);font-size:.86rem;margin:0}
+
+/* ================= OVERLAP: photo + dark box ================= */
+.overlap{position:relative;display:grid;align-items:center}
+@media (min-width:960px){.overlap{grid-template-columns:62% 1fr}}
+.ov-img{min-height:440px;background:#eee url(img/parts/turbo-manifold-side.webp) center/cover no-repeat}
+.ov-box{background:var(--dark-3);color:#fff;padding:60px 56px;margin:-60px 20px 0;position:relative;z-index:2}
+@media (min-width:960px){.ov-box{margin:0 0 0 -26%;min-height:340px}}
+.ov-box p{color:#cfcfd2;font-size:.92rem}
+
+/* ================= PROCESS with bars ================= */
+.process{display:grid}
+@media (min-width:960px){.process{grid-template-columns:1fr 1fr}}
+.bars{background:var(--dark-2);padding:70px 60px}
+.bar{margin:0 0 34px}
+.bar .row{display:flex;justify-content:space-between;font:700 .74rem/1 var(--font);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.bar .track{height:3px;background:#4a4a4d;position:relative}
+.bar .track i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.proc-img{min-height:380px;background:#fff url(img/parts/r08-1.webp) center/contain no-repeat}
+
+/* ================= PRODUCTS (parts) ================= */
+.products{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.prod{background:var(--light);padding:20px 20px 22px;text-decoration:none;color:var(--light-ink);display:flex;flex-direction:column;min-height:300px}
+.prod .tags{font:600 .62rem/1 var(--font);text-transform:uppercase;letter-spacing:.1em;color:var(--light-mute);display:flex;gap:8px;align-items:center}
+.prod .tags b{margin-left:auto;background:var(--accent);color:#fff;padding:3px 6px;font-weight:700}
+.prod .ph{flex:1;display:flex;align-items:center;justify-content:center;padding:16px 0;min-height:160px}
+.prod .ph img{max-height:150px;width:auto;mix-blend-mode:multiply;transition:transform .4s}
+.prod:hover .ph img{transform:scale(1.07)}
+.prod h3{font-size:.84rem;margin:0 0 4px;line-height:1.25}
+.prod .pr{font-size:.82rem;color:var(--light-mute)}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:46px}
+.sec-head.center{justify-content:center;text-align:center}
+
+/* ================= CARS ================= */
+.cars{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.car-card{background:var(--dark-2);display:flex;flex-direction:column}
+.car-card .ph{aspect-ratio:4/3;background:linear-gradient(135deg,#2a2a2c,#121213);position:relative;display:grid;place-items:center;color:#555;font:700 .7rem/1 var(--font);letter-spacing:.2em;text-transform:uppercase}
+.car-card .ph img{width:100%;height:100%;object-fit:cover}
+.car-card .badge{position:absolute;left:0;top:14px;background:var(--accent);font:700 .64rem/1 var(--font);letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;color:#fff}
+.car-card .pc{position:absolute;right:10px;bottom:10px;background:rgb(0 0 0 / .65);font-size:.7rem;padding:4px 8px;color:#fff}
+.car-card .b{padding:20px;display:flex;flex-direction:column;gap:4px;flex:1}
+.car-card h3{margin:0;font-size:1rem}
+.car-card .meta{color:var(--mute);font-size:.82rem}
+.car-card .pr{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 14px}
+.car-card .pr b{font:800 1.6rem/1 var(--font)}
+.car-card .pr span{font-size:.78rem;color:var(--mute)}
+.car-card .pr span b{font:700 .9rem var(--font);color:#fff}
+.car-card .act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.car-card .act .btn{padding:0 10px;font-size:.66rem;justify-content:center;gap:6px}
+.fine{font-size:.74rem;color:var(--mute);margin-top:18px}
+
+/* ================= PACKAGES ================= */
+.plans{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.plan{background:#fff;padding:40px 34px;display:flex;flex-direction:column}
+.plan.hot{background:#111;color:#fff}
+.plan .t{font:600 .66rem/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;min-height:1em}
+.plan .price{font:800 3.2rem/1 var(--font);margin:10px 0}
+.plan .price small{font-size:.8rem;font-weight:600;color:var(--light-mute);letter-spacing:.1em}
+.plan.hot .price small{color:var(--mute)}
+.plan ul{list-style:none;padding:0;margin:14px 0 30px;font-size:.88rem}
+.plan li{padding:9px 0;border-bottom:1px solid rgb(0 0 0 / .08)}
+.plan.hot li{border-color:rgb(255 255 255 / .1)}
+.plan .btn{margin-top:auto;justify-content:center}
+
+/* ================= REVIEWS / FAQ ================= */
+.reviews{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.review{margin:0;background:var(--dark-2);padding:38px 34px}
+.review .st{color:var(--accent);letter-spacing:3px;font-size:.9rem}
+.review footer{margin-top:16px;font:700 .7rem/1 var(--font);text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
+details{border-bottom:1px solid rgb(0 0 0 / .1)}
+summary{list-style:none;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:700 .95rem/1.3 var(--font);text-transform:uppercase;letter-spacing:.03em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:500;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--light-mute);max-width:72ch}
+
+/* ================= BOOKING / CONTACT ================= */
+.book{display:grid;gap:6px}
+@media (min-width:960px){.book{grid-template-columns:1.15fr .85fr}}
+.book-form{background:var(--dark-2);padding:56px}
+.book-info{background:var(--dark-3);padding:56px}
+@media (max-width:600px){.book-form,.book-info,.bars,.ov-box{padding:36px 24px}}
+.fields{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.fields .full{grid-column:1/-1}
+label{display:block;font:600 .68rem/1.2 var(--font);text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin-bottom:6px}
+input,select,textarea{width:100%;min-height:var(--tap);background:#0c0c0d;border:1px solid var(--line);border-radius:0;color:#fff;font:inherit;padding:10px 14px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+textarea{min-height:96px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font:400 .78rem/1.45 var(--font);text-transform:none;letter-spacing:0;color:var(--mute)}
+.check input{width:18px;min-height:18px;flex:0 0 18px;margin-top:2px;accent-color:var(--accent)}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.slots input{position:absolute;opacity:0;width:1px;height:1px}
+.slots label{margin:0;border:1px solid var(--line);padding:0 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;color:#fff;font-size:.78rem}
+.slots input:checked+label{background:var(--accent);border-color:var(--accent)}
+.slots input:focus-visible+label{outline:2px solid var(--accent)}
+.info-list{list-style:none;padding:0;margin:0 0 26px}
+.info-list li{padding:16px 0;border-bottom:1px solid rgb(255 255 255 / .1)}
+.info-list b{display:block;font:700 .68rem/1 var(--font);text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin-bottom:6px}
+.info-list a{text-decoration:none}
+.map{aspect-ratio:16/10;background:#2a2a2b}
+.map iframe{width:100%;height:100%;border:0;filter:grayscale(1) invert(.9) contrast(.9)}
+.map .btn{width:100%;height:100%;justify-content:center}
+
+footer.site{background:#000;color:var(--mute);padding:80px 0 30px;font-size:.86rem}
+.foot{display:grid;gap:34px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:46px}
+footer.site h4{font-size:.78rem;letter-spacing:.14em;color:#fff;margin:0 0 18px}
+footer.site a{display:block;text-decoration:none;color:#c9c9cc;padding:4px 0}
+footer.site a:hover{color:var(--accent)}
+.copy{border-top:1px solid #1d1d1f;padding-top:24px;font-size:.74rem}
+
+.mbar{position:fixed;inset:auto 0 0 0;z-index:120;display:grid;grid-template-columns:repeat(4,1fr);background:#000;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.mbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;text-decoration:none;font:700 .62rem/1 var(--font);text-transform:uppercase;letter-spacing:.08em;color:#d0d0d3}
+.mbar svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8}
+.mbar a.hot{background:var(--accent);color:#fff}
+@media (min-width:960px){.mbar{display:none}}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#fff;color:#000;padding:14px 20px;font-weight:600;z-index:200;border-left:3px solid var(--accent)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <span class="hide-sm">11310 Plano Rd, Ste C · Dallas, TX</span>
+    <span class="hide-sm" data-i18n="top.hours">Mon–Fri 9–6 · Sat 10–4</span>
+    <div class="r lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
+  </div>
+</div>
+
+<header class="site">
+  <div class="wrap hdr">
+    <a class="logo" href="#" aria-label="Mila Auto Service home">Mila<i>.</i><small>AUTO SERVICE</small></a>
+    <nav class="main" aria-label="Main">
+      <a href="#" aria-current="page" data-i18n="nav.home">Home</a>
+      <a href="#services" data-i18n="nav.services">Services</a>
+      <a href="#cars" data-i18n="nav.cars">Cars</a>
+      <a href="#parts" data-i18n="nav.parts">Parts</a>
+      <a href="#book" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="hdr-r">
+      <!-- TODO: one confirmed public number (site 469 vs Google 214) -->
+      <a class="hdr-phone" href="tel:+14695877645"><small data-i18n="top.call">Call or text</small>(469) 587-7645</a>
+      <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"></button>
+    </div>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Mobile">
+    <a href="#services" data-i18n="nav.services">Services</a><a href="#cars" data-i18n="nav.cars">Cars</a>
+    <a href="#parts" data-i18n="nav.parts">Parts</a><a href="#book" data-i18n="nav.contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero" aria-roledescription="carousel" aria-label="Highlights" data-theme="dark">
+
+  <!-- Slide 1: the car drives in and keeps rolling -->
+  <div class="slide s-car on" data-theme="dark" aria-roledescription="slide" aria-label="1 / 4">
+    <div class="scene" id="scene">
+      <div class="wall" id="wall"></div>
+      <div class="floor"></div>
+      <div class="lane" id="lane"></div>
+      <div class="streaks" id="streaks"></div>
+      <div class="bigword" aria-hidden="true">Mila Auto</div>
+      <div class="car-wrap">
+        <div class="car" id="car">
+          <div class="shadow"></div>
+          <div class="reflect" aria-hidden="true">
+            <div class="body"></div>
+            <div class="wheel f"><img src="img/hero-wheel-front.webp" alt=""></div>
+            <div class="wheel r"><img src="img/hero-wheel-rear.webp" alt=""></div>
+          </div>
+          <div class="beam"></div><div class="tail"></div>
+          <div class="body"></div><div class="sheen"></div>
+          <div class="wheel f"><img src="img/hero-wheel-front.webp" alt=""></div>
+          <div class="wheel r"><img src="img/hero-wheel-rear.webp" alt=""></div>
+        </div>
+      </div>
+      <!-- outline copy of the word ABOVE the car: letters read through the body, like the theme -->
+      <div class="bigword ghost" aria-hidden="true">Mila Auto</div>
+    </div>
+    <div class="caption">
+      <h1 data-i18n="hero.h1">Auto repair & body shop in Dallas</h1>
+      <div class="ctas">
+        <a class="btn btn-red" href="#book" data-i18n="cta.book">Book service</a>
+        <a class="btn" href="sms:+14695877645" data-i18n="cta.textquote">Free estimate by text</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide s-dark" data-theme="dark" aria-roledescription="slide" aria-label="2 / 4">
+    <div class="wrap grid2">
+      <div class="pic"><span class="tag" aria-hidden="true">FIX</span><img src="img/turbo-cut.webp" alt="Turbocharger on the bench" loading="lazy"></div>
+      <div class="txt"><h2 data-i18n="s2.t">Repair & maintenance shop</h2><p data-i18n="s2.p">All makes. Diagnostics, engine, brakes, A/C. Photos and a quote by text before any work.</p><a class="btn btn-white" href="#services" data-i18n="cta.more">View more</a></div>
+    </div>
+  </div>
+
+  <div class="slide s-light" data-theme="light" aria-roledescription="slide" aria-label="3 / 4">
+    <div class="wrap grid2">
+      <div class="pic"><span class="tag" aria-hidden="true">OEM</span><img src="img/parts/r08-1.webp" alt="Used OEM headlight" loading="lazy"></div>
+      <div class="txt"><h2 data-i18n="s3.t">Used OEM parts</h2><p data-i18n="s3.p">Genuine parts from cars we dismantle ourselves. Photographed, checked, ready to ship.</p><a class="btn btn-white" style="box-shadow:0 0 0 1px #ddd" href="#parts" data-i18n="cta.more">View more</a></div>
+    </div>
+  </div>
+
+  <div class="slide s-dark" data-theme="dark" aria-roledescription="slide" aria-label="4 / 4">
+    <div class="wrap grid2">
+      <div class="pic"><span class="tag" aria-hidden="true">CARS</span><img src="img/car-34.webp" alt="Reconditioned sedan for sale" loading="lazy"></div>
+      <div class="txt"><h2 data-i18n="s4.t">Cars reconditioned in our shop</h2><p data-i18n="s4.p">Repair report and history on every car. Financing for all credit types.</p><a class="btn btn-white" href="#cars" data-i18n="cta.more">View more</a></div>
+    </div>
+  </div>
+
+  <div class="hero-nav">
+    <div class="wrap">
+      <div class="arrows"><button type="button" id="prev" aria-label="Previous slide">←</button><button type="button" id="next" aria-label="Next slide">→</button></div>
+      <div class="count" id="count"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES (spec list) ================= -->
+<section id="services" aria-labelledby="svc-h">
+  <div class="wrap spec">
+    <div>
+      <span class="over" id="svc-h" data-i18n="svc.over">Our services</span>
+      <ul class="spec-list" role="tablist" aria-labelledby="svc-h" id="spec-list"></ul>
+    </div>
+    <div class="spec-panel" role="tabpanel" id="spec-panel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ================= TILES 01/02/03 ================= -->
+<div class="tiles">
+  <a class="tile" href="#services"><h3 data-i18n="tile.1">Repair</h3><img src="img/parts/turbo-manifold-side.webp" alt="" loading="lazy"><span class="n">01</span></a>
+  <a class="tile dark dots" href="#cars"><h3 data-i18n="tile.2">Cars for sale</h3><img src="img/car-34.webp" alt="" loading="lazy"><span class="n">02</span></a>
+  <a class="tile" href="#parts"><h3 data-i18n="tile.3">OEM parts</h3><img src="img/parts/r05-1.webp" alt="" loading="lazy"><span class="n">03</span></a>
+</div>
+
+<!-- ================= WHY ================= -->
+<section class="light" aria-labelledby="why-h">
+  <div class="wrap why">
+    <h2 id="why-h" class="reveal" data-i18n="why.t">Why Mila Auto Service</h2>
+    <div class="feats">
+      <div class="feat reveal"><h3 data-i18n="why.1t">Photos before work</h3><p data-i18n="why.1p">We text you photos of the problem and a written quote. Nothing happens without your OK.</p></div>
+      <div class="feat reveal"><h3 data-i18n="why.2t">Free estimate</h3><p data-i18n="why.2p">Visual estimates are free. Diagnostic fees are credited toward the repair.</p></div>
+      <div class="feat reveal"><h3 data-i18n="why.3t">OEM parts in stock</h3><p data-i18n="why.3p">We dismantle cars ourselves, so genuine used parts often cost you less.</p></div>
+      <div class="feat reveal"><h3 data-i18n="why.4t">Body & mechanical</h3><p data-i18n="why.4p">Collision, paint and mechanical repair under one roof.</p></div>
+      <div class="feat reveal"><h3 data-i18n="why.5t">EN · ES · RU</h3><p data-i18n="why.5p">Hablamos español. Говорим по-русски. Explained in your language.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OVERLAP ================= -->
+<section class="light" style="padding-top:0" aria-labelledby="tech-h">
+  <div class="overlap">
+    <div class="ov-img" role="img" aria-label="Turbocharger and manifold after removal"></div>
+    <div class="ov-box dots reveal">
+      <h2 id="tech-h" data-i18n="tech.t">Our technicians</h2>
+      <p data-i18n="tech.p">The same mechanics recondition every car we sell. They know what fails on high-mileage cars — and how to fix it so it stays fixed. [Add years of experience and certifications after confirming with the owner.]</p>
+      <a class="btn" href="#book" data-i18n="cta.book">Book service</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section style="padding:0" aria-labelledby="how-h">
+  <div class="process">
+    <div class="bars" id="bars">
+      <span class="over" data-i18n="how.over">How it works</span>
+      <h2 id="how-h" data-i18n="how.t">No surprises on the bill</h2>
+      <div class="bar"><div class="row"><span data-i18n="how.1">Book online or text</span><span>01</span></div><div class="track"><i data-w="25%"></i></div></div>
+      <div class="bar"><div class="row"><span data-i18n="how.2">Diagnose & send photos</span><span>02</span></div><div class="track"><i data-w="50%"></i></div></div>
+      <div class="bar"><div class="row"><span data-i18n="how.3">You approve the quote</span><span>03</span></div><div class="track"><i data-w="75%"></i></div></div>
+      <div class="bar"><div class="row"><span data-i18n="how.4">Repair & pick up</span><span>04</span></div><div class="track"><i data-w="100%"></i></div></div>
+    </div>
+    <div class="proc-img" role="img" aria-label="OEM headlight from our stock"></div>
+  </div>
+</section>
+
+<!-- ================= PARTS (products) ================= -->
+<section id="parts" class="light" aria-labelledby="parts-h">
+  <div class="wrap">
+    <div class="sec-head center"><h2 id="parts-h" data-i18n="parts.t">Our parts</h2></div>
+    <div class="products" id="products"></div>
+    <p style="text-align:center;margin-top:40px"><a class="btn" href="/parts/" data-i18n="cta.catalog">Full parts catalog</a></p>
+  </div>
+</section>
+
+<!-- ================= CARS ================= -->
+<section id="cars" aria-labelledby="cars-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="over" data-i18n="cars.over">Mila Auto Group</span><h2 id="cars-h" data-i18n="cars.t">Cars for sale</h2></div>
+      <a class="btn" href="https://milaautogroup.com/" data-i18n="cta.allcars">All cars & financing</a>
+    </div>
+    <div class="cars" id="car-grid"></div>
+    <p class="fine" data-i18n="cars.fine">*Estimated payment for illustration only: 60 months, 10% down, 9.9% APR, with approved credit. Price excludes tax, title, registration and documentary fee.</p>
+  </div>
+</section>
+
+<!-- ================= PACKAGES (PLACEHOLDER prices) ================= -->
+<section class="grey" id="pricing" aria-labelledby="pr-h">
+  <div class="wrap">
+    <div class="sec-head center"><h2 id="pr-h" data-i18n="pr.t">Service packages</h2></div>
+    <div class="plans">
+      <div class="plan"><div class="t"></div><h3 data-i18n="p1.n">Basic care</h3><div class="price">$49 <small data-i18n="p.from">from</small></div>
+        <ul><li data-i18n="p1.a">Oil & filter</li><li data-i18n="p1.b">Fluid top-off</li><li data-i18n="p1.c">Tire pressure</li><li data-i18n="p1.d">Visual inspection</li></ul>
+        <a class="btn" href="#book" data-svc="oil" data-i18n="cta.choose">Choose</a></div>
+      <div class="plan hot dots"><div class="t" data-i18n="p.popular">Most booked</div><h3 data-i18n="p2.n">Brake package</h3><div class="price">$129 <small data-i18n="p.from">from</small></div>
+        <ul><li data-i18n="p2.a">Pads, one axle</li><li data-i18n="p2.b">Rotor measurement</li><li data-i18n="p2.c">Caliper service</li><li data-i18n="p2.d">Road test</li></ul>
+        <a class="btn btn-red" href="#book" data-svc="brakes" data-i18n="cta.choose">Choose</a></div>
+      <div class="plan"><div class="t"></div><h3 data-i18n="p3.n">Check engine</h3><div class="price">$79 <small data-i18n="p.from">from</small></div>
+        <ul><li data-i18n="p3.a">Scan & codes</li><li data-i18n="p3.b">Live data tests</li><li data-i18n="p3.c">Written repair plan</li><li data-i18n="p3.d">Credited toward repair</li></ul>
+        <a class="btn" href="#book" data-svc="diag" data-i18n="cta.choose">Choose</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REVIEWS — real Google reviews only ================= -->
+<section aria-labelledby="rev-h">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="rev-h" data-i18n="rev.t">5.0 on Google</h2><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Mila+Auto+Group+11310+Plano+Rd+Dallas" data-i18n="cta.reviews">Read on Google</a></div>
+    <div class="reviews">
+      <blockquote class="review"><div class="st">★★★★★</div><p>[Real review text from Google]</p><footer>First name L. · Google</footer></blockquote>
+      <blockquote class="review"><div class="st">★★★★★</div><p>[Real review text from Google]</p><footer>First name L. · Google</footer></blockquote>
+      <blockquote class="review"><div class="st">★★★★★</div><p>[Real review text from Google]</p><footer>First name L. · Google</footer></blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="light" aria-labelledby="faq-h">
+  <div class="wrap" style="max-width:880px">
+    <h2 id="faq-h" data-i18n="faq.t">Questions</h2>
+    <details><summary data-i18n="faq.q1">Is the estimate really free?</summary><p data-i18n="faq.a1">Yes. Visual estimates are free. If deeper diagnostics are needed, we tell you the price first and credit it toward the repair.</p></details>
+    <details><summary data-i18n="faq.q2">Do you work on all makes?</summary><p data-i18n="faq.a2">Domestic, Japanese, Korean and European cars and light trucks, including body work.</p></details>
+    <details><summary data-i18n="faq.q3">Can I bring my own parts?</summary><p data-i18n="faq.a3">Ask us — often yes. We can also offer used OEM parts from our own stock to save money.</p></details>
+    <details><summary data-i18n="faq.q4">Do you give a warranty on repairs?</summary><p data-i18n="faq.a4">[Confirm warranty terms with the owner before publishing.]</p></details>
+  </div>
+</section>
+
+<!-- ================= BOOK + CONTACT ================= -->
+<section id="book" aria-labelledby="book-h">
+  <div class="wrap book">
+    <form class="book-form dots" data-form="booking" novalidate>
+      <span class="over" data-i18n="book.over">Online booking</span>
+      <h2 id="book-h" data-i18n="book.t">Pick your time</h2>
+      <div class="fields">
+        <div class="full"><label for="b-svc" data-i18n="f.service">Service</label><select id="b-svc" name="service"></select></div>
+        <div><label for="b-car" data-i18n="f.car">Year, make, model</label><input id="b-car" name="car" placeholder="2017 Toyota Camry"></div>
+        <div><label for="b-date" data-i18n="f.date">Date</label><input id="b-date" name="date" type="date" required></div>
+        <div class="full"><span class="sr-only" id="slot-l">Time</span><div class="slots" role="radiogroup" aria-labelledby="slot-l" id="slots"></div></div>
+        <div><label for="b-name" data-i18n="f.name">Name</label><input id="b-name" name="name" autocomplete="name" required></div>
+        <div><label for="b-phone" data-i18n="f.phone">Mobile phone</label><input id="b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+        <div class="full"><label for="b-note" data-i18n="f.note">What's going on? (optional)</label><textarea id="b-note" name="note"></textarea></div>
+        <label class="check full"><input type="checkbox" name="sms" required><span data-i18n="f.sms">I agree to receive texts from Mila Auto about my request. Msg & data rates may apply. Reply STOP to opt out.</span></label>
+        <div class="full"><button class="btn btn-red btn-block" data-i18n="cta.request">Request appointment</button></div>
+      </div>
+    </form>
+    <div class="book-info">
+      <span class="over" style="color:#cfcfd2" data-i18n="ct.over">Visit the shop</span>
+      <h2 data-i18n="ct.t">Find us</h2>
+      <ul class="info-list">
+        <li><b data-i18n="ct.addr">Address</b>11310 Plano Rd, Ste C, Dallas, TX 75243</li>
+        <li><b data-i18n="ct.phone">Phone / text</b><a href="tel:+14695877645">(469) 587-7645</a></li>
+        <!-- Hours PLACEHOLDER: copy from Google Business Profile -->
+        <li><b data-i18n="ct.hours">Hours</b><span data-i18n="ct.h">Mon–Fri 9 AM – 6 PM · Sat 10 AM – 4 PM</span></li>
+      </ul>
+      <div class="map" id="map"><button class="btn" type="button" data-i18n="cta.map">Show map</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="logo" href="#" style="padding:0;color:#fff">Mila<i>.</i></a><p style="margin-top:14px" data-i18n="ft.about">Auto repair, body shop, reconditioned cars and used OEM parts. A Mila Auto Group company.</p></div>
+      <div><h4 data-i18n="nav.services">Services</h4><a href="#services" data-i18n="svc.diag">Diagnostics</a><a href="#services" data-i18n="svc.brakes">Brakes</a><a href="#services" data-i18n="svc.body">Body work</a><a href="#pricing" data-i18n="pr.t">Service packages</a></div>
+      <div><h4>Mila Auto</h4><a href="#cars" data-i18n="nav.cars">Cars</a><a href="#parts" data-i18n="nav.parts">Parts</a><a href="#book" data-i18n="nav.contact">Contact</a><a href="#" data-i18n="ft.privacy">Privacy policy</a></div>
+      <div><h4 data-i18n="ft.follow">Follow</h4><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">TikTok</a><a href="#">Facebook</a></div>
+    </div>
+    <div class="copy">© 2026 Mila Auto Group LLC · 11310 Plano Rd Ste C, Dallas, TX 75243</div>
+  </div>
+</footer>
+
+<nav class="mbar" aria-label="Quick actions">
+  <a href="tel:+14695877645"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-i18n="cta.call">Call</span></a>
+  <a href="sms:+14695877645"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i18n="cta.text">Text</span></a>
+  <a href="https://www.google.com/maps/dir/?api=1&destination=11310+Plano+Rd+Ste+C+Dallas+TX+75243"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="cta.dir">Directions</span></a>
+  <a href="#book" class="hot"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="cta.bookshort">Book</span></a>
+</nav>
+
+<script>
+/* ================= CONFIG — wire real data here ================= */
+const CONFIG = {
+  phone:"+14695877645",
+  leadEndpoint:"",            // one POST endpoint for all forms (Apps Script / CRM). Empty = demo mode
+  inventoryUrl:"",            // cars JSON (same shape as SAMPLE_CARS)
+  partsUrl:"",                // parts JSON — the existing catalog API can feed this
+  partsCatalogUrl:"/parts/",
+  payment:{months:60, apr:9.9, downPct:10},
+  slots:["8:30","10:00","11:30","13:00","14:30","16:00"],
+  hero:{ cruiseSpeed:520, enterMs:2600, autoplayMs:9000 }   // road px/s, drive-in time, slide time
+};
+
+const SERVICES = ["diag","brakes","engine","ac","susp","body"];
+const SVC_PRICE = {diag:"$79", brakes:"$129", engine:"quote", ac:"$99", susp:"quote", body:"free", oil:"$49"};
+/* Real parts from the catalog snapshot (demo/catalog/data/sheet-snapshot.json) */
+const SAMPLE_PARTS = [
+  {t:"2015-2018 Mercedes-Benz C300 Turbocharger OEM", p:895, c:"Used", img:"img/parts/turbo-ihi-front.webp", isNew:true},
+  {t:"2023-2025 Kia Sportage Left Headlight OEM", p:220, c:"Used", img:"img/parts/r08-1.webp"},
+  {t:"2015-2020 VW GTI Turbo with Exhaust Manifold", p:640, c:"Used", img:"img/parts/turbo-manifold-side.webp"},
+  {t:"2019-2020 Kia Optima Left Turn Signal Light", p:55, c:"Used", img:"img/parts/r05-1.webp"},
+  {t:"2009-2017 Audi Q5 Front Right Fender", p:150, c:"New", img:"img/parts/r03-1.webp"},
+  {t:"2017-2019 Nissan Rogue Left Halogen Headlight", p:65, c:"Used", img:"img/parts/r09-1.webp"},
+  {t:"VW / Audi 2.0T Throttle Body OEM", p:65, c:"Used", img:"img/parts/r06-1.webp"},
+  {t:"2012-2015 Honda Civic Front Left Fender", p:110, c:"Used", img:"img/parts/r01-1.webp"}
+];
+const SAMPLE_CARS = [
+  {id:"1",year:2016,make:"Mercedes-Benz",model:"C300",trim:"Sport",miles:84200,price:15900,photos:32,img:""},
+  {id:"2",year:2018,make:"Toyota",model:"Camry",trim:"SE",miles:71500,price:17400,photos:28,img:""},
+  {id:"3",year:2015,make:"Honda",model:"Accord",trim:"EX-L",miles:102300,price:11900,photos:25,img:""},
+  {id:"4",year:2017,make:"Ford",model:"F-150",trim:"XLT",miles:96800,price:22900,photos:36,img:""}
+];
+
+/* ================= i18n (English lives in the HTML) ================= */
+const I18N = {
+ en:{
+  "svc.diag":"Diagnostics","svc.brakes":"Brakes","svc.engine":"Engine","svc.ac":"A/C","svc.susp":"Suspension","svc.body":"Body work","svc.oil":"Oil change",
+  "svc.diag.h":"Check engine & electrical","svc.diag.p":"Computer scan, live data and a clear written plan before any repair.","svc.diag.l":"OBD-II scan & codes|Smoke and electrical tests|Fee credited toward the repair",
+  "svc.brakes.h":"Brakes that stop straight","svc.brakes.p":"Squeal, vibration or a soft pedal — we measure, show you photos and quote.","svc.brakes.l":"Pads, rotors, calipers|Brake fluid service|Road test after every job",
+  "svc.engine.h":"Engine & transmission","svc.engine.p":"Leaks, timing, mounts, turbo, transmission service and replacement — often with OEM parts from our own stock.","svc.engine.l":"Turbo and timing jobs|Transmission service|Used OEM engines & parts",
+  "svc.ac.h":"A/C ready for Texas","svc.ac.p":"Recharge, leak test, compressor and condenser repair.","svc.ac.l":"Leak detection|Compressor & condenser|Cabin filter",
+  "svc.susp.h":"Suspension & steering","svc.susp.p":"Clunks, pulling or uneven tire wear.","svc.susp.l":"Shocks & struts|Control arms, tie rods|Alignment check",
+  "svc.body.h":"Collision & paint","svc.body.p":"Dents, bumpers, panels and paint matching. Help with insurance claims.","svc.body.l":"Free body estimate|Paint matching|Insurance claims help",
+  "price.quote":"By quote","price.free":"Free estimate","price.from":"From ",
+  "car.check":"Availability","car.text":"Text us","car.recon":"Repair report","car.photos":"photos","car.mo":"/mo*","car.est":"est.",
+  "part.used":"Used","part.new":"New","part.oem":"OEM","part.badge":"New in",
+  "toast.ok":"Thanks! We'll text you shortly.","toast.demo":"Demo mode: form not connected yet."
+ },
+ es:{
+  "skip":"Ir al contenido","top.hours":"Lun–Vie 9–6 · Sáb 10–4","top.call":"Llame o envíe texto","nav.home":"Inicio","nav.services":"Servicios","nav.cars":"Autos","nav.parts":"Partes","nav.contact":"Contacto",
+  "hero.h1":"Taller mecánico y hojalatería en Dallas","cta.book":"Agendar servicio","cta.textquote":"Presupuesto gratis por texto","cta.more":"Ver más",
+  "s2.t":"Taller de reparación y mantenimiento","s2.p":"Todas las marcas. Diagnóstico, motor, frenos, A/C. Fotos y cotización por texto antes de trabajar.",
+  "s3.t":"Piezas OEM usadas","s3.p":"Piezas originales de autos que desarmamos. Con fotos, revisadas, listas para enviar.",
+  "s4.t":"Autos reacondicionados en nuestro taller","s4.p":"Reporte de reparación e historial en cada auto. Financiamiento para todo crédito.",
+  "svc.over":"Nuestros servicios","tile.1":"Reparación","tile.2":"Autos en venta","tile.3":"Piezas OEM",
+  "why.t":"Por qué Mila Auto Service","why.1t":"Fotos antes de trabajar","why.1p":"Le enviamos fotos del problema y cotización escrita. Nada sin su OK.",
+  "why.2t":"Presupuesto gratis","why.2p":"El presupuesto visual es gratis. El diagnóstico se acredita a la reparación.",
+  "why.3t":"Piezas OEM en stock","why.3p":"Desarmamos autos nosotros mismos: piezas originales usadas a menor costo.",
+  "why.4t":"Hojalatería y mecánica","why.4p":"Choques, pintura y mecánica bajo un mismo techo.","why.5t":"EN · ES · RU","why.5p":"Hablamos español. We speak English. Говорим по-русски.",
+  "tech.t":"Nuestros técnicos","tech.p":"Los mismos mecánicos reacondicionan cada auto que vendemos. Saben qué falla en autos con mucho millaje y cómo repararlo bien. [Agregar años de experiencia y certificaciones tras confirmar con el dueño.]",
+  "how.over":"Cómo funciona","how.t":"Sin sorpresas en la cuenta","how.1":"Agende en línea o por texto","how.2":"Diagnóstico y fotos","how.3":"Usted aprueba","how.4":"Reparación y entrega",
+  "parts.t":"Nuestras piezas","cta.catalog":"Catálogo completo","cars.over":"Mila Auto Group","cars.t":"Autos en venta","cta.allcars":"Todos los autos y financiamiento",
+  "cars.fine":"*Pago estimado solo como ejemplo: 60 meses, 10% de enganche, 9.9% APR, con crédito aprobado. No incluye impuestos, título, registro ni cargo documental.",
+  "pr.t":"Paquetes de servicio","p.from":"desde","p.popular":"Más pedido","cta.choose":"Elegir",
+  "p1.n":"Cuidado básico","p1.a":"Aceite y filtro","p1.b":"Relleno de fluidos","p1.c":"Presión de llantas","p1.d":"Inspección visual",
+  "p2.n":"Paquete de frenos","p2.a":"Balatas, un eje","p2.b":"Medición de discos","p2.c":"Servicio de calipers","p2.d":"Prueba de manejo",
+  "p3.n":"Check engine","p3.a":"Escaneo y códigos","p3.b":"Pruebas en vivo","p3.c":"Plan escrito","p3.d":"Se acredita a la reparación",
+  "rev.t":"5.0 en Google","cta.reviews":"Ver en Google","faq.t":"Preguntas",
+  "faq.q1":"¿El presupuesto es gratis?","faq.a1":"Sí. El presupuesto visual es gratis. Si hace falta diagnóstico, le decimos el precio antes y se acredita a la reparación.",
+  "faq.q2":"¿Trabajan todas las marcas?","faq.a2":"Autos y camionetas americanos, japoneses, coreanos y europeos, incluida hojalatería.",
+  "faq.q3":"¿Puedo traer mis piezas?","faq.a3":"Pregúntenos, muchas veces sí. También ofrecemos piezas OEM usadas de nuestro inventario.",
+  "faq.q4":"¿Dan garantía?","faq.a4":"[Confirmar la garantía con el dueño antes de publicar.]",
+  "book.over":"Cita en línea","book.t":"Elija su horario","f.service":"Servicio","f.car":"Año, marca, modelo","f.date":"Fecha","f.name":"Nombre","f.phone":"Celular","f.note":"¿Qué le pasa al auto? (opcional)",
+  "f.sms":"Acepto recibir textos de Mila Auto sobre mi solicitud. Pueden aplicar tarifas. Responda STOP para cancelar.","cta.request":"Solicitar cita",
+  "ct.over":"Visite el taller","ct.t":"Encuéntrenos","ct.addr":"Dirección","ct.phone":"Teléfono / texto","ct.hours":"Horario","ct.h":"Lun–Vie 9–6 · Sáb 10–4","cta.map":"Ver mapa",
+  "ft.about":"Taller mecánico, hojalatería, autos reacondicionados y piezas OEM usadas. Una empresa de Mila Auto Group.","ft.privacy":"Privacidad","ft.follow":"Síganos",
+  "cta.call":"Llamar","cta.text":"Texto","cta.dir":"Cómo llegar","cta.bookshort":"Cita",
+  "svc.diag":"Diagnóstico","svc.brakes":"Frenos","svc.engine":"Motor","svc.ac":"A/C","svc.susp":"Suspensión","svc.body":"Hojalatería","svc.oil":"Cambio de aceite",
+  "svc.diag.h":"Check engine y eléctrico","svc.diag.p":"Escaneo, datos en vivo y un plan escrito antes de reparar.","svc.diag.l":"Escaneo OBD-II y códigos|Pruebas de humo y eléctricas|Se acredita a la reparación",
+  "svc.brakes.h":"Frenos que frenan derecho","svc.brakes.p":"Rechinido, vibración o pedal suave: medimos, le mostramos fotos y cotizamos.","svc.brakes.l":"Balatas, discos, calipers|Servicio de líquido|Prueba de manejo",
+  "svc.engine.h":"Motor y transmisión","svc.engine.p":"Fugas, distribución, soportes, turbo, transmisión — a menudo con piezas OEM de nuestro stock.","svc.engine.l":"Turbo y distribución|Servicio de transmisión|Motores y piezas OEM usadas",
+  "svc.ac.h":"A/C listo para Texas","svc.ac.p":"Recarga, prueba de fugas, compresor y condensador.","svc.ac.l":"Detección de fugas|Compresor y condensador|Filtro de cabina",
+  "svc.susp.h":"Suspensión y dirección","svc.susp.p":"Golpeteos, se jala o desgaste disparejo de llantas.","svc.susp.l":"Amortiguadores|Brazos y terminales|Revisión de alineación",
+  "svc.body.h":"Choques y pintura","svc.body.p":"Abolladuras, defensas, paneles e igualación de pintura. Ayuda con aseguranza.","svc.body.l":"Presupuesto gratis|Igualación de pintura|Ayuda con aseguranza",
+  "price.quote":"Cotización","price.free":"Presupuesto gratis","price.from":"Desde ",
+  "car.check":"Disponible","car.text":"Texto","car.recon":"Reporte de reparación","car.photos":"fotos","car.mo":"/mes*","car.est":"aprox.",
+  "part.used":"Usada","part.new":"Nueva","part.badge":"Nuevo",
+  "toast.ok":"¡Gracias! Le enviaremos un texto pronto.","toast.demo":"Modo demo: el formulario aún no está conectado."
+ },
+ ru:{
+  "skip":"К содержимому","top.hours":"Пн–Пт 9–18 · Сб 10–16","top.call":"Звонок или SMS","nav.home":"Главная","nav.services":"Услуги","nav.cars":"Авто","nav.parts":"Запчасти","nav.contact":"Контакты",
+  "hero.h1":"Автосервис и кузовной ремонт в Далласе","cta.book":"Записаться","cta.textquote":"Бесплатная оценка по SMS","cta.more":"Подробнее",
+  "s2.t":"Ремонт и обслуживание","s2.p":"Все марки. Диагностика, двигатель, тормоза, кондиционер. Фото и смета по SMS до начала работ.",
+  "s3.t":"Б/у оригинальные запчасти","s3.p":"Оригинал с машин, которые мы разбираем сами. С фото, проверено, готово к отправке.",
+  "s4.t":"Авто, восстановленные в нашем сервисе","s4.p":"Отчёт о ремонте и история у каждой машины. Кредит при любой истории.",
+  "svc.over":"Наши услуги","tile.1":"Ремонт","tile.2":"Авто на продажу","tile.3":"Запчасти OEM",
+  "why.t":"Почему Mila Auto Service","why.1t":"Фото до ремонта","why.1p":"Присылаем фото неисправности и письменную смету. Без вашего OK ничего не делаем.",
+  "why.2t":"Бесплатная оценка","why.2p":"Визуальная оценка бесплатна. Диагностику засчитываем в ремонт.",
+  "why.3t":"Оригинал на складе","why.3p":"Разбираем машины сами — б/у оригинал обходится дешевле.",
+  "why.4t":"Кузов и механика","why.4p":"ДТП, покраска и механика под одной крышей.","why.5t":"EN · ES · RU","why.5p":"Говорим по-русски. Hablamos español. Объясним на вашем языке.",
+  "tech.t":"Наши механики","tech.p":"Те же мастера восстанавливают каждую машину на продажу. Знают, что ломается на больших пробегах, и как починить надолго. [Добавить стаж и сертификаты после подтверждения владельцем.]",
+  "how.over":"Как это работает","how.t":"Без сюрпризов в счёте","how.1":"Запись онлайн или SMS","how.2":"Диагностика и фото","how.3":"Вы одобряете смету","how.4":"Ремонт и выдача",
+  "parts.t":"Наши запчасти","cta.catalog":"Весь каталог","cars.over":"Mila Auto Group","cars.t":"Авто на продажу","cta.allcars":"Все авто и кредит",
+  "cars.fine":"*Платёж — пример: 60 месяцев, 10% взнос, 9.9% APR, при одобрении. Без налога, титула, регистрации и док. сбора.",
+  "pr.t":"Пакеты услуг","p.from":"от","p.popular":"Чаще всего","cta.choose":"Выбрать",
+  "p1.n":"Базовый уход","p1.a":"Масло и фильтр","p1.b":"Долив жидкостей","p1.c":"Давление в шинах","p1.d":"Визуальный осмотр",
+  "p2.n":"Тормоза","p2.a":"Колодки, одна ось","p2.b":"Замер дисков","p2.c":"Обслуживание суппортов","p2.d":"Тест-драйв",
+  "p3.n":"Check engine","p3.a":"Сканирование и коды","p3.b":"Тесты по живым данным","p3.c":"Письменный план","p3.d":"Засчитываем в ремонт",
+  "rev.t":"5.0 в Google","cta.reviews":"Отзывы в Google","faq.t":"Вопросы",
+  "faq.q1":"Оценка правда бесплатная?","faq.a1":"Да. Визуальная оценка бесплатна. Если нужна диагностика — назовём цену заранее и зачтём её в ремонт.",
+  "faq.q2":"Работаете со всеми марками?","faq.a2":"Американские, японские, корейские и европейские авто и пикапы, включая кузов.",
+  "faq.q3":"Можно со своими запчастями?","faq.a3":"Спросите — часто да. Также предложим б/у оригинал с нашего склада.",
+  "faq.q4":"Есть гарантия?","faq.a4":"[Уточнить условия гарантии у владельца до публикации.]",
+  "book.over":"Онлайн-запись","book.t":"Выберите время","f.service":"Услуга","f.car":"Год, марка, модель","f.date":"Дата","f.name":"Имя","f.phone":"Мобильный","f.note":"Что случилось? (необязательно)",
+  "f.sms":"Согласен получать SMS от Mila Auto по моему запросу. Может взиматься плата оператора. STOP — отписаться.","cta.request":"Записаться",
+  "ct.over":"Приезжайте","ct.t":"Как нас найти","ct.addr":"Адрес","ct.phone":"Телефон / SMS","ct.hours":"Часы","ct.h":"Пн–Пт 9–18 · Сб 10–16","cta.map":"Показать карту",
+  "ft.about":"Автосервис, кузовной ремонт, восстановленные авто и б/у оригинальные запчасти. Компания Mila Auto Group.","ft.privacy":"Конфиденциальность","ft.follow":"Соцсети",
+  "cta.call":"Звонок","cta.text":"SMS","cta.dir":"Маршрут","cta.bookshort":"Запись",
+  "svc.diag":"Диагностика","svc.brakes":"Тормоза","svc.engine":"Двигатель","svc.ac":"Кондиционер","svc.susp":"Подвеска","svc.body":"Кузов","svc.oil":"Замена масла",
+  "svc.diag.h":"Check engine и электрика","svc.diag.p":"Сканирование, живые данные и понятный письменный план до ремонта.","svc.diag.l":"Сканер OBD-II и коды|Дым-тест и электрика|Засчитываем в ремонт",
+  "svc.brakes.h":"Тормоза без сюрпризов","svc.brakes.p":"Скрип, биение или мягкая педаль — замерим, покажем фото, дадим смету.","svc.brakes.l":"Колодки, диски, суппорта|Замена жидкости|Тест-драйв после работ",
+  "svc.engine.h":"Двигатель и КПП","svc.engine.p":"Течи, ГРМ, подушки, турбина, обслуживание и замена КПП — часто с оригиналом с нашего склада.","svc.engine.l":"Турбина и ГРМ|Обслуживание КПП|Б/у оригинальные моторы и детали",
+  "svc.ac.h":"Кондиционер для Техаса","svc.ac.p":"Заправка, поиск утечек, компрессор и радиатор.","svc.ac.l":"Поиск утечек|Компрессор и радиатор|Салонный фильтр",
+  "svc.susp.h":"Подвеска и рулевое","svc.susp.p":"Стуки, уводит в сторону, неровный износ шин.","svc.susp.l":"Амортизаторы и стойки|Рычаги, наконечники|Проверка развала",
+  "svc.body.h":"Кузов и покраска","svc.body.p":"Вмятины, бамперы, панели, подбор краски. Помощь со страховой.","svc.body.l":"Бесплатная оценка|Подбор краски|Помощь со страховой",
+  "price.quote":"По смете","price.free":"Оценка бесплатно","price.from":"От ",
+  "car.check":"Наличие","car.text":"SMS","car.recon":"Отчёт о ремонте","car.photos":"фото","car.mo":"/мес*","car.est":"≈",
+  "part.used":"Б/у","part.new":"Новая","part.badge":"Новинка",
+  "toast.ok":"Спасибо! Скоро напишем вам SMS.","toast.demo":"Демо: форма пока не подключена."
+ }
+};
+const EN = {}; let lang = "en";
+const t = k => (I18N[lang]&&I18N[lang][k]) || I18N.en[k] || EN[k] || k;
+const fmt = n => n.toLocaleString("en-US");
+const priceLabel = p => p.startsWith("$") ? t("price.from")+p : t("price."+p);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= Services spec list ================= */
+let activeSvc = "diag";
+const specList = document.getElementById("spec-list");
+function renderSpec(){
+  specList.innerHTML = SERVICES.map(k=>
+    `<li><button role="tab" type="button" data-k="${k}" aria-selected="${k===activeSvc}" tabindex="${k===activeSvc?0:-1}">${t("svc."+k)}</button></li>`).join("");
+  const k = activeSvc;
+  document.getElementById("spec-panel").innerHTML =
+    `<h3>${t("svc."+k+".h")}</h3><p>${t("svc."+k+".p")}</p>
+     <ul>${t("svc."+k+".l").split("|").map(x=>`<li>${x}</li>`).join("")}</ul>
+     <div class="price">${priceLabel(SVC_PRICE[k])}</div>
+     <a class="btn" href="#book" data-svc="${k}">${t("cta.book")}</a>`;
+}
+function selectSvc(k, focus){ if(k===activeSvc) return; activeSvc = k; renderSpec(); if(focus) specList.querySelector(`[data-k="${k}"]`).focus(); }
+specList.addEventListener("click", e=>{ const b=e.target.closest("button[data-k]"); if(b) selectSvc(b.dataset.k, true); });
+specList.addEventListener("mouseover", e=>{ const b=e.target.closest("button[data-k]"); if(b && matchMedia("(hover:hover)").matches) selectSvc(b.dataset.k); });
+specList.addEventListener("keydown", e=>{
+  if(!["ArrowDown","ArrowUp"].includes(e.key)) return; e.preventDefault();
+  const i = SERVICES.indexOf(activeSvc), n = SERVICES.length; selectSvc(SERVICES[(i + (e.key==="ArrowDown"?1:n-1)) % n], true);
+});
+
+/* ================= Products & cars ================= */
+let parts = SAMPLE_PARTS, cars = SAMPLE_CARS;
+function renderParts(){
+  document.getElementById("products").innerHTML = parts.slice(0,8).map(p=>`
+    <a class="prod" href="${CONFIG.partsCatalogUrl}">
+      <div class="tags"><span>${t("part.oem")}</span>|<span>${p.c==="New"?t("part.new"):t("part.used")}</span>${p.isNew?`<b>${t("part.badge")}</b>`:""}</div>
+      <div class="ph"><img src="${p.img}" alt="${p.t}" loading="lazy" decoding="async"></div>
+      <h3>${p.t}</h3><div class="pr">$${fmt(p.p)}</div></a>`).join("");
+}
+function monthly(price){ const {months,apr,downPct}=CONFIG.payment, P=price*(1-downPct/100), r=apr/1200; return Math.round(P*r/(1-Math.pow(1+r,-months))); }
+function renderCars(){
+  document.getElementById("car-grid").innerHTML = cars.slice(0,4).map(c=>{
+    const title = `${c.year} ${c.make} ${c.model} ${c.trim||""}`.trim();
+    const sms = `sms:${CONFIG.phone}?&body=${encodeURIComponent("Hi! Is the "+title+" (#"+c.id+") available?")}`;
+    return `<article class="car-card"><div class="ph">${c.img?`<img src="${c.img}" alt="${title}" loading="lazy">`:"Photo"}<span class="badge">${t("car.recon")}</span><span class="pc">${c.photos} ${t("car.photos")}</span></div>
+      <div class="b"><h3>${title}</h3><div class="meta">${fmt(c.miles)} mi</div>
+      <div class="pr"><b>$${fmt(c.price)}</b><span>${t("car.est")} <b>$${fmt(monthly(c.price))}</b>${t("car.mo")}</span></div>
+      <div class="act"><a class="btn btn-red" href="https://milaautogroup.com/">${t("car.check")}</a><a class="btn" href="${sms}">${t("car.text")}</a></div></div></article>`;
+  }).join("");
+}
+function renderSelect(){
+  const sel = document.getElementById("b-svc"), v = sel.value;
+  sel.innerHTML = ["oil",...SERVICES].map(k=>`<option value="${k}">${t("svc."+k)}</option>`).join("") + `<option value="other">—</option>`;
+  if(v) sel.value = v;
+}
+function renderSlots(){
+  document.getElementById("slots").innerHTML = CONFIG.slots.map((s,i)=>{
+    const [h,m]=s.split(":").map(Number), l=`${((h+11)%12)+1}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`;
+    return `<input type="radio" name="slot" id="sl${i}" value="${s}" ${i===0?"required":""}><label for="sl${i}">${l}</label>`;
+  }).join("");
+  const d=new Date(); d.setDate(d.getDate()+1); document.getElementById("b-date").min=d.toISOString().slice(0,10);
+}
+function applyLang(next){
+  lang = next; document.documentElement.lang = next;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ const k=el.dataset.i18n; if(!(k in EN)) EN[k]=el.textContent; el.textContent=t(k); });
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.lang===next));
+  renderSpec(); renderParts(); renderCars(); renderSelect();
+  try{localStorage.setItem("lang",next)}catch(e){}
+}
+
+/* ================= HERO: car drive-in, then cruise =================
+   Wheels turn exactly by the distance travelled (angle = distance / radius), so they never slip.
+   Road dashes, wall seams and light streaks scroll at the same speed. */
+const Hero = (() => {
+  const scene = document.getElementById("scene"), car = document.getElementById("car");
+  const bodies = car.querySelectorAll(".body"), wheels = car.querySelectorAll(".wheel img");
+  const wall = document.getElementById("wall"), lane = document.getElementById("lane"), streaks = document.getElementById("streaks");
+  let raf = 0, t0 = 0, last = 0, road = 0, visible = true, active = true;
+  const easeOut = p => 1 - Math.pow(1-p, 3);
+  function frame(now){
+    if(!t0){ t0 = now; last = now; }
+    const dt = Math.min(0.05,(now-last)/1000); last = now;
+    const p = Math.min(1,(now-t0)/CONFIG.hero.enterMs);
+    const startX = scene.clientWidth * 0.5 + car.clientWidth * 0.6;
+    const x = reduced ? 0 : startX * (1 - easeOut(p));                      // car vs camera
+    const v = reduced ? 0 : CONFIG.hero.cruiseSpeed * Math.min(1, p*1.15);  // road speeds up while the car settles
+    road += v * dt;
+    const travelled = (startX - x) + road;
+    const r = car.clientWidth * 0.1245 / 2 * 0.98;
+    const angle = -(travelled / r) * 180 / Math.PI;                          // driving left = counter-clockwise
+    const bob = reduced ? 0 : Math.sin(now/170)*0.6 + Math.sin(now/53)*0.25*(v/CONFIG.hero.cruiseSpeed);
+    car.style.transform = `translateX(${x}px)`;
+    bodies.forEach(b=>b.style.transform = `translateY(${bob}px)`);
+    wheels.forEach(w=>w.style.transform = `rotate(${angle}deg)`);
+    wall.style.backgroundPosition = `${road*0.35}px 0, 0 0, 0 0`;
+    lane.style.backgroundPosition = `${road}px 0`;
+    streaks.style.backgroundPosition = `${road*1.8}px 22%, ${road*2.4}px 58%, ${road*1.4}px 80%`;
+    scene.classList.toggle("moving", v > 50);
+    raf = (!reduced && visible && active) ? requestAnimationFrame(frame) : 0;
+  }
+  function run(){ if(!raf && visible && active) raf = requestAnimationFrame(frame); }
+  new IntersectionObserver(([e])=>{ visible = e.isIntersecting; if(visible){ last = performance.now(); run(); } }).observe(scene);
+  document.addEventListener("visibilitychange", ()=>{ visible = !document.hidden; last = performance.now(); run(); });
+  return {
+    setActive(a){ const was = active; active = a; if(a && !was){ t0 = 0; road = 0; run(); } },
+    start: run
+  };
+})();
+
+/* ================= Slider ================= */
+(() => {
+  const hero = document.getElementById("hero"), slides = [...hero.querySelectorAll(".slide")], count = document.getElementById("count");
+  let i = 0, timer = 0;
+  count.innerHTML = slides.map((_,k)=>`<button type="button" aria-label="Slide ${k+1}">${String(k+1).padStart(2,"0")}</button>`).join("");
+  const nums = [...count.children];
+  function go(n){
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s,k)=>{ s.classList.toggle("on", k===i); s.setAttribute("aria-hidden", k!==i); s.inert = k!==i; });
+    nums.forEach((d,k)=>d.setAttribute("aria-current", k===i));
+    hero.dataset.theme = slides[i].dataset.theme;
+    Hero.setActive(i===0);
+  }
+  function auto(){ clearInterval(timer); if(!reduced) timer = setInterval(()=>go(i+1), CONFIG.hero.autoplayMs); }
+  document.getElementById("prev").onclick = ()=>{ go(i-1); auto(); };
+  document.getElementById("next").onclick = ()=>{ go(i+1); auto(); };
+  nums.forEach((d,k)=>d.onclick = ()=>{ go(k); auto(); });
+  hero.addEventListener("mouseenter", ()=>clearInterval(timer)); hero.addEventListener("mouseleave", auto);
+  hero.addEventListener("focusin", ()=>clearInterval(timer));
+  let sx = 0; hero.addEventListener("touchstart", e=>sx=e.touches[0].clientX, {passive:true});
+  hero.addEventListener("touchend", e=>{ const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx)>50){ go(i + (dx<0?1:-1)); auto(); } });
+  go(0); auto();
+})();
+
+/* ================= Scroll reveals + bars ================= */
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in");
+  e.target.querySelectorAll(".track i").forEach(b=>b.style.width=b.dataset.w); io.unobserve(e.target); } }),{threshold:.25});
+document.querySelectorAll(".reveal,#bars").forEach(el=>io.observe(el));
+
+/* ================= Forms, nav, map ================= */
+function toast(msg){ const el=document.createElement("div"); el.className="toast"; el.setAttribute("role","status"); el.textContent=msg; document.body.appendChild(el); setTimeout(()=>el.remove(),3500); }
+document.addEventListener("click", e=>{ const a=e.target.closest("[data-svc]"); if(a) document.getElementById("b-svc").value = a.dataset.svc; });
+document.querySelector('[data-form="booking"]').addEventListener("submit", async e=>{
+  const form = e.target; e.preventDefault(); if(!form.checkValidity()){ form.reportValidity(); return; }
+  const data = Object.assign(Object.fromEntries(new FormData(form)), {type:"booking", lang, page:location.pathname, ts:new Date().toISOString()});
+  window.dataLayer && window.dataLayer.push({event:"lead_submit", lead_type:data.type});
+  if(!CONFIG.leadEndpoint){ console.info("Lead (demo):",data); toast(t("toast.demo")); form.reset(); return; }
+  try{ await fetch(CONFIG.leadEndpoint,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(data)}); toast(t("toast.ok")); form.reset(); }
+  catch(err){ toast("Error — please call us."); }
+});
+const burger = document.querySelector(".burger"), mnav = document.getElementById("mnav");
+burger.addEventListener("click", ()=>{ const o = mnav.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
+mnav.addEventListener("click", ()=>{ mnav.classList.remove("open"); burger.setAttribute("aria-expanded", false); });
+document.querySelector("#map button").addEventListener("click", ()=>{
+  document.getElementById("map").innerHTML = '<iframe title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=11310+Plano+Rd+Ste+C+Dallas+TX+75243&output=embed"></iframe>';
+});
+
+(async function(){
+  const load = async (url, fallback) => { if(!url) return fallback; try{ return await (await fetch(url)).json(); }catch(e){ return fallback; } };
+  cars = await load(CONFIG.inventoryUrl, SAMPLE_CARS); parts = await load(CONFIG.partsUrl, SAMPLE_PARTS);
+  renderSlots();
+  document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>applyLang(b.dataset.lang)));
+  let saved="en"; try{ saved = localStorage.getItem("lang") || (navigator.language||"en").slice(0,2) }catch(e){}
+  applyLang(I18N[saved] && saved!=="en" ? saved : "en");
+  Hero.start();
+})();
+</script>
+</body>
+</html>
