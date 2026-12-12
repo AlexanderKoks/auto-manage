@@ -125,7 +125,7 @@ nav.main a:hover,nav.main a[aria-current]{background:rgb(255 255 255 / .1);borde
     linear-gradient(0deg,transparent 0 31%,rgb(0 0 0 / .25) 31% 31.4%,transparent 31.4% 66%,rgb(0 0 0 / .22) 66% 66.4%,transparent 66.4%),
     linear-gradient(162deg,#a39e97 0 30%,#7a7671 46%,#26272a 46.2%,#1b1c1e 100%)}
 .wall::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 20%,transparent,rgb(0 0 0 / .55))}
-.floor{position:absolute;inset:66% 0 0 0;background:linear-gradient(#202022,#09090a 70%)}
+.floor{position:absolute;inset:66% 0 0 0;background:linear-gradient(#18181a,#070708 60%)}
 .lane{position:absolute;left:0;right:0;top:78.4%;height:3px;opacity:.3;
   background:repeating-linear-gradient(90deg,#d8d8d8 0 90px,transparent 90px 260px)}
 .streaks{position:absolute;inset:40% 0 20% 0;opacity:0;transition:opacity .6s;
@@ -184,7 +184,7 @@ nav.main a:hover,nav.main a[aria-current]{background:rgb(255 255 255 / .1);borde
 .count button[aria-current="true"]{opacity:1;font-size:1.3rem}
 .hero[data-theme="light"] .hero-nav{color:#111}
 .hero[data-theme="dark"] .hero-nav{color:#fff}
-@media (max-width:699px){.s-car .caption{bottom:13%}.hero-nav{bottom:6px}.car-wrap{width:96vw;bottom:42%}.bigword{top:22%}.lane{top:57%}}
+@media (max-width:699px){.hero{height:max(700px,calc(100svh - 102px))}.s-car .caption{bottom:12%}.hero-nav{bottom:6px}.car-wrap{width:96vw;bottom:42%}.bigword{top:22%}.lane{top:57%}.wall{bottom:42%}.floor{top:58%}}
 
 /* ================= SERVICES "SPEC LIST" ================= */
 .spec{display:grid;gap:50px}
@@ -393,17 +393,15 @@ footer.site a:hover{color:var(--accent)}
           <div class="shadow"></div>
           <div class="reflect" aria-hidden="true">
             <div class="body"></div>
-            <div class="wheel f"><img src="img/hero-wheel-front.webp" alt=""></div>
-            <div class="wheel r"><img src="img/hero-wheel-rear.webp" alt=""></div>
+            <div class="wheel f"><img src="img/hero-wheel-front.webp" alt="" onerror="this.style.display='none'"></div>
+            <div class="wheel r"><img src="img/hero-wheel-rear.webp" alt="" onerror="this.style.display='none'"></div>
           </div>
           <div class="beam"></div><div class="tail"></div>
           <div class="body"></div><div class="sheen"></div>
-          <div class="wheel f"><img src="img/hero-wheel-front.webp" alt=""></div>
-          <div class="wheel r"><img src="img/hero-wheel-rear.webp" alt=""></div>
+          <div class="wheel f"><img src="img/hero-wheel-front.webp" alt="" onerror="this.style.display='none'"></div>
+          <div class="wheel r"><img src="img/hero-wheel-rear.webp" alt="" onerror="this.style.display='none'"></div>
         </div>
       </div>
-      <!-- outline copy of the word ABOVE the car: letters read through the body, like the theme -->
-      <div class="bigword ghost" aria-hidden="true">Mila Auto</div>
     </div>
     <div class="caption">
       <h1 data-i18n="hero.h1">Auto repair & body shop in Dallas</h1>
