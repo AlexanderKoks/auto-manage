@@ -1,0 +1,48 @@
+import { z } from 'zod'
+
+/**
+ * Single source of runtime configuration.
+ * Everything that differs between pilot, production and any future host lives here,
+ * so moving hosts = changing environment variables, not code.
+ */
+const schema = z.object({
+  // Public URL of the site, no trailing slash. Drives canonical URLs, sitemap, emails, OAuth later.
+  SITE_URL: z.string().url().default('http://localhost:3000'),
+  DATABASE_URL: z.string().min(1),
+  PAYLOAD_SECRET: z.string().min(16),
+  // "pilot" = noindex + test banner; "production" = indexable.
+  SITE_STAGE: z.enum(['pilot', 'production']).default('pilot'),
+
+  // S3-compatible storage (Cloudflare R2 in the pilot and production). Empty = local disk (dev only).
+  S3_BUCKET: z.string().optional(),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().default('auto'),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+
+  // Notifications. Empty = log to console (pilot without own domain).
+  EMAIL_PROVIDER: z.enum(['console', 'resend']).default('console'),
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().default('Mila Auto <no-reply@example.com>'),
+  NOTIFY_EMAIL: z.string().optional(),
+  SMS_PROVIDER: z.enum(['console', 'twilio']).default('console'),
+
+  // Bot protection. Empty = disabled (honeypot + rate limit still active).
+  TURNSTILE_SECRET_KEY: z.string().optional(),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
+})
+
+const parsed = schema.safeParse(process.env)
+
+if (!parsed.success) {
+  // Fail fast with a readable list instead of a vague runtime error later.
+  const issues = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n')
+  throw new Error(`Invalid environment configuration:\n${issues}\nSee .env.example`)
+}
+
+export const env = {
+  ...parsed.data,
+  SITE_URL: parsed.data.SITE_URL.replace(/\/$/, ''),
+  isPilot: parsed.data.SITE_STAGE === 'pilot',
+  hasS3: Boolean(parsed.data.S3_BUCKET && parsed.data.S3_ACCESS_KEY_ID),
+}

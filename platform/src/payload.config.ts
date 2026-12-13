@@ -1,0 +1,64 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+
+import { env } from './lib/env'
+import { Users } from './collections/Users'
+import { Media } from './collections/Media'
+import { Services } from './collections/Services'
+import { Parts } from './collections/Parts'
+import { Vehicles } from './collections/Vehicles'
+import { Bookings } from './collections/Bookings'
+import { Leads } from './collections/Leads'
+import { Settings } from './globals/Settings'
+import { LOCALES, DEFAULT_LOCALE } from './i18n/config'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  serverURL: env.SITE_URL,
+  admin: {
+    user: Users.slug,
+    meta: { titleSuffix: ' · Mila Auto Admin' },
+    importMap: { baseDir: path.resolve(dirname) },
+  },
+  collections: [Services, Parts, Vehicles, Bookings, Leads, Media, Users],
+  globals: [Settings],
+  localization: {
+    locales: LOCALES.map((code) => ({ code, label: code.toUpperCase() })),
+    defaultLocale: DEFAULT_LOCALE,
+    fallback: true, // untranslated ES/RU content falls back to English
+  },
+  editor: lexicalEditor(),
+  secret: env.PAYLOAD_SECRET,
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  db: postgresAdapter({
+    pool: { connectionString: env.DATABASE_URL },
+    // Schema changes go through migrations in src/migrations; dev may auto-push.
+    push: process.env.NODE_ENV !== 'production' && process.env.PAYLOAD_DB_PUSH !== 'false',
+    migrationDir: path.resolve(dirname, 'migrations'),
+  }),
+  graphQL: { disable: true }, // not used; smaller attack surface
+  sharp,
+  plugins: [
+    s3Storage({
+      enabled: env.hasS3,
+      collections: { media: true },
+      bucket: env.S3_BUCKET ?? '',
+      config: {
+        endpoint: env.S3_ENDPOINT,
+        region: env.S3_REGION,
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: env.S3_ACCESS_KEY_ID ?? '',
+          secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? '',
+        },
+      },
+    }),
+  ],
+})

@@ -13,3 +13,7 @@
 - Адрес: 11310 Plano Rd, Suite C, Dallas, TX 75243
 - Сайт работает на платформе Dealer Essential (Next.js, хостинг Azure) — часть правок зависит от платформы
 - Сотрудник, который будет вносить запчасти: Сергей
+
+## platform/
+
+Next.js + Payload CMS pilot of the Mila Auto Service site and admin. See [platform/README.md](platform/README.md).
