@@ -19,7 +19,7 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
-    "build:deploy": "npm run migrate && npm run build",
+    "build:deploy": "npm run migrate && npm run seed && npm run build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

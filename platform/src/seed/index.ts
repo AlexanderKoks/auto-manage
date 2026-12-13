@@ -1,6 +1,6 @@
 /**
  * Pilot seed: admin user, business settings, services (EN/ES/RU) and the real parts batch
- * from demo/catalog/data/sheet-snapshot.json (photos from demo/catalog/img).
+ * from seed-data/data/sheet-snapshot.json (photos in seed-data/img).
  *
  * Run:  npm run seed            (uses .env; with S3_* set, photos go to R2)
  * Safe to re-run: existing records (by email / slug / sku) are skipped.
@@ -13,7 +13,8 @@ import config from '../payload.config'
 import { services } from './services'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-const DEMO = path.resolve(dirname, '../../../demo/catalog')
+// Copy of demo/catalog data + photos, kept inside platform/ so hosted builds (Vercel root = platform) can seed.
+const DEMO = path.resolve(dirname, '../../seed-data')
 
 type SnapPart = Record<string, string | number>
 type SnapFit = { PartID: string; Make: string; Model: string; YearFrom: string | number; YearTo: string | number; Notes: string }
@@ -35,8 +36,9 @@ async function run() {
     }
   } else log('SEED_ADMIN_EMAIL/PASSWORD not set: no admin user created')
 
-  // 2. Settings (placeholders, see Settings global descriptions)
-  await payload.updateGlobal({
+  // 2. Settings (placeholders) only on first run, so admin edits survive re-deploys
+  const current = await payload.findGlobal({ slug: 'settings' })
+  if (!current.phone) await payload.updateGlobal({
     slug: 'settings',
     data: {
       businessName: 'Mila Auto Service',
@@ -48,7 +50,7 @@ async function run() {
       ],
     },
   })
-  log('settings updated (hours and phone are PLACEHOLDERS)')
+  log('settings ensured (hours and phone are PLACEHOLDERS)')
 
   // 3. Services, English first, then translations
   for (const s of services) {

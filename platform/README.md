@@ -18,7 +18,7 @@
 | `src/app/(frontend)/[locale]/` | сайт: главная, услуги, запчасти (поиск/фильтры), карточка детали + вопрос, запись |
 | `src/proxy.ts` | языки: EN без префикса, `/es`, `/ru`; `/en/...` → 301 |
 | `src/migrations/` | миграции схемы БД (единственный способ менять схему в проде) |
-| `src/seed/` | тестовые данные пилота: админ, услуги EN/ES/RU, 9 реальных деталей с фото из `demo/catalog` |
+| `src/seed/`, `seed-data/` | тестовые данные пилота: админ, услуги EN/ES/RU, 9 реальных деталей с фото |
 
 ## Локальный запуск
 
@@ -43,17 +43,35 @@ npm run test:e2e              # языки, редирект /en, форма з�
 
 CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int-тесты, build).
 
-## Деплой пилота (бесплатные тарифы)
+## Деплой пилота (бесплатные тарифы, ~10 минут)
 
-1. **Supabase** (Free) → новый проект → Connection string (Transaction pooler) → `DATABASE_URL`.
-2. **Cloudflare R2** → bucket `mila-media` → API token (Object Read & Write) → `S3_*`.
-   На Vercel нет постоянного диска, поэтому без R2 загрузка фото работать не будет.
-3. **Vercel** (Hobby) → Import repo → Root Directory `platform` → Framework Next.js →
-   Build Command `npm run build:deploy` (миграции + сборка) → Environment Variables из `.env.example`
-   (`SITE_URL=https://<project>.vercel.app`, `SITE_STAGE=pilot`).
-4. Один раз локально с прод-переменными: `npm run seed` (фото уйдут в R2).
+Пилот использует один Supabase и для базы, и для фото (Supabase Storage понимает S3 API),
+поэтому нужны только два аккаунта: Supabase и Vercel. На проде фото можно перенести в R2, сменив `S3_*`.
+
+**1. Supabase (Free)** → New project (регион US East). Сохранить пароль базы.
+- `DATABASE_URL`: кнопка **Connect** → *Transaction pooler* → URI (порт 6543), подставить пароль.
+- Storage → New bucket `media` (private).
+- Storage → Settings → S3: включить, **New access key**. Оттуда же endpoint и region.
+  - `S3_BUCKET=media`
+  - `S3_ENDPOINT=https://<project_ref>.storage.supabase.co/storage/v1/s3`
+  - `S3_REGION=<регион проекта, напр. us-east-1>`
+  - `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
+
+**2. Vercel (Hobby)** → Add New → Project → Import `auto-manage`.
+- Root Directory: `platform`, Framework: Next.js.
+- Build Command: `npm run build:deploy` (миграции → seed → сборка; seed повторно ничего не дублирует).
+- Environment Variables: всё из шага 1 плюс
+  - `PAYLOAD_SECRET` = 32+ случайных символа
+  - `SITE_STAGE=pilot`
+  - `SITE_URL=https://<project>.vercel.app` (адрес станет известен после первого деплоя; поменять и сделать Redeploy)
+  - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (первый вход в `/admin`, потом сменить пароль)
+- Код лежит в ветке `claude/project-thread-so37d6`: либо сделать её Production Branch в настройках проекта
+  (Settings → Environments → Production → Branch Tracking), либо смержить в `main`.
+
+**3.** Открыть `https://<project>.vercel.app` и `/admin`.
 
 В пилоте: `noindex`, красная плашка «Pilot», письма и SMS пишутся в лог (нет своего домена и 10DLC).
+Supabase Free засыпает после недели без запросов и не делает бэкапов.
 Vercel Hobby разрешён только для некоммерческого использования: показывать Karen можно, принимать клиентов нельзя.
 
 ## Переезд на платные тарифы (≈1 рабочий день)
