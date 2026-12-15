@@ -1,0 +1,110 @@
+import type { CollectionConfig } from 'payload'
+import { publishedOrStaff, rolesOr, staffFieldOnly } from '../access/roles'
+
+export const PART_STATUSES = ['Draft', 'Ready', 'Listed', 'Sold', 'Shipped'] as const
+/** Statuses visible on the public site. */
+export const PUBLIC_PART_STATUSES = ['Ready', 'Listed']
+
+const buildTitle = (d: Record<string, unknown>) => {
+  const years = d.yearTo && d.yearTo !== d.yearFrom ? `${d.yearFrom}-${d.yearTo}` : `${d.yearFrom ?? ''}`
+  const ref = d.oemNumber ? `OEM ${d.oemNumber}` : [d.manufacturer, d.partslinkNumber].filter(Boolean).join(' ')
+  return [years, d.make, d.model, d.position, d.partName, d.titleExtra, ref]
+    .filter(Boolean)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .slice(0, 80) // eBay title limit
+}
+
+export const Parts: CollectionConfig = {
+  slug: 'parts',
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['sku', 'title', 'price', 'condition', 'status', 'updatedAt'],
+    listSearchableFields: ['sku', 'title', 'oemNumber', 'partslinkNumber'],
+    group: 'Parts',
+  },
+  access: {
+    read: publishedOrStaff('status', PUBLIC_PART_STATUSES),
+    create: rolesOr('parts-editor'),
+    update: rolesOr('parts-editor'),
+    delete: rolesOr(),
+  },
+  versions: { maxPerDoc: 20 },
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        if (!data.titleOverride) data.title = buildTitle(data)
+        return data
+      },
+    ],
+  },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'sku', type: 'text', required: true, unique: true, index: true, admin: { description: 'last6VIN-partcode-NN or MA-xxx' } },
+        { name: 'status', type: 'select', required: true, defaultValue: 'Draft', index: true, options: [...PART_STATUSES] },
+      ],
+    },
+    { name: 'title', type: 'text', admin: { readOnly: true, description: 'Built automatically (max 80 chars, eBay limit)' } },
+    { name: 'titleOverride', type: 'checkbox', admin: { description: 'Edit the title by hand instead' } },
+    {
+      type: 'row',
+      fields: [
+        { name: 'make', type: 'text', required: true, index: true },
+        { name: 'model', type: 'text', required: true, index: true },
+        { name: 'yearFrom', type: 'number', required: true },
+        { name: 'yearTo', type: 'number' },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'partName', type: 'text', required: true },
+        { name: 'position', type: 'text', admin: { description: 'Front Left, Rear…' } },
+        { name: 'titleExtra', type: 'text', admin: { description: 'Halogen, LED, Sedan…' } },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'oemNumber', type: 'text', index: true },
+        { name: 'partslinkNumber', type: 'text' },
+        { name: 'manufacturer', type: 'text', admin: { description: 'For aftermarket parts' } },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'condition', type: 'select', defaultValue: 'Used', options: ['New', 'Used', 'Remanufactured', 'For parts'] },
+        { name: 'price', type: 'number', min: 0 },
+        { name: 'quantity', type: 'number', defaultValue: 1, min: 0 },
+      ],
+    },
+    { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true, maxRows: 12 },
+    { name: 'diagram', type: 'upload', relationTo: 'media', admin: { description: 'Location diagram' } },
+    {
+      name: 'fitments',
+      type: 'array',
+      admin: { description: 'Other vehicles this part fits' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'make', type: 'text', required: true },
+            { name: 'model', type: 'text', required: true },
+            { name: 'yearFrom', type: 'number' },
+            { name: 'yearTo', type: 'number' },
+          ],
+        },
+        { name: 'notes', type: 'text' },
+      ],
+    },
+    { name: 'description', type: 'textarea', localized: true },
+    { name: 'ebayUrl', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'donorVehicle', type: 'relationship', relationTo: 'vehicles', admin: { position: 'sidebar' } },
+    // Internal fields: never readable by the public API.
+    { name: 'location', type: 'text', access: { read: staffFieldOnly }, admin: { position: 'sidebar', description: 'Shelf / bin' } },
+    { name: 'internalNotes', type: 'textarea', access: { read: staffFieldOnly }, admin: { position: 'sidebar' } },
+  ],
+}
