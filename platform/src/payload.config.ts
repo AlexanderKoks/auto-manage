@@ -48,6 +48,8 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: env.hasS3,
+      // Same DB schema with or without S3 env, so migrations made locally match production.
+      alwaysInsertFields: true,
       collections: { media: true },
       bucket: env.S3_BUCKET ?? '',
       config: {

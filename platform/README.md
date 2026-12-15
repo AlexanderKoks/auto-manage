@@ -74,6 +74,24 @@ CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int-тест�
 Supabase Free засыпает после недели без запросов и не делает бэкапов.
 Vercel Hobby разрешён только для некоммерческого использования: показывать Karen можно, принимать клиентов нельзя.
 
+## Где менять пароли и ключи
+
+Все секреты живут только в двух местах: в Supabase (источник) и в Vercel → Project → Settings →
+Environment Variables (копия для сайта). В репозитории, чате и таблицах их нет и быть не должно.
+**После любой смены переменной в Vercel нужен Redeploy** (Deployments → ⋯ → Redeploy), иначе сайт работает со старыми значениями.
+
+| Что | Где поменять | Что обновить после |
+|---|---|---|
+| Пароль базы | Supabase → Project Settings → Database → **Reset database password** | `DATABASE_URL` в Vercel (новый пароль в строке) → Redeploy. Старая строка сразу перестаёт работать. |
+| S3 ключи (фото) | Supabase → Storage → S3 → **New access key**, старый ключ удалить (Revoke) | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` в Vercel → Redeploy |
+| `PAYLOAD_SECRET` | Сгенерировать новую строку 32+ символов | Vercel → Redeploy. Все вошедшие в `/admin` будут разлогинены, данные не теряются. |
+| Пароль админа | `/admin` → правый верхний угол → свой профиль → **Change password** | Ничего. `SEED_ADMIN_*` на существующего пользователя не влияют. |
+| Забыт пароль админа | `/admin/forgot` в пилоте не работает (письма идут в лог). Второй админ меняет пароль в Users, либо удалить пользователя в Supabase → Table editor → `users` и сделать Redeploy с новыми `SEED_ADMIN_*` | — |
+| `SEED_ADMIN_EMAIL/PASSWORD` | После первого входа **удалить обе переменные** в Vercel | Seed пропустит создание админа, пароль не висит в настройках |
+| Доступ к аккаунтам | Supabase и Vercel → Account → включить 2FA; при передаче компании добавить владельца и удалить себя | — |
+
+Сотрудникам не давать роль `admin`: заводить в `/admin` → Users с ролями `parts-editor`, `service-advisor`, `content-editor`.
+
 ## Переезд на платные тарифы (≈1 рабочий день)
 
 1. Supabase → Upgrade to Pro (тот же проект, данные остаются, включаются бэкапы)
