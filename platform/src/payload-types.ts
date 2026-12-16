@@ -809,23 +809,23 @@ export interface Setting {
   heroCar?: {
     image?: (number | null) | Media;
     /**
-     * Rear wheel centre, % of image width
+     * Rear hub centre, % of image width
      */
     rearX?: number | null;
     /**
-     * Rear wheel centre, % of image height
+     * Rear hub centre, % of image height
      */
     rearY?: number | null;
     /**
-     * Front wheel centre, % of width
+     * Front hub centre, % of width
      */
     frontX?: number | null;
     /**
-     * Front wheel centre, % of height
+     * Front hub centre, % of height
      */
     frontY?: number | null;
     /**
-     * Rim diameter, % of image width
+     * Spinning disc diameter (spokes inside the rim lip), % of image width
      */
     rimD?: number | null;
   };

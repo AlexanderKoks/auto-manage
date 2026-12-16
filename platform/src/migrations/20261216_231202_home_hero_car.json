@@ -4201,35 +4201,35 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 21.18
+          "default": 21.5
         },
         "hero_car_rear_y": {
           "name": "hero_car_rear_y",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 77.49
+          "default": 76.737
         },
         "hero_car_front_x": {
           "name": "hero_car_front_x",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 84.59
+          "default": 84.656
         },
         "hero_car_front_y": {
           "name": "hero_car_front_y",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 76.51
+          "default": 76.863
         },
         "hero_car_rim_d": {
           "name": "hero_car_rim_d",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 11.24
+          "default": 10
         },
         "social_instagram": {
           "name": "social_instagram",
@@ -4513,6 +4513,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f86aa54f-dd30-40b6-9d9b-d16fa9b73909",
+  "id": "b4606d9b-e2d5-4c94-86f1-18c58bfb9af3",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

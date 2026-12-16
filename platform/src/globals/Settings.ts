@@ -44,11 +44,11 @@ export const Settings: GlobalConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'rearX', type: 'number', defaultValue: 21.18, admin: { description: 'Rear wheel centre, % of image width' } },
-            { name: 'rearY', type: 'number', defaultValue: 77.49, admin: { description: 'Rear wheel centre, % of image height' } },
-            { name: 'frontX', type: 'number', defaultValue: 84.59, admin: { description: 'Front wheel centre, % of width' } },
-            { name: 'frontY', type: 'number', defaultValue: 76.51, admin: { description: 'Front wheel centre, % of height' } },
-            { name: 'rimD', type: 'number', defaultValue: 11.24, admin: { description: 'Rim diameter, % of image width' } },
+            { name: 'rearX', type: 'number', defaultValue: 21.5, admin: { description: 'Rear hub centre, % of image width' } },
+            { name: 'rearY', type: 'number', defaultValue: 76.737, admin: { description: 'Rear hub centre, % of image height' } },
+            { name: 'frontX', type: 'number', defaultValue: 84.656, admin: { description: 'Front hub centre, % of width' } },
+            { name: 'frontY', type: 'number', defaultValue: 76.863, admin: { description: 'Front hub centre, % of height' } },
+            { name: 'rimD', type: 'number', defaultValue: 10, admin: { description: 'Spinning disc diameter (spokes inside the rim lip), % of image width' } },
           ],
         },
       ],
