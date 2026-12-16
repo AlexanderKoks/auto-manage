@@ -6,6 +6,7 @@ import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getService } from '@/lib/data/services'
 import { Header } from '@/components/Header'
+import { Crumbs } from '@/components/Crumbs'
 
 type P = { params: Promise<{ locale: Locale; slug: string }> }
 
@@ -22,8 +23,9 @@ export default async function ServicePage({ params }: P) {
   const s = await getService(slug, locale)
   if (!s) notFound()
   return (
-    <>
+    <div className="light">
       <Header locale={locale} t={t} path={`/services/${slug}`} />
+      <Crumbs locale={locale} t={t} items={[{ label: t.nav.services, href: '/services' }, { label: s.title ?? slug }]} />
       <main id="main">
         <section>
           <div className="wrap detail">
@@ -65,6 +67,6 @@ export default async function ServicePage({ params }: P) {
           </div>
         </section>
       </main>
-    </>
+    </div>
   )
 }

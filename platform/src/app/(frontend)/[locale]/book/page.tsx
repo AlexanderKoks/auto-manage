@@ -4,6 +4,7 @@ import { formDict, getDictionary } from '@/i18n/dictionaries'
 import { listServices } from '@/lib/data/services'
 import { getSettings } from '@/lib/data/settings'
 import { Header } from '@/components/Header'
+import { Crumbs } from '@/components/Crumbs'
 import { BookingForm } from '@/components/BookingForm'
 
 type P = { params: Promise<{ locale: Locale }>; searchParams: Promise<{ service?: string }> }
@@ -20,8 +21,9 @@ export default async function BookPage({ params, searchParams }: P) {
   const [services, settings] = await Promise.all([listServices(locale), getSettings(locale)])
   const slots = (settings.timeSlots ?? '').split(',').map((s) => s.trim()).filter(Boolean)
   return (
-    <>
+    <div className="light">
       <Header locale={locale} t={t} path="/book" />
+      <Crumbs locale={locale} t={t} items={[{ label: t.nav.book }]} />
       <main id="main">
         <section>
           <div className="wrap">
@@ -37,6 +39,6 @@ export default async function BookPage({ params, searchParams }: P) {
           </div>
         </section>
       </main>
-    </>
+    </div>
   )
 }

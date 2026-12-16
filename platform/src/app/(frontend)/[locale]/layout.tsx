@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Exo_2 } from 'next/font/google'
+import { Exo_2, Oxanium, Sarabun } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import '../styles.css'
 import { isLocale, LOCALES, localePath, type Locale } from '@/i18n/config'
@@ -9,7 +9,11 @@ import { env } from '@/lib/env'
 import { Footer } from '@/components/Footer'
 import { BusinessJsonLd } from '@/components/JsonLd'
 
+// Oxanium (headings) and Sarabun (body) come from the ShiftUp style extraction. Neither has Cyrillic,
+// so Exo 2 stays loaded as the fallback for the RU locale (see the font stacks in styles.css).
 const exo = Exo_2({ subsets: ['latin', 'cyrillic'], variable: '--font-exo2', display: 'swap' })
+const oxanium = Oxanium({ subsets: ['latin', 'latin-ext'], weight: ['500', '600', '700'], variable: '--font-oxanium', display: 'swap' })
+const sarabun = Sarabun({ subsets: ['latin', 'latin-ext'], weight: ['400', '600'], variable: '--font-sarabun', display: 'swap' })
 
 export const revalidate = 60
 
@@ -44,7 +48,7 @@ export default async function LocaleLayout({
   const t = getDictionary(locale)
   const settings = await getSettings(locale)
   return (
-    <html lang={locale} className={exo.variable}>
+    <html lang={locale} className={`${exo.variable} ${oxanium.variable} ${sarabun.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to content

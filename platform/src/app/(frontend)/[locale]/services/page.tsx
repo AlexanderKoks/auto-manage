@@ -3,6 +3,7 @@ import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { listServices } from '@/lib/data/services'
 import { Header } from '@/components/Header'
+import { Crumbs } from '@/components/Crumbs'
 import { ServiceCard } from '@/components/ServiceCard'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
@@ -15,8 +16,9 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const t = getDictionary(locale)
   const services = await listServices(locale)
   return (
-    <>
+    <div className="light">
       <Header locale={locale} t={t} path="/services" />
+      <Crumbs locale={locale} t={t} items={[{ label: t.nav.services }]} />
       <main id="main">
         <section>
           <div className="wrap">
@@ -29,6 +31,6 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           </div>
         </section>
       </main>
-    </>
+    </div>
   )
 }

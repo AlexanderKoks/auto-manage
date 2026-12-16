@@ -7,6 +7,7 @@ import { mediaUrl } from '@/lib/media'
 import { env } from '@/lib/env'
 import type { Media } from '@/payload-types'
 import { Header } from '@/components/Header'
+import { Crumbs } from '@/components/Crumbs'
 import { LeadForm } from '@/components/LeadForm'
 
 type P = { params: Promise<{ locale: Locale; sku: string }> }
@@ -36,8 +37,9 @@ export default async function PartPage({ params }: P) {
     offers: p.price != null ? { '@type': 'Offer', price: p.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock' } : undefined,
   }
   return (
-    <>
+    <div className="light">
       <Header locale={locale} t={t} path={`/parts/${sku}`} />
+      <Crumbs locale={locale} t={t} items={[{ label: t.nav.parts, href: '/parts' }, { label: p.sku }]} />
       <main id="main">
         <section>
           <div className="wrap detail">
@@ -48,8 +50,8 @@ export default async function PartPage({ params }: P) {
             </div>
             <div>
               <div className="kicker">{p.sku}</div>
-              <h1 style={{ fontSize: 'clamp(1.4rem,2.6vw,2rem)', textTransform: 'none' }}>{p.title}</h1>
-              <p style={{ font: '800 2rem/1 var(--font)' }}>{p.price != null ? `$${p.price}` : ''}</p>
+              <h1 className="part-title">{p.title}</h1>
+              <p className="price-lg">{p.price != null ? `$${p.price}` : ''}</p>
               <ul className="specs">
                 <li>
                   <span>{t.parts.condition}</span>
@@ -90,13 +92,13 @@ export default async function PartPage({ params }: P) {
                   </a>
                 )}
               </div>
-              <h2 style={{ fontSize: '1.2rem' }}>{t.parts.ask}</h2>
+              <h2 className="h-sm">{t.parts.ask}</h2>
               <LeadForm locale={locale} partId={p.id} t={formDict(t)} />
             </div>
           </div>
         </section>
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd).replace(/</g, '\\u003c') }} />
-    </>
+    </div>
   )
 }

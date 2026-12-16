@@ -11,7 +11,7 @@ export function PartCard({ part, locale }: { part: Part; locale: Locale }) {
       {src ? (
         <img src={src} alt={(photo as Media)?.alt ?? part.title ?? ''} loading="lazy" width={800} height={600} />
       ) : (
-        <div style={{ aspectRatio: '4/3', background: '#0d0d0e' }} />
+        <div className="ph" />
       )}
       <div className="in">
         <span className="tag">{part.condition}</span>
