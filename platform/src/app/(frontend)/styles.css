@@ -112,3 +112,56 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .footer .cols{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .footer h3{color:#fff;font-size:.9rem;letter-spacing:.05em}
 .footer a{text-decoration:none}.footer a:hover{color:#fff}
+
+.part-title,.light .part-title{font-size:clamp(1.6rem,3vw,2.6rem);text-transform:none;letter-spacing:-.02em;line-height:1.1}
+.price-lg{font:600 1.9rem/1 var(--font-head);letter-spacing:.05em;color:#fff;margin-bottom:28px}
+.h-sm{font-size:1.25rem;letter-spacing:.015em}
+.ph{aspect-ratio:4/3;background:#0d0d0d}
+
+/*
+ * Light inner pages (catalog, product, services, booking), measured on the ShiftUp shop and product pages:
+ * white page, #f3f3f3 breadcrumb band 111px and image panels, black Oxanium titles, grey #9a9a9a body,
+ * #e1e1e1 field lines, grey buttons with black text, small accent corner squares on hover. Footer stays dark.
+ */
+.light{--surface:#fff;--panel:#f3f3f3;--field:#e1e1e1;--line:#e1e1e1;--head:#000;background:var(--surface);color:var(--mute)}
+.light h1,.light h2,.light h3{color:var(--head)}
+.light h1{font-size:clamp(2.4rem,4.6vw,4.06rem);letter-spacing:-.05em}
+.light section{padding:110px 0 130px}
+@media (max-width:760px){.light section{padding:56px 0 80px}}
+.light .header{background:rgb(255 255 255 / .96);border-bottom:0;box-shadow:0 0 10px rgb(0 0 0 / .04)}
+.light .logo{color:#000}
+.light .nav a{color:#000}.light .nav a:hover{color:var(--mute)}
+.light .nav a[aria-current=page]{background:var(--panel);color:#000}
+.light .lang a{color:var(--mute)}.light .lang a:hover,.light .lang a[aria-current=true]{color:#000}
+.crumbs{background:var(--panel)}
+.crumbs ol{list-style:none;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;min-height:111px;font:600 .82rem/1.4 var(--font-head);text-transform:uppercase;letter-spacing:.04em}
+.crumbs li{display:flex;align-items:center}
+.crumbs li+li::before{content:"";width:2px;height:12px;background:var(--accent);margin:0 12px}
+.crumbs a{color:var(--mute);text-decoration:none}.crumbs a:hover{color:#000}
+.crumbs [aria-current]{color:#000}
+@media (max-width:760px){.crumbs ol{min-height:64px}}
+.light .kicker{color:#000}
+.light .mute,.light .lead{color:var(--mute)}
+.light .btn{color:#000}
+.light .btn:hover,.light .btn-red{color:#fff}
+.light .card{background:var(--panel);color:var(--mute)}
+.light .card:hover{background:#ececec}
+.light .card .price{color:#000}
+.light .part-card{background:transparent}.light .part-card:hover{background:transparent}
+.light .part-card img,.light .ph{background:var(--panel)}
+.light .part-card .in{padding:18px 0 8px}
+.light .part-card h3{font-size:1.18rem;letter-spacing:.015em;line-height:1.2}
+.light .part-card .price{font-size:.94rem;letter-spacing:.05em}
+.card::after{content:"";position:absolute;right:-3px;top:-3px;width:6px;height:6px;background:var(--accent);opacity:0;transition:opacity var(--ease)}
+.card:hover::after{opacity:1}
+.light .part-card::before{display:none}
+.light .tag{color:var(--mute)}
+.light input,.light select,.light textarea{color:#000}
+.light select option{background:#fff;color:#000}
+.light .filters input,.light .filters select{background:var(--panel);border:0;padding:16px 20px;min-height:58px}
+.light .filters .btn{min-height:58px}
+.light label{color:#000}
+.light .check{color:var(--mute)}
+.light .specs span:last-child{color:#000}
+.light .price-lg{color:#000}
+.light .ok{background:#eaf7ee;color:#14532d}

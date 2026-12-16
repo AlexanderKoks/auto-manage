@@ -4,6 +4,7 @@ import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPartFacets, searchParts } from '@/lib/data/parts'
 import { Header } from '@/components/Header'
+import { Crumbs } from '@/components/Crumbs'
 import { PartCard } from '@/components/PartCard'
 
 type P = {
@@ -34,8 +35,9 @@ export default async function PartsPage({ params, searchParams }: P) {
   const models = facets.find((f) => f.make === filters.make)?.models ?? facets.flatMap((f) => f.models)
 
   return (
-    <>
+    <div className="light">
       <Header locale={locale} t={t} path="/parts" />
+      <Crumbs locale={locale} t={t} items={[{ label: t.nav.parts }]} />
       <main id="main">
         <section>
           <div className="wrap">
@@ -91,6 +93,6 @@ export default async function PartsPage({ params, searchParams }: P) {
           </div>
         </section>
       </main>
-    </>
+    </div>
   )
 }
