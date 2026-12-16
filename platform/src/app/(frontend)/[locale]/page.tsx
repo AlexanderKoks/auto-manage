@@ -52,7 +52,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
         </section>
 
-        <section style={{ background: '#0a0a0b' }}>
+        <section className="alt">
           <div className="wrap">
             <h2>{t.parts.title}</h2>
             <div className="grid">
