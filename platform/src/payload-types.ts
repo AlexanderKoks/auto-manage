@@ -803,6 +803,32 @@ export interface Setting {
    */
   timeSlots?: string | null;
   announcement?: string | null;
+  /**
+   * Home hero car, driving: a side photo with a transparent background (car facing right) and where its wheel centres are. The wheels are cut from the same photo and spun. Empty image = built-in demo Mercedes.
+   */
+  heroCar?: {
+    image?: (number | null) | Media;
+    /**
+     * Rear hub centre, % of image width
+     */
+    rearX?: number | null;
+    /**
+     * Rear hub centre, % of image height
+     */
+    rearY?: number | null;
+    /**
+     * Front hub centre, % of width
+     */
+    frontX?: number | null;
+    /**
+     * Front hub centre, % of height
+     */
+    frontY?: number | null;
+    /**
+     * Spinning disc diameter (spokes inside the rim lip), % of image width
+     */
+    rimD?: number | null;
+  };
   social?: {
     instagram?: string | null;
     youtube?: string | null;
@@ -842,6 +868,16 @@ export interface SettingsSelect<T extends boolean = true> {
       };
   timeSlots?: T;
   announcement?: T;
+  heroCar?:
+    | T
+    | {
+        image?: T;
+        rearX?: T;
+        rearY?: T;
+        frontX?: T;
+        frontY?: T;
+        rimD?: T;
+      };
   social?:
     | T
     | {

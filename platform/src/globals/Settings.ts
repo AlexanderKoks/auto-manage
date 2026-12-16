@@ -33,6 +33,27 @@ export const Settings: GlobalConfig = {
     { name: 'timeSlots', type: 'text', defaultValue: '09:00,10:30,12:00,13:30,15:00,16:30', admin: { description: 'Booking slots, comma separated' } },
     { name: 'announcement', type: 'text', localized: true },
     {
+      name: 'heroCar',
+      type: 'group',
+      admin: {
+        description:
+          'Home hero car, driving: a side photo with a transparent background (car facing right) and where its wheel centres are. The wheels are cut from the same photo and spun. Empty image = built-in demo Mercedes.',
+      },
+      fields: [
+        { name: 'image', type: 'upload', relationTo: 'media' },
+        {
+          type: 'row',
+          fields: [
+            { name: 'rearX', type: 'number', defaultValue: 21.5, admin: { description: 'Rear hub centre, % of image width' } },
+            { name: 'rearY', type: 'number', defaultValue: 76.737, admin: { description: 'Rear hub centre, % of image height' } },
+            { name: 'frontX', type: 'number', defaultValue: 84.656, admin: { description: 'Front hub centre, % of width' } },
+            { name: 'frontY', type: 'number', defaultValue: 76.863, admin: { description: 'Front hub centre, % of height' } },
+            { name: 'rimD', type: 'number', defaultValue: 10, admin: { description: 'Spinning disc diameter (spokes inside the rim lip), % of image width' } },
+          ],
+        },
+      ],
+    },
+    {
       name: 'social',
       type: 'group',
       fields: [
