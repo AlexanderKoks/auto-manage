@@ -804,9 +804,31 @@ export interface Setting {
   timeSlots?: string | null;
   announcement?: string | null;
   /**
-   * Home hero car turntable: photos of one car from evenly spaced angles, in turning order (front, front-left, left, … ). Same camera distance and a transparent or plain background work best. Empty = built-in demo frames.
+   * Home hero car, driving: a side photo with a transparent background (car facing right) and where its wheel centres are. The wheels are cut from the same photo and spun. Empty image = built-in demo Mercedes.
    */
-  heroSpin?: (number | Media)[] | null;
+  heroCar?: {
+    image?: (number | null) | Media;
+    /**
+     * Rear wheel centre, % of image width
+     */
+    rearX?: number | null;
+    /**
+     * Rear wheel centre, % of image height
+     */
+    rearY?: number | null;
+    /**
+     * Front wheel centre, % of width
+     */
+    frontX?: number | null;
+    /**
+     * Front wheel centre, % of height
+     */
+    frontY?: number | null;
+    /**
+     * Rim diameter, % of image width
+     */
+    rimD?: number | null;
+  };
   social?: {
     instagram?: string | null;
     youtube?: string | null;
@@ -846,7 +868,16 @@ export interface SettingsSelect<T extends boolean = true> {
       };
   timeSlots?: T;
   announcement?: T;
-  heroSpin?: T;
+  heroCar?:
+    | T
+    | {
+        image?: T;
+        rearX?: T;
+        rearY?: T;
+        frontX?: T;
+        frontY?: T;
+        rimD?: T;
+      };
   social?:
     | T
     | {

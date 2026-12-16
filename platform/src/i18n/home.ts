@@ -8,8 +8,7 @@ const en = {
   title: ['Honest repair.', 'Real parts.', 'Done right.'],
   call: 'Call',
   findPart: 'Looking for a used part? Find it in stock',
-  spinAlt: 'Black Mercedes-Benz sedan on a turntable',
-  spinHint: 'Drag to turn',
+  carAlt: 'Black Mercedes-Benz sedan driving',
   stats: [
     { v: '[XX]+', l: 'Years repairing cars in Dallas' },
     { v: '[12] mo', l: 'Warranty on parts and labor, [12,000] miles' },
@@ -71,8 +70,7 @@ const es: HomeDict = {
   title: ['Reparación honesta.', 'Piezas reales.', 'Bien hecho.'],
   call: 'Llamar',
   findPart: '¿Busca una pieza usada? Encuéntrela en inventario',
-  spinAlt: 'Sedán Mercedes-Benz negro en plataforma giratoria',
-  spinHint: 'Arrastre para girar',
+  carAlt: 'Sedán Mercedes-Benz negro en marcha',
   stats: [
     { v: '[XX]+', l: 'Años reparando autos en Dallas' },
     { v: '[12] meses', l: 'Garantía en piezas y mano de obra, [12,000] millas' },
@@ -132,8 +130,7 @@ const ru: HomeDict = {
   title: ['Честный ремонт.', 'Настоящие запчасти.', 'На совесть.'],
   call: 'Позвонить',
   findPart: 'Ищете б/у запчасть? Найдите её в наличии',
-  spinAlt: 'Чёрный седан Mercedes-Benz на поворотном круге',
-  spinHint: 'Потяните, чтобы повернуть',
+  carAlt: 'Чёрный седан Mercedes-Benz в движении',
   stats: [
     { v: '[XX]+', l: 'Лет ремонтируем машины в Далласе' },
     { v: '[12] мес', l: 'Гарантия на запчасти и работу, [12 000] миль' },

@@ -33,15 +33,25 @@ export const Settings: GlobalConfig = {
     { name: 'timeSlots', type: 'text', defaultValue: '09:00,10:30,12:00,13:30,15:00,16:30', admin: { description: 'Booking slots, comma separated' } },
     { name: 'announcement', type: 'text', localized: true },
     {
-      name: 'heroSpin',
-      type: 'upload',
-      relationTo: 'media',
-      hasMany: true,
-      maxRows: 36,
+      name: 'heroCar',
+      type: 'group',
       admin: {
         description:
-          'Home hero car turntable: photos of one car from evenly spaced angles, in turning order (front, front-left, left, … ). Same camera distance and a transparent or plain background work best. Empty = built-in demo frames.',
+          'Home hero car, driving: a side photo with a transparent background (car facing right) and where its wheel centres are. The wheels are cut from the same photo and spun. Empty image = built-in demo Mercedes.',
       },
+      fields: [
+        { name: 'image', type: 'upload', relationTo: 'media' },
+        {
+          type: 'row',
+          fields: [
+            { name: 'rearX', type: 'number', defaultValue: 21.18, admin: { description: 'Rear wheel centre, % of image width' } },
+            { name: 'rearY', type: 'number', defaultValue: 77.49, admin: { description: 'Rear wheel centre, % of image height' } },
+            { name: 'frontX', type: 'number', defaultValue: 84.59, admin: { description: 'Front wheel centre, % of width' } },
+            { name: 'frontY', type: 'number', defaultValue: 76.51, admin: { description: 'Front wheel centre, % of height' } },
+            { name: 'rimD', type: 'number', defaultValue: 11.24, admin: { description: 'Rim diameter, % of image width' } },
+          ],
+        },
+      ],
     },
     {
       name: 'social',

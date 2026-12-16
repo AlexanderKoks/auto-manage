@@ -4,9 +4,9 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { DEMO_PHONE, getHomeDict } from '@/i18n/home'
 import { listServices } from '@/lib/data/services'
 import { searchParts } from '@/lib/data/parts'
-import { getHeroSpin, getSettings } from '@/lib/data/settings'
+import { getHeroCar, getSettings } from '@/lib/data/settings'
 import { Header } from '@/components/Header'
-import { HeroSpin } from '@/components/HeroSpin'
+import { HeroDrive } from '@/components/HeroDrive'
 import { PartCard } from '@/components/PartCard'
 import { ServiceCard } from '@/components/ServiceCard'
 
@@ -14,10 +14,10 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   const { locale } = await params
   const t = getDictionary(locale)
   const h = getHomeDict(locale)
-  const [services, parts, frames, s] = await Promise.all([
+  const [services, parts, car, s] = await Promise.all([
     listServices(locale),
     searchParts(locale, {}),
-    getHeroSpin(),
+    getHeroCar(),
     getSettings(locale),
   ])
   const a = s.address
@@ -51,7 +51,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 {h.findPart} →
               </Link>
             </div>
-            <HeroSpin frames={frames} alt={h.spinAlt} hint={h.spinHint} />
+            <HeroDrive car={car} alt={h.carAlt} />
           </div>
         </section>
 

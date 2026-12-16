@@ -4190,6 +4190,47 @@
           "notNull": false,
           "default": "'09:00,10:30,12:00,13:30,15:00,16:30'"
         },
+        "hero_car_image_id": {
+          "name": "hero_car_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hero_car_rear_x": {
+          "name": "hero_car_rear_x",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 21.18
+        },
+        "hero_car_rear_y": {
+          "name": "hero_car_rear_y",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 77.49
+        },
+        "hero_car_front_x": {
+          "name": "hero_car_front_x",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 84.59
+        },
+        "hero_car_front_y": {
+          "name": "hero_car_front_y",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 76.51
+        },
+        "hero_car_rim_d": {
+          "name": "hero_car_rim_d",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 11.24
+        },
         "social_instagram": {
           "name": "social_instagram",
           "type": "varchar",
@@ -4227,8 +4268,38 @@
           "notNull": false
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
+      "indexes": {
+        "settings_hero_car_hero_car_image_idx": {
+          "name": "settings_hero_car_hero_car_image_idx",
+          "columns": [
+            {
+              "expression": "hero_car_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "settings_hero_car_image_id_media_id_fk": {
+          "name": "settings_hero_car_image_id_media_id_fk",
+          "tableFrom": "settings",
+          "tableTo": "media",
+          "columnsFrom": [
+            "hero_car_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -4310,137 +4381,6 @@
           "tableTo": "settings",
           "columnsFrom": [
             "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.settings_rels": {
-      "name": "settings_rels",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "media_id": {
-          "name": "media_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "settings_rels_order_idx": {
-          "name": "settings_rels_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "settings_rels_parent_idx": {
-          "name": "settings_rels_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "settings_rels_path_idx": {
-          "name": "settings_rels_path_idx",
-          "columns": [
-            {
-              "expression": "path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "settings_rels_media_id_idx": {
-          "name": "settings_rels_media_id_idx",
-          "columns": [
-            {
-              "expression": "media_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "settings_rels_parent_fk": {
-          "name": "settings_rels_parent_fk",
-          "tableFrom": "settings_rels",
-          "tableTo": "settings",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "settings_rels_media_fk": {
-          "name": "settings_rels_media_fk",
-          "tableFrom": "settings_rels",
-          "tableTo": "media",
-          "columnsFrom": [
-            "media_id"
           ],
           "columnsTo": [
             "id"
@@ -4573,6 +4513,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "274fce34-e211-4848-afcc-4ead6e1bb01e",
+  "id": "f86aa54f-dd30-40b6-9d9b-d16fa9b73909",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
