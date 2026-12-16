@@ -3,13 +3,16 @@ import { localePath, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 import type { Service } from '@/payload-types'
 
-export function ServiceCard({ s, i, locale, t }: { s: Service; i: number; locale: Locale; t: Dictionary }) {
+export function ServiceCard({ s, i, locale, t, cta }: { s: Service; i: number; locale: Locale; t: Dictionary; cta?: string }) {
   return (
-    <Link className="card" href={localePath(locale, `/services/${s.slug}`)}>
+    <Link className="card svc-card" href={localePath(locale, `/services/${s.slug}`)}>
       <span className="num">{String(i + 1).padStart(2, '0')}</span>
       <h3>{s.title}</h3>
       {s.summary && <p className="mute">{s.summary}</p>}
-      <div className="price">{s.priceFrom != null ? `${t.services.from} $${s.priceFrom}` : t.services.quote}</div>
+      <div className="foot">
+        <span className="price">{s.priceFrom != null ? `${t.services.from} $${s.priceFrom}` : t.services.quote}</span>
+        <span className="go">{cta ?? t.services.more} +</span>
+      </div>
     </Link>
   )
 }

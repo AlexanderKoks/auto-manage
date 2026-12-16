@@ -1,37 +1,47 @@
+import Link from 'next/link'
+import { localePath, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
+import { DEMO_PHONE, getHomeDict } from '@/i18n/home'
 import type { Setting } from '@/payload-types'
 
-export function Footer({ t, s }: { t: Dictionary; s: Setting }) {
+export function Footer({ t, s, locale }: { t: Dictionary; s: Setting; locale: Locale }) {
   const a = s.address
+  const h = getHomeDict(locale)
   return (
     <footer className="footer">
       <div className="wrap cols">
         <div>
-          <h3>{s.businessName ?? 'Mila Auto Service'}</h3>
-          {s.phone && (
-            <p>
-              <a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{s.phone}</a>
-            </p>
-          )}
+          <Link className="logo" href={localePath(locale)}>
+            Mila <b>Auto</b> Service
+          </Link>
+          <p>{h.footerAbout}</p>
         </div>
         <div>
-          <h3>{t.footer.address}</h3>
+          <h3>{t.nav.services}</h3>
+          <Link href={localePath(locale, '/services')}>{h.allServices}</Link>
+          <Link href={localePath(locale, '/book')}>{t.nav.book}</Link>
+        </div>
+        <div>
+          <h3>{t.nav.parts}</h3>
+          <Link href={localePath(locale, '/parts')}>{h.catalog}</Link>
+          <span>{h.ebayStore} ↗</span>
+          <Link href={localePath(locale, '/parts')}>{h.askPart}</Link>
+        </div>
+        <div>
+          <h3>{h.footerVisit}</h3>
           <p>
             {a?.street}
             <br />
             {a?.city}, {a?.region} {a?.zip}
+            <br />
+            {/* PLACEHOLDER phone and hours until the owner confirms them */}
+            <b>{DEMO_PHONE}</b>
+            <br />
+            {h.hours.map((x) => `${x.d} ${x.h}`).join(' · ')}
           </p>
         </div>
-        <div>
-          <h3>{t.footer.hours}</h3>
-          {(s.hours ?? []).map((h) => (
-            <div key={h.id ?? h.days}>
-              {h.days}: {h.closed ? '—' : `${h.open}–${h.close}`}
-            </div>
-          ))}
-        </div>
       </div>
-      <div className="wrap" style={{ marginTop: 32 }}>
+      <div className="wrap legal">
         © {new Date().getFullYear()} Mila Auto Group LLC. {t.footer.rights}
       </div>
     </footer>

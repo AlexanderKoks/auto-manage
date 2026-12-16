@@ -6,7 +6,9 @@ import { isLocale, LOCALES, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getSettings } from '@/lib/data/settings'
 import { env } from '@/lib/env'
+import Link from 'next/link'
 import { Footer } from '@/components/Footer'
+import { getHomeDict } from '@/i18n/home'
 import { BusinessJsonLd } from '@/components/JsonLd'
 
 // Oxanium (headings) and Sarabun (body) come from the ShiftUp style extraction. Neither has Cyrillic,
@@ -55,7 +57,14 @@ export default async function LocaleLayout({
         </a>
         {env.isPilot && <div className="pilot">{t.pilotBanner}</div>}
         {children}
-        <Footer t={t} s={settings} />
+        <Footer t={t} s={settings} locale={locale} />
+        {/* Mobile: Call and Book always in reach. PLACEHOLDER: Call gets a tel: link once the number is confirmed. */}
+        <div className="mbar">
+          <span className="btn">{getHomeDict(locale).call}</span>
+          <Link className="btn btn-red" href={localePath(locale, '/book')}>
+            {t.nav.book}
+          </Link>
+        </div>
         <BusinessJsonLd s={settings} />
       </body>
     </html>

@@ -33,6 +33,17 @@ export const Settings: GlobalConfig = {
     { name: 'timeSlots', type: 'text', defaultValue: '09:00,10:30,12:00,13:30,15:00,16:30', admin: { description: 'Booking slots, comma separated' } },
     { name: 'announcement', type: 'text', localized: true },
     {
+      name: 'heroSpin',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      maxRows: 36,
+      admin: {
+        description:
+          'Home hero car turntable: photos of one car from evenly spaced angles, in turning order (front, front-left, left, … ). Same camera distance and a transparent or plain background work best. Empty = built-in demo frames.',
+      },
+    },
+    {
       name: 'social',
       type: 'group',
       fields: [

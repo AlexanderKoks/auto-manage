@@ -803,6 +803,10 @@ export interface Setting {
    */
   timeSlots?: string | null;
   announcement?: string | null;
+  /**
+   * Home hero car turntable: photos of one car from evenly spaced angles, in turning order (front, front-left, left, … ). Same camera distance and a transparent or plain background work best. Empty = built-in demo frames.
+   */
+  heroSpin?: (number | Media)[] | null;
   social?: {
     instagram?: string | null;
     youtube?: string | null;
@@ -842,6 +846,7 @@ export interface SettingsSelect<T extends boolean = true> {
       };
   timeSlots?: T;
   announcement?: T;
+  heroSpin?: T;
   social?:
     | T
     | {
