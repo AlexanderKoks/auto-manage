@@ -170,9 +170,36 @@ export interface Service {
    */
   durationMin?: number | null;
   order?: number | null;
+  /**
+   * Filter tab on the services page
+   */
+  category?: ('maintenance' | 'repair' | 'body') | null;
+  /**
+   * Shown time, e.g. "45–60 min". Empty = from duration, or "after inspection"
+   */
+  timeText?: string | null;
   includes?:
     | {
         item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * "Signs you need it" chips on the service page
+   */
+  signs?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Questions on the service page. Empty = the shop-wide questions
+   */
+  faq?:
+    | {
+        q: string;
+        a: string;
         id?: string | null;
       }[]
     | null;
@@ -253,6 +280,10 @@ export interface Part {
   yearTo?: number | null;
   partName: string;
   /**
+   * Catalog group. Empty = guessed from the part name
+   */
+  category?: ('lighting' | 'body' | 'engine' | 'electrical' | 'other') | null;
+  /**
    * Front Left, Rear…
    */
   position?: string | null;
@@ -267,6 +298,10 @@ export interface Part {
    */
   manufacturer?: string | null;
   condition?: ('New' | 'Used' | 'Remanufactured' | 'For parts') | null;
+  /**
+   * Used-part grade (proposal, confirm the scale with the shop)
+   */
+  grade?: ('A' | 'B' | 'C') | null;
   price?: number | null;
   quantity?: number | null;
   photos?: (number | Media)[] | null;
@@ -525,10 +560,25 @@ export interface ServicesSelect<T extends boolean = true> {
   priceFrom?: T;
   durationMin?: T;
   order?: T;
+  category?: T;
+  timeText?: T;
   includes?:
     | T
     | {
         item?: T;
+        id?: T;
+      };
+  signs?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  faq?:
+    | T
+    | {
+        q?: T;
+        a?: T;
         id?: T;
       };
   image?: T;
@@ -550,12 +600,14 @@ export interface PartsSelect<T extends boolean = true> {
   yearFrom?: T;
   yearTo?: T;
   partName?: T;
+  category?: T;
   position?: T;
   titleExtra?: T;
   oemNumber?: T;
   partslinkNumber?: T;
   manufacturer?: T;
   condition?: T;
+  grade?: T;
   price?: T;
   quantity?: T;
   photos?: T;

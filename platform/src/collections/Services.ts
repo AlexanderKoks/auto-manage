@@ -25,7 +25,35 @@ export const Services: CollectionConfig = {
         { name: 'order', type: 'number', defaultValue: 100 },
       ],
     },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'category',
+          type: 'select',
+          defaultValue: 'repair',
+          options: [
+            { label: 'Maintenance', value: 'maintenance' },
+            { label: 'Repair', value: 'repair' },
+            { label: 'Body & paint', value: 'body' },
+          ],
+          admin: { description: 'Filter tab on the services page' },
+        },
+        { name: 'timeText', type: 'text', localized: true, admin: { description: 'Shown time, e.g. "45–60 min". Empty = from duration, or "after inspection"' } },
+      ],
+    },
     { name: 'includes', type: 'array', localized: true, fields: [{ name: 'item', type: 'text', required: true }] },
+    { name: 'signs', type: 'array', localized: true, admin: { description: '"Signs you need it" chips on the service page' }, fields: [{ name: 'item', type: 'text', required: true }] },
+    {
+      name: 'faq',
+      type: 'array',
+      localized: true,
+      admin: { description: 'Questions on the service page. Empty = the shop-wide questions' },
+      fields: [
+        { name: 'q', type: 'text', required: true },
+        { name: 'a', type: 'textarea', required: true },
+      ],
+    },
     { name: 'image', type: 'upload', relationTo: 'media' },
     { name: 'published', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
   ],

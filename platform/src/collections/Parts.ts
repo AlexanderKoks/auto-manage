@@ -5,6 +5,19 @@ export const PART_STATUSES = ['Draft', 'Ready', 'Listed', 'Sold', 'Shipped'] as 
 /** Statuses visible on the public site. */
 export const PUBLIC_PART_STATUSES = ['Ready', 'Listed']
 
+export const PART_CATEGORIES = ['lighting', 'body', 'engine', 'electrical', 'other'] as const
+export type PartCategory = (typeof PART_CATEGORIES)[number]
+
+/** Catalog group guessed from the part name; editors can override it. Keep in step with the backfill in migration parts_catalog. */
+export const guessPartCategory = (name: unknown): PartCategory => {
+  const n = String(name ?? '').toLowerCase()
+  if (/light|lamp|led|bulb/.test(n)) return 'lighting'
+  if (/fender|grille|bumper|molding|moulding|hood|door|panel|mirror|trim|quarter|spoiler/.test(n)) return 'body'
+  if (/turbo|manifold|throttle|engine|intake|exhaust|pump|radiator|transmission/.test(n)) return 'engine'
+  if (/module|sensor|switch|motor|ecu|harness|camera|radio|display/.test(n)) return 'electrical'
+  return 'other'
+}
+
 const buildTitle = (d: Record<string, unknown>) => {
   const years = d.yearTo && d.yearTo !== d.yearFrom ? `${d.yearFrom}-${d.yearTo}` : `${d.yearFrom ?? ''}`
   const ref = d.oemNumber ? `OEM ${d.oemNumber}` : [d.manufacturer, d.partslinkNumber].filter(Boolean).join(' ')
@@ -34,6 +47,7 @@ export const Parts: CollectionConfig = {
     beforeChange: [
       ({ data }) => {
         if (!data.titleOverride) data.title = buildTitle(data)
+        if (!data.category) data.category = guessPartCategory(data.partName)
         return data
       },
     ],
@@ -61,6 +75,19 @@ export const Parts: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'partName', type: 'text', required: true },
+        {
+          name: 'category',
+          type: 'select',
+          index: true,
+          options: [
+            { label: 'Lighting', value: 'lighting' },
+            { label: 'Body panels & trim', value: 'body' },
+            { label: 'Engine & turbo', value: 'engine' },
+            { label: 'Electrical', value: 'electrical' },
+            { label: 'Other', value: 'other' },
+          ],
+          admin: { description: 'Catalog group. Empty = guessed from the part name' },
+        },
         { name: 'position', type: 'text', admin: { description: 'Front Left, Rear…' } },
         { name: 'titleExtra', type: 'text', admin: { description: 'Halogen, LED, Sedan…' } },
       ],
@@ -77,6 +104,16 @@ export const Parts: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'condition', type: 'select', defaultValue: 'Used', options: ['New', 'Used', 'Remanufactured', 'For parts'] },
+        {
+          name: 'grade',
+          type: 'select',
+          options: [
+            { label: 'A · like new', value: 'A' },
+            { label: 'B · light wear', value: 'B' },
+            { label: 'C · visible marks', value: 'C' },
+          ],
+          admin: { description: 'Used-part grade (proposal, confirm the scale with the shop)' },
+        },
         { name: 'price', type: 'number', min: 0 },
         { name: 'quantity', type: 'number', defaultValue: 1, min: 0 },
       ],

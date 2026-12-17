@@ -6,6 +6,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { createBooking, createLead } from '@/lib/data/requests'
 import { notifyStaff } from '@/lib/notify'
 import { rateLimit, verifyTurnstile } from '@/lib/security'
+import { getBookDict } from '@/i18n/book'
 
 export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string> }
 
@@ -32,7 +33,11 @@ const bookingSchema = z.object({
   vehicle: z.string().trim().max(80).optional(),
 })
 
-const leadSchema = z.object({ ...base, part: z.coerce.number().int().positive() })
+const leadSchema = z.object({
+  ...base,
+  part: z.coerce.number().int().positive(),
+  vin: z.union([z.literal(''), z.string().trim().toUpperCase().regex(/^[A-HJ-NPR-Z0-9]{17}$/)]).optional(),
+})
 
 const fieldErrors = (e: z.ZodError) =>
   Object.fromEntries(e.issues.map((i) => [String(i.path[0]), i.message])) as Record<string, string>
@@ -63,7 +68,7 @@ export async function submitBooking(_: FormState, fd: FormData): Promise<FormSta
     email: d.email || undefined,
     message: d.message,
     smsConsent: d.smsConsent === 'on',
-    consentText: d.smsConsent === 'on' ? t.book.consent : '',
+    consentText: d.smsConsent === 'on' ? getBookDict(locale).consent : '', // the exact text shown next to the box
     locale,
   })
   await notifyStaff('booking', `${d.name} · ${d.preferredDate || 'any date'} ${d.timeSlot ?? ''}`, `/admin/collections/bookings/${doc.id}`)
@@ -85,7 +90,7 @@ export async function submitLead(_: FormState, fd: FormData): Promise<FormState>
     name: d.name,
     phone: d.phone,
     email: d.email || undefined,
-    message: d.message,
+    message: [d.vin ? `VIN: ${d.vin}` : '', d.message].filter(Boolean).join('\n') || undefined,
     smsConsent: d.smsConsent === 'on',
     consentText: d.smsConsent === 'on' ? t.book.consent : '',
     locale,

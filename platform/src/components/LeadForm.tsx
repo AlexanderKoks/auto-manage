@@ -6,7 +6,9 @@ import type { Locale } from '@/i18n/config'
 import type { FormDict } from '@/i18n/dictionaries'
 import { Field, Honeypot } from './FormBits'
 
-export function LeadForm({ locale, partId, t }: { locale: Locale; partId: number; t: FormDict }) {
+type Extra = { vin: string; vinHint: string; msgDefault: string }
+
+export function LeadForm({ locale, partId, t, extra }: { locale: Locale; partId: number; t: FormDict; extra?: Extra }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitLead, {})
   if (state.ok) return <p className="ok">{state.message}</p>
   return (
@@ -18,8 +20,18 @@ export function LeadForm({ locale, partId, t }: { locale: Locale; partId: number
         <Field name="name" label={t.book.name} state={state} autoComplete="name" required />
         <Field name="phone" label={t.book.phone} state={state} type="tel" autoComplete="tel" required />
       </div>
-      <Field name="email" label={t.book.email} state={state} type="email" autoComplete="email" />
-      <Field name="message" label={t.lead.message} state={state} textarea />
+      {extra ? (
+        <div className="two">
+          <Field name="email" label={t.book.email} state={state} type="email" autoComplete="email" />
+          <div>
+            <Field name="vin" label={extra.vin} state={state} />
+            <small className="hint">{extra.vinHint}</small>
+          </div>
+        </div>
+      ) : (
+        <Field name="email" label={t.book.email} state={state} type="email" autoComplete="email" />
+      )}
+      <Field name="message" label={t.lead.message} state={state} textarea defaultValue={extra?.msgDefault} />
       <label className="check">
         <input type="checkbox" name="smsConsent" /> {t.book.consent}
       </label>
