@@ -8,6 +8,8 @@ export function BusinessJsonLd({ s }: { s: Setting }) {
     '@type': ['AutoRepair', 'AutoPartsStore'],
     name: s.businessName ?? 'Mila Auto Service',
     url: env.SITE_URL,
+    logo: `${env.SITE_URL}/brand/icon-512.png`,
+    image: `${env.SITE_URL}/brand/icon-512.png`,
     telephone: s.phone || undefined,
     address: {
       '@type': 'PostalAddress',
