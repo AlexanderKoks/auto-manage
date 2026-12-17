@@ -6,6 +6,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { createBooking, createLead } from '@/lib/data/requests'
 import { notifyStaff } from '@/lib/notify'
 import { rateLimit, verifyTurnstile } from '@/lib/security'
+import { getBookDict } from '@/i18n/book'
 
 export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string> }
 
@@ -67,7 +68,7 @@ export async function submitBooking(_: FormState, fd: FormData): Promise<FormSta
     email: d.email || undefined,
     message: d.message,
     smsConsent: d.smsConsent === 'on',
-    consentText: d.smsConsent === 'on' ? t.book.consent : '',
+    consentText: d.smsConsent === 'on' ? getBookDict(locale).consent : '', // the exact text shown next to the box
     locale,
   })
   await notifyStaff('booking', `${d.name} · ${d.preferredDate || 'any date'} ${d.timeSlot ?? ''}`, `/admin/collections/bookings/${doc.id}`)
