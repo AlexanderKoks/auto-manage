@@ -264,3 +264,100 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 /* Follow-up after the live check (2026-12-16): phone readable on light pages; Russian headline is longer, keep it to 3-4 lines */
 .light .hphone{color:#000}
 :lang(ru) .hero h1{font-size:clamp(2.2rem,3.9vw,3.8rem);letter-spacing:-.03em}
+
+/* ===== Services list and service page (Claude Design mockup, 2026-12-17) ===== */
+.light section.svc-top,.light section.sd-top{padding:90px 0 80px}
+.svc-intro{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start;margin-bottom:44px}
+.svc-intro .lead{max-width:600px;margin:0}
+.badges{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.badges li{display:flex;align-items:center;gap:14px;background:var(--panel);padding:16px 22px;color:#000;font-size:.95rem}
+.badges li::before{content:"";width:9px;height:5px;border:solid var(--accent);border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-2px);flex:none}
+.badges em,.ph-note{margin-left:auto;font:600 .62rem/1.2 var(--font-head);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ph-note{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.tabs a{font:600 .78rem/1 var(--font-head);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:#000;background:var(--panel);padding:15px 20px;transition:background var(--ease)}
+.tabs a:hover{background:#e6e6e6}.tabs a[aria-current=page]{background:#000;color:#fff}
+.svc-rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.svc-rows>li{display:grid;grid-template-columns:44px minmax(0,1.45fr) minmax(0,1fr) 150px 200px;gap:24px;background:var(--panel);padding:30px 36px;align-items:start}
+.svc-rows .num{font:600 1rem/1.6 var(--font-head);color:var(--accent)}
+.svc-rows h2{font-size:1.4rem;letter-spacing:.01em;margin:0 0 8px}
+.svc-rows h2 a{color:inherit;text-decoration:none}.svc-rows h2 a:hover{color:var(--accent)}
+.svc-rows .what p{margin:0;font-size:.95rem;line-height:1.55}
+.svc-rows b{display:block;font:600 .7rem/1 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:#000;margin:6px 0 10px}
+.svc-rows .inc ul{margin:0;padding-left:16px;font-size:.88rem;line-height:1.7}
+.svc-rows .time span{font:600 1rem/1.3 var(--font-head);color:#000}
+.svc-rows .buy{display:flex;flex-direction:column;align-items:flex-end;gap:14px;text-align:right}
+.svc-rows .price{font:600 1.6rem/1 var(--font-head);color:#000;letter-spacing:-.01em}
+.svc-rows .price.q{font-size:1.2rem;text-transform:uppercase}
+.svc-rows .acts{display:flex;gap:8px}
+.lnk{font:600 .74rem/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:#000;text-decoration:none;padding:12px 10px;border-bottom:2px solid var(--accent)}
+.mini{font:600 .74rem/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:#000;text-decoration:none;background:#fff;border-left:4px solid var(--accent);padding:12px 14px;transition:background var(--ease),color var(--ease)}
+.mini:hover{background:var(--accent);color:#fff}
+.unsure{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:#000;padding:30px 36px;margin-top:6px}
+.unsure h2{color:#fff!important;font-size:1.5rem;margin:0 0 6px}.unsure p{margin:0;color:var(--mute)}
+.unsure .btn{color:#fff;background:#333}
+.light section.svc-prices{padding:90px 0;border-top:1px solid var(--line)}
+.svc-prices h2{margin-bottom:40px}
+.light .svc-prices .card,.light .svc-prices .card:hover{background:var(--panel)}
+.light .svc-prices .card::before,.light .svc-prices .card::after{display:none}
+.light .cta-band{background:var(--panel)}
+.light .cta-band .btn-call{color:#000;background:#fff}
+/* service page */
+.sd-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:64px;align-items:start}
+.sd-hero .lead{max-width:560px}
+.sd-hero .photo-slot,.sd-photo{width:100%;background:var(--panel);border:0}
+.sd-photo{aspect-ratio:4/5;object-fit:cover;display:block}
+.light .photo-slot span{color:var(--mute)}
+.sd-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:30px 0 32px;max-width:600px}
+.sd-stats div{background:var(--panel);padding:18px 20px}
+.sd-stats dt{font:600 .68rem/1 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:#000;margin-bottom:10px}
+.sd-stats dd{margin:0;font:600 1.2rem/1.2 var(--font-head);color:#000}
+.light section.sd-body{padding:20px 0 110px}
+.sd-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:56px;align-items:start}
+.sd-block{margin-bottom:80px}.sd-block:last-child{margin-bottom:0}
+.sd-block h2{margin-bottom:28px}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.checks li{display:flex;align-items:center;gap:14px;background:var(--panel);padding:16px 22px;color:#000;font-size:.95rem}
+.checks li::before{content:"";width:9px;height:5px;border:solid var(--accent);border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-2px);flex:none}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px 16px;font:600 .74rem/1.2 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:#000}
+.rows-steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows-steps li{display:flex;gap:32px;padding:24px 0;border-bottom:1px solid var(--line)}
+.rows-steps .n{font:600 2rem/1 var(--font-head);color:var(--accent);width:44px;flex:none}
+.rows-steps h3{margin:2px 0 8px;font-size:1.05rem}.rows-steps p{margin:0;font-size:.95rem}
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px;cursor:pointer;padding:22px 0;font:600 1rem/1.3 var(--font-head);text-transform:uppercase;letter-spacing:.02em;color:#000}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-size:1.4rem;line-height:.8;transition:transform var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 24px;max-width:640px;font-size:.95rem}
+.sd-side{position:sticky;top:110px;background:var(--panel);border-top:var(--bar) solid var(--accent);padding:30px 30px 28px}
+.sd-side .kicker{font-size:.72rem;margin-bottom:10px}.sd-side .kicker::before{display:none}
+.sd-side .big{font:600 2.2rem/1 var(--font-head);color:#000;margin-bottom:22px}
+.sd-side .specs{margin-bottom:26px}.sd-side .specs li{font-size:.9rem;padding:13px 0}
+.sd-side .btn{width:100%;justify-content:center;padding:2px 20px 0}
+.sd-side .or{text-align:center;margin:16px 0 18px;font:600 .8rem/1.3 var(--font-head);text-transform:uppercase;letter-spacing:.04em;color:#000}
+.sd-side .small{margin:0;font-size:.82rem;line-height:1.5}
+.light section.sd-related{padding:100px 0 120px;border-top:1px solid var(--line)}
+.more-link{font:600 .78rem/1 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:#000;text-decoration:none;padding-bottom:12px;border-bottom:2px solid var(--accent)}
+@media (max-width:1100px){
+  .svc-rows>li{grid-template-columns:36px minmax(0,1fr) 170px;grid-template-areas:"n w b" "n i t"}
+  .svc-rows .num{grid-area:n}.svc-rows .what{grid-area:w}.svc-rows .inc{grid-area:i}.svc-rows .time{grid-area:t}.svc-rows .buy{grid-area:b}
+  .sd-grid{grid-template-columns:1fr}.sd-side{position:static}
+}
+@media (max-width:900px){
+  .svc-intro{grid-template-columns:1fr;gap:28px}
+  .sd-hero{grid-template-columns:1fr;gap:40px}
+  .sd-hero .photo-slot,.sd-photo{aspect-ratio:16/10}
+}
+@media (max-width:640px){
+  .light section.svc-top,.light section.sd-top{padding:56px 0}
+  .svc-rows>li{grid-template-columns:1fr;grid-template-areas:none;padding:24px 20px;gap:14px}
+  .svc-rows>li>*{grid-area:auto!important}
+  .svc-rows .buy{align-items:flex-start;text-align:left;flex-direction:row;justify-content:space-between;width:100%;flex-wrap:wrap}
+  .unsure{padding:24px 20px}
+  .sd-stats{grid-template-columns:1fr 1fr}.sd-stats div:last-child{grid-column:1/-1}
+  .checks{grid-template-columns:1fr}
+  .rows-steps li{gap:18px}
+}

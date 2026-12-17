@@ -55,18 +55,47 @@ async function run() {
   // 3. Services, English first, then translations
   for (const s of services) {
     const exists = await payload.find({ collection: 'services', where: { slug: { equals: s.slug } }, limit: 1 })
-    if (exists.docs.length) continue
+    const old = exists.docs[0]
+    if (old) {
+      // Backfill the fields added with the services redesign (2026-12-17); never overwrite what an editor filled in
+      if (old.signs?.length) continue
+      for (const l of ['en', 'es', 'ru'] as const) {
+        const cur = l === 'en' ? old : await payload.findByID({ collection: 'services', id: old.id, locale: l })
+        await payload.update({
+          collection: 'services',
+          id: old.id,
+          locale: l,
+          data: {
+            ...(l === 'en' ? { category: s.category } : {}), // the column default is 'repair', so set it on this first backfill
+            ...(!cur.timeText && s[l].time ? { timeText: s[l].time } : {}),
+            signs: (s[l].signs ?? []).map((item) => ({ item })),
+          },
+        })
+      }
+      continue
+    }
     const doc = await payload.create({
       collection: 'services',
       locale: 'en',
-      data: { title: s.en.title, slug: s.slug, summary: s.en.summary, priceFrom: s.priceFrom, durationMin: s.durationMin, order: s.order, includes: s.en.includes.map((item) => ({ item })) },
+      data: {
+        title: s.en.title,
+        slug: s.slug,
+        summary: s.en.summary,
+        category: s.category,
+        timeText: s.en.time,
+        priceFrom: s.priceFrom,
+        durationMin: s.durationMin,
+        order: s.order,
+        includes: s.en.includes.map((item) => ({ item })),
+        signs: (s.en.signs ?? []).map((item) => ({ item })),
+      },
     })
     for (const l of ['es', 'ru'] as const) {
       await payload.update({
         collection: 'services',
         id: doc.id,
         locale: l,
-        data: { title: s[l].title, summary: s[l].summary, includes: s[l].includes.map((item) => ({ item })) },
+        data: { title: s[l].title, summary: s[l].summary, timeText: s[l].time, includes: s[l].includes.map((item) => ({ item })), signs: (s[l].signs ?? []).map((item) => ({ item })) },
       })
     }
   }

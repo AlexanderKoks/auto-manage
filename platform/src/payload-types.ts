@@ -170,9 +170,36 @@ export interface Service {
    */
   durationMin?: number | null;
   order?: number | null;
+  /**
+   * Filter tab on the services page
+   */
+  category?: ('maintenance' | 'repair' | 'body') | null;
+  /**
+   * Shown time, e.g. "45–60 min". Empty = from duration, or "after inspection"
+   */
+  timeText?: string | null;
   includes?:
     | {
         item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * "Signs you need it" chips on the service page
+   */
+  signs?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Questions on the service page. Empty = the shop-wide questions
+   */
+  faq?:
+    | {
+        q: string;
+        a: string;
         id?: string | null;
       }[]
     | null;
@@ -525,10 +552,25 @@ export interface ServicesSelect<T extends boolean = true> {
   priceFrom?: T;
   durationMin?: T;
   order?: T;
+  category?: T;
+  timeText?: T;
   includes?:
     | T
     | {
         item?: T;
+        id?: T;
+      };
+  signs?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  faq?:
+    | T
+    | {
+        q?: T;
+        a?: T;
         id?: T;
       };
   image?: T;
