@@ -24,7 +24,7 @@ export default buildConfig({
   serverURL: env.SITE_URL,
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · Mila Auto Admin' },
+    meta: { titleSuffix: ' · Mila Auto Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
     importMap: { baseDir: path.resolve(dirname) },
   },
   collections: [Services, Parts, Vehicles, Bookings, Leads, Media, Users],
