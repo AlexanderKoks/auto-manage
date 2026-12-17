@@ -6,6 +6,7 @@ import { DEMO_PHONE } from '@/i18n/home'
 const NAV = [
   { href: '/services', key: 'services' },
   { href: '/parts', key: 'parts' },
+  { href: '/finance', key: 'finance' },
   { href: '/#visit', key: 'contact' },
 ] as const
 
