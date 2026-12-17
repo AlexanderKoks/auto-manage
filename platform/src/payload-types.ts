@@ -856,6 +856,14 @@ export interface Setting {
   timeSlots?: string | null;
   announcement?: string | null;
   /**
+   * Home "how it works" photo, portrait 4:5, e.g. a technician showing a customer the part. Empty = placeholder
+   */
+  shopPhoto?: (number | null) | Media;
+  /**
+   * Show the Google map of the address on the home page (loads after a click)
+   */
+  showMap?: boolean | null;
+  /**
    * Home hero car, driving: a side photo with a transparent background (car facing right) and where its wheel centres are. The wheels are cut from the same photo and spun. Empty image = built-in demo Mercedes.
    */
   heroCar?: {
@@ -920,6 +928,8 @@ export interface SettingsSelect<T extends boolean = true> {
       };
   timeSlots?: T;
   announcement?: T;
+  shopPhoto?: T;
+  showMap?: T;
   heroCar?:
     | T
     | {
