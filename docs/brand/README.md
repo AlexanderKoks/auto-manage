@@ -41,4 +41,4 @@ To change an icon, replace the file with the same name and size.
 - Email and SMS signatures, PDF estimates and invoices.
 - Watermark on part photos (the photos already carry a "Mila Auto" text stamp).
 - Print: sign, stickers on sold cars and parts, uniforms (only after the letters are converted to outlines).
-- Name check: the logo says "Mila Auto **Group**", the site says "Mila Auto **Service**". The owner should pick one name for the site and for Google.
+- Name: the site keeps "Mila Auto Service" (Alex, 2026-12-17). The logo says "Mila Auto Group".
