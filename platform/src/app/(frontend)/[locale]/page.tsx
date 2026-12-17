@@ -9,6 +9,9 @@ import { Header } from '@/components/Header'
 import { HeroDrive } from '@/components/HeroDrive'
 import { PartCard } from '@/components/PartCard'
 import { ServiceCard } from '@/components/ServiceCard'
+import { MapEmbed } from '@/components/MapEmbed'
+import { mediaUrl } from '@/lib/media'
+import type { Media } from '@/payload-types'
 
 export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params
@@ -21,6 +24,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
     getSettings(locale),
   ])
   const a = s.address
+  const addr = [a?.street, a?.city, [a?.region, a?.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+  const shop = typeof s.shopPhoto === 'object' && s.shopPhoto ? (s.shopPhoto as Media) : null
   const book = localePath(locale, '/book')
   return (
     <>
@@ -88,9 +93,13 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
 
         <section className="alt">
           <div className="wrap split">
-            <div className="photo-slot" role="img" aria-label={h.shopPhoto}>
-              <span>{h.shopPhoto}</span>
-            </div>
+            {shop?.url ? (
+              <img className="shop-photo" src={mediaUrl(shop, 'hero') ?? shop.url} alt={shop.alt || h.shopPhoto} width={shop.width ?? 800} height={shop.height ?? 1000} loading="lazy" />
+            ) : (
+              <div className="photo-slot" role="img" aria-label={h.shopPhoto}>
+                <span>{h.shopPhoto}</span>
+              </div>
+            )}
             <div>
               <div className="kicker">{h.howKicker}</div>
               <h2>
@@ -200,9 +209,13 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 <span className="btn">{h.callShop}</span>
               </div>
             </div>
-            <div className="photo-slot map" role="img" aria-label={h.mapSlot}>
-              <span>{h.mapSlot}</span>
-            </div>
+            {s.showMap !== false && addr ? (
+              <MapEmbed query={addr} label={addr} cta={h.showMap} />
+            ) : (
+              <div className="photo-slot map" role="img" aria-label={h.mapSlot}>
+                <span>{h.mapSlot}</span>
+              </div>
+            )}
           </div>
         </section>
 

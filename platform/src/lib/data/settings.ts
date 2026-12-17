@@ -5,7 +5,7 @@ import { payloadClient } from '../payload'
 
 export const getSettings = cache(async (locale: Locale) => {
   const payload = await payloadClient()
-  return payload.findGlobal({ slug: 'settings', locale, depth: 0 })
+  return payload.findGlobal({ slug: 'settings', locale, depth: 1 }) // depth 1: shopPhoto and heroCar.image as media docs
 })
 
 /** Wheel centres are the hub centres (rotation axis), in % of the image; rimD is the spinning disc, % of width. */

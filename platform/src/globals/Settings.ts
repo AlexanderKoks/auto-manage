@@ -33,6 +33,13 @@ export const Settings: GlobalConfig = {
     { name: 'timeSlots', type: 'text', defaultValue: '09:00,10:30,12:00,13:30,15:00,16:30', admin: { description: 'Booking slots, comma separated' } },
     { name: 'announcement', type: 'text', localized: true },
     {
+      name: 'shopPhoto',
+      type: 'upload',
+      relationTo: 'media',
+      admin: { description: 'Home "how it works" photo, portrait 4:5, e.g. a technician showing a customer the part. Empty = placeholder' },
+    },
+    { name: 'showMap', type: 'checkbox', defaultValue: true, admin: { description: 'Show the Google map of the address on the home page (loads after a click)' } },
+    {
       name: 'heroCar',
       type: 'group',
       admin: {
