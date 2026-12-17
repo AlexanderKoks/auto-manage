@@ -280,6 +280,10 @@ export interface Part {
   yearTo?: number | null;
   partName: string;
   /**
+   * Catalog group. Empty = guessed from the part name
+   */
+  category?: ('lighting' | 'body' | 'engine' | 'electrical' | 'other') | null;
+  /**
    * Front Left, Rear…
    */
   position?: string | null;
@@ -294,6 +298,10 @@ export interface Part {
    */
   manufacturer?: string | null;
   condition?: ('New' | 'Used' | 'Remanufactured' | 'For parts') | null;
+  /**
+   * Used-part grade (proposal, confirm the scale with the shop)
+   */
+  grade?: ('A' | 'B' | 'C') | null;
   price?: number | null;
   quantity?: number | null;
   photos?: (number | Media)[] | null;
@@ -592,12 +600,14 @@ export interface PartsSelect<T extends boolean = true> {
   yearFrom?: T;
   yearTo?: T;
   partName?: T;
+  category?: T;
   position?: T;
   titleExtra?: T;
   oemNumber?: T;
   partslinkNumber?: T;
   manufacturer?: T;
   condition?: T;
+  grade?: T;
   price?: T;
   quantity?: T;
   photos?: T;

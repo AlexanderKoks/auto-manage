@@ -32,7 +32,11 @@ const bookingSchema = z.object({
   vehicle: z.string().trim().max(80).optional(),
 })
 
-const leadSchema = z.object({ ...base, part: z.coerce.number().int().positive() })
+const leadSchema = z.object({
+  ...base,
+  part: z.coerce.number().int().positive(),
+  vin: z.union([z.literal(''), z.string().trim().toUpperCase().regex(/^[A-HJ-NPR-Z0-9]{17}$/)]).optional(),
+})
 
 const fieldErrors = (e: z.ZodError) =>
   Object.fromEntries(e.issues.map((i) => [String(i.path[0]), i.message])) as Record<string, string>
@@ -85,7 +89,7 @@ export async function submitLead(_: FormState, fd: FormData): Promise<FormState>
     name: d.name,
     phone: d.phone,
     email: d.email || undefined,
-    message: d.message,
+    message: [d.vin ? `VIN: ${d.vin}` : '', d.message].filter(Boolean).join('\n') || undefined,
     smsConsent: d.smsConsent === 'on',
     consentText: d.smsConsent === 'on' ? t.book.consent : '',
     locale,
