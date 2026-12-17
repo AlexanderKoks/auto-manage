@@ -260,3 +260,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .light .specs span:last-child{color:#000}
 .light .price-lg{color:#000}
 .light .ok{background:#eaf7ee;color:#14532d}
+
+/* Follow-up after the live check (2026-12-16): phone readable on light pages; Russian headline is longer, keep it to 3-4 lines */
+.light .hphone{color:#000}
+:lang(ru) .hero h1{font-size:clamp(2.2rem,3.9vw,3.8rem);letter-spacing:-.03em}
