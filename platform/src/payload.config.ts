@@ -26,8 +26,10 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' · Mila Auto Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
     importMap: { baseDir: path.resolve(dirname) },
+    components: { beforeDashboard: ['/components/admin/Attention#Attention'] },
   },
-  collections: [Services, Parts, Vehicles, Bookings, Leads, Media, Users],
+  // Order = admin menu order: Inbox, Stock, Website, System (Company settings follow as a global).
+  collections: [Bookings, Leads, Parts, Vehicles, Media, Services, Users],
   globals: [Settings],
   localization: {
     locales: LOCALES.map((code) => ({ code, label: code.toUpperCase() })),

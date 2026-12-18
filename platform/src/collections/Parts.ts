@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
+import { APIError } from 'payload'
 import { publishedOrStaff, rolesOr, staffFieldOnly } from '../access/roles'
+import { PART_CHECKS, readinessFields } from '../lib/readiness'
 
 export const PART_STATUSES = ['Draft', 'Ready', 'Listed', 'Sold', 'Shipped'] as const
 /** Statuses visible on the public site. */
@@ -32,9 +34,10 @@ export const Parts: CollectionConfig = {
   slug: 'parts',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['sku', 'title', 'price', 'condition', 'status', 'updatedAt'],
+    defaultColumns: ['sku', 'title', 'price', 'status', 'readiness', 'updatedAt'],
     listSearchableFields: ['sku', 'title', 'oemNumber', 'partslinkNumber'],
-    group: 'Parts',
+    group: 'Stock',
+    description: 'Used and new parts. Draft = hidden; Ready or Listed = on the website. A part needs photos and a price to go on the site.',
   },
   access: {
     read: publishedOrStaff('status', PUBLIC_PART_STATUSES),
@@ -45,7 +48,11 @@ export const Parts: CollectionConfig = {
   versions: { maxPerDoc: 20 },
   hooks: {
     beforeChange: [
-      ({ data }) => {
+      ({ data, req, originalDoc }) => {
+        const all = { ...originalDoc, ...data } // a partial update (bulk status change) has no photos in data
+        // Staff edits only (the seed and scripts run without a user): no public part without photos and price.
+        if (req.user && PUBLIC_PART_STATUSES.includes(all.status) && (!all.photos?.length || all.price == null))
+          throw new APIError('To put a part on the website (Ready or Listed) add at least one photo and a price, or keep it as Draft.', 400, undefined, true)
         if (!data.titleOverride) data.title = buildTitle(data)
         if (!data.category) data.category = guessPartCategory(data.partName)
         return data
@@ -143,5 +150,6 @@ export const Parts: CollectionConfig = {
     // Internal fields: never readable by the public API.
     { name: 'location', type: 'text', access: { read: staffFieldOnly }, admin: { position: 'sidebar', description: 'Shelf / bin' } },
     { name: 'internalNotes', type: 'textarea', access: { read: staffFieldOnly }, admin: { position: 'sidebar' } },
+    ...readinessFields(PART_CHECKS),
   ],
 }

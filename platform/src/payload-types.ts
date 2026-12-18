@@ -67,12 +67,12 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    services: Service;
-    parts: Part;
-    vehicles: Vehicle;
     bookings: Booking;
     leads: Lead;
+    parts: Part;
+    vehicles: Vehicle;
     media: Media;
+    services: Service;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -81,12 +81,12 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    services: ServicesSelect<false> | ServicesSelect<true>;
-    parts: PartsSelect<false> | PartsSelect<true>;
-    vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
     bookings: BookingsSelect<false> | BookingsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    parts: PartsSelect<false> | PartsSelect<true>;
+    vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -132,6 +132,44 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Service bookings from the website. Call the customer, then set the status.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookings".
+ */
+export interface Booking {
+  id: number;
+  status?: ('New' | 'Confirmed' | 'Done' | 'Cancelled' | 'No-show') | null;
+  service?: (number | null) | Service;
+  preferredDate?: string | null;
+  timeSlot?: string | null;
+  /**
+   * Year Make Model
+   */
+  vehicle?: string | null;
+  name: string;
+  phone: string;
+  email?: string | null;
+  message?: string | null;
+  smsConsent?: boolean | null;
+  consentText?: string | null;
+  consentAt?: string | null;
+  locale?: string | null;
+  utm?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Services on the website. Order = position in lists. Switch the language at the top to fill ES and RU.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
  */
@@ -205,10 +243,17 @@ export interface Service {
     | null;
   image?: (number | null) | Media;
   published?: boolean | null;
+  /**
+   * How complete this record is. Saved records only.
+   */
+  readiness?: number | null;
+  missing?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * All photos and files. Upload here or straight from a part, car or service.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -256,6 +301,69 @@ export interface Media {
   };
 }
 /**
+ * Questions and requests from the website: parts, cars, finance, general.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads".
+ */
+export interface Lead {
+  id: number;
+  type: 'part' | 'vehicle' | 'service' | 'trade-in' | 'general';
+  status?: ('New' | 'Contacted' | 'Won' | 'Lost') | null;
+  assignedTo?: (number | null) | User;
+  part?: (number | null) | Part;
+  vehicleRef?: (number | null) | Vehicle;
+  name: string;
+  phone: string;
+  email?: string | null;
+  message?: string | null;
+  smsConsent?: boolean | null;
+  consentText?: string | null;
+  consentAt?: string | null;
+  locale?: string | null;
+  utm?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  roles: ('owner' | 'admin' | 'parts-editor' | 'service-advisor' | 'content-editor')[];
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * Used and new parts. Draft = hidden; Ready or Listed = on the website. A part needs photos and a price to go on the site.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "parts".
  */
@@ -330,10 +438,17 @@ export interface Part {
    */
   location?: string | null;
   internalNotes?: string | null;
+  /**
+   * How complete this record is. Saved records only.
+   */
+  readiness?: number | null;
+  missing?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Cars for sale and donor cars. Enter the VIN and press "Decode VIN" to fill year, make and model.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vehicles".
  */
@@ -358,101 +473,13 @@ export interface Vehicle {
    */
   creditAppUrl?: string | null;
   internalNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "bookings".
- */
-export interface Booking {
-  id: number;
-  status?: ('New' | 'Confirmed' | 'Done' | 'Cancelled' | 'No-show') | null;
-  service?: (number | null) | Service;
-  preferredDate?: string | null;
-  timeSlot?: string | null;
   /**
-   * Year Make Model
+   * How complete this record is. Saved records only.
    */
-  vehicle?: string | null;
-  name: string;
-  phone: string;
-  email?: string | null;
-  message?: string | null;
-  smsConsent?: boolean | null;
-  consentText?: string | null;
-  consentAt?: string | null;
-  locale?: string | null;
-  utm?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  readiness?: number | null;
+  missing?: string | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "leads".
- */
-export interface Lead {
-  id: number;
-  type: 'part' | 'vehicle' | 'service' | 'trade-in' | 'general';
-  status?: ('New' | 'Contacted' | 'Won' | 'Lost') | null;
-  assignedTo?: (number | null) | User;
-  part?: (number | null) | Part;
-  vehicleRef?: (number | null) | Vehicle;
-  name: string;
-  phone: string;
-  email?: string | null;
-  message?: string | null;
-  smsConsent?: boolean | null;
-  consentText?: string | null;
-  consentAt?: string | null;
-  locale?: string | null;
-  utm?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name?: string | null;
-  roles: ('owner' | 'admin' | 'parts-editor' | 'service-advisor' | 'content-editor')[];
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -479,8 +506,12 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'services';
-        value: number | Service;
+        relationTo: 'bookings';
+        value: number | Booking;
+      } | null)
+    | ({
+        relationTo: 'leads';
+        value: number | Lead;
       } | null)
     | ({
         relationTo: 'parts';
@@ -491,16 +522,12 @@ export interface PayloadLockedDocument {
         value: number | Vehicle;
       } | null)
     | ({
-        relationTo: 'bookings';
-        value: number | Booking;
-      } | null)
-    | ({
-        relationTo: 'leads';
-        value: number | Lead;
-      } | null)
-    | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
       } | null)
     | ({
         relationTo: 'users';
@@ -550,39 +577,45 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services_select".
+ * via the `definition` "bookings_select".
  */
-export interface ServicesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  summary?: T;
-  body?: T;
-  priceFrom?: T;
-  durationMin?: T;
-  order?: T;
-  category?: T;
-  timeText?: T;
-  includes?:
-    | T
-    | {
-        item?: T;
-        id?: T;
-      };
-  signs?:
-    | T
-    | {
-        item?: T;
-        id?: T;
-      };
-  faq?:
-    | T
-    | {
-        q?: T;
-        a?: T;
-        id?: T;
-      };
-  image?: T;
-  published?: T;
+export interface BookingsSelect<T extends boolean = true> {
+  status?: T;
+  service?: T;
+  preferredDate?: T;
+  timeSlot?: T;
+  vehicle?: T;
+  name?: T;
+  phone?: T;
+  email?: T;
+  message?: T;
+  smsConsent?: T;
+  consentText?: T;
+  consentAt?: T;
+  locale?: T;
+  utm?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads_select".
+ */
+export interface LeadsSelect<T extends boolean = true> {
+  type?: T;
+  status?: T;
+  assignedTo?: T;
+  part?: T;
+  vehicleRef?: T;
+  name?: T;
+  phone?: T;
+  email?: T;
+  message?: T;
+  smsConsent?: T;
+  consentText?: T;
+  consentAt?: T;
+  locale?: T;
+  utm?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -627,6 +660,8 @@ export interface PartsSelect<T extends boolean = true> {
   donorVehicle?: T;
   location?: T;
   internalNotes?: T;
+  readiness?: T;
+  missing?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -648,50 +683,8 @@ export interface VehiclesSelect<T extends boolean = true> {
   description?: T;
   creditAppUrl?: T;
   internalNotes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "bookings_select".
- */
-export interface BookingsSelect<T extends boolean = true> {
-  status?: T;
-  service?: T;
-  preferredDate?: T;
-  timeSlot?: T;
-  vehicle?: T;
-  name?: T;
-  phone?: T;
-  email?: T;
-  message?: T;
-  smsConsent?: T;
-  consentText?: T;
-  consentAt?: T;
-  locale?: T;
-  utm?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "leads_select".
- */
-export interface LeadsSelect<T extends boolean = true> {
-  type?: T;
-  status?: T;
-  assignedTo?: T;
-  part?: T;
-  vehicleRef?: T;
-  name?: T;
-  phone?: T;
-  email?: T;
-  message?: T;
-  smsConsent?: T;
-  consentText?: T;
-  consentAt?: T;
-  locale?: T;
-  utm?: T;
+  readiness?: T;
+  missing?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -748,6 +741,46 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  summary?: T;
+  body?: T;
+  priceFrom?: T;
+  durationMin?: T;
+  order?: T;
+  category?: T;
+  timeText?: T;
+  includes?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  signs?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  faq?:
+    | T
+    | {
+        q?: T;
+        a?: T;
+        id?: T;
+      };
+  image?: T;
+  published?: T;
+  readiness?: T;
+  missing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -822,7 +855,7 @@ export interface Setting {
   id: number;
   businessName?: string | null;
   /**
-   * Public phone. UNCONFIRMED: (469) 587-7645 vs (214) 430-1648
+   * Public phone. NOT CONFIRMED yet: (469) 587-7645 or (214) 430-1648. The site shows a placeholder until the owner confirms.
    */
   phone?: string | null;
   email?: string | null;
@@ -850,10 +883,22 @@ export interface Setting {
         id?: string | null;
       }[]
     | null;
+  social?: {
+    instagram?: string | null;
+    youtube?: string | null;
+    facebook?: string | null;
+    /**
+     * Google Business Profile link
+     */
+    google?: string | null;
+  };
   /**
-   * Booking slots, comma separated
+   * Start times offered on /book, 24-hour, comma separated, e.g. 09:00,10:30,12:00
    */
   timeSlots?: string | null;
+  /**
+   * Optional line at the top of every page, e.g. a holiday schedule. Empty = hidden
+   */
   announcement?: string | null;
   /**
    * Home "how it works" photo, portrait 4:5, e.g. a technician showing a customer the part. Empty = placeholder
@@ -889,15 +934,6 @@ export interface Setting {
      */
     rimD?: number | null;
   };
-  social?: {
-    instagram?: string | null;
-    youtube?: string | null;
-    facebook?: string | null;
-    /**
-     * Google Business Profile link
-     */
-    google?: string | null;
-  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -926,6 +962,14 @@ export interface SettingsSelect<T extends boolean = true> {
         closed?: T;
         id?: T;
       };
+  social?:
+    | T
+    | {
+        instagram?: T;
+        youtube?: T;
+        facebook?: T;
+        google?: T;
+      };
   timeSlots?: T;
   announcement?: T;
   shopPhoto?: T;
@@ -939,14 +983,6 @@ export interface SettingsSelect<T extends boolean = true> {
         frontX?: T;
         frontY?: T;
         rimD?: T;
-      };
-  social?:
-    | T
-    | {
-        instagram?: T;
-        youtube?: T;
-        facebook?: T;
-        google?: T;
       };
   updatedAt?: T;
   createdAt?: T;

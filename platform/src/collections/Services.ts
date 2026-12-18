@@ -1,10 +1,16 @@
 import type { CollectionConfig } from 'payload'
 import { rolesOr } from '../access/roles'
 import { slugField } from '../lib/fields'
+import { SERVICE_CHECKS, readinessFields } from '../lib/readiness'
 
 export const Services: CollectionConfig = {
   slug: 'services',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'priceFrom', 'order', 'published'], group: 'Service' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'priceFrom', 'order', 'published', 'readiness'],
+    group: 'Website',
+    description: 'Services on the website. Order = position in lists. Switch the language at the top to fill ES and RU.',
+  },
   access: {
     read: ({ req }) => (req.user ? true : { published: { equals: true } }),
     create: rolesOr('content-editor'),
@@ -56,5 +62,6 @@ export const Services: CollectionConfig = {
     },
     { name: 'image', type: 'upload', relationTo: 'media' },
     { name: 'published', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+    ...readinessFields(SERVICE_CHECKS),
   ],
 }
