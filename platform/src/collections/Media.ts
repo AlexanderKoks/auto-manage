@@ -3,7 +3,7 @@ import { anyone, staffOnly } from '../access/roles'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  admin: { group: 'Content' },
+  admin: { group: 'Stock', description: 'All photos and files. Upload here or straight from a part, car or service.' },
   access: { read: anyone, create: staffOnly, update: staffOnly, delete: staffOnly },
   fields: [{ name: 'alt', type: 'text', required: true, localized: true }],
   upload: {

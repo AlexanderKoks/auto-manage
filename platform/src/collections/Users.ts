@@ -4,7 +4,7 @@ import { adminFieldOnly, adminsOnly, isAdmin, ROLES } from '../access/roles'
 /** Staff accounts only. Customer accounts (phase 2) will live in a separate table. */
 export const Users: CollectionConfig = {
   slug: 'users',
-  admin: { useAsTitle: 'email', group: 'Settings' },
+  admin: { useAsTitle: 'email', group: 'System' },
   auth: {
     tokenExpiration: 60 * 60 * 8, // 8h working day
     maxLoginAttempts: 5,

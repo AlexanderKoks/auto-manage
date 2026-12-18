@@ -7,7 +7,7 @@ import { rolesOr } from '../access/roles'
  */
 export const Bookings: CollectionConfig = {
   slug: 'bookings',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'phone', 'service', 'preferredDate', 'status', 'createdAt'], group: 'Service' },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'phone', 'service', 'preferredDate', 'status', 'createdAt'], group: 'Inbox', description: 'Service bookings from the website. Call the customer, then set the status.' },
   access: {
     create: () => false,
     read: rolesOr('service-advisor'),
