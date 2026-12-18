@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { DEMO_PHONE } from '@/i18n/home'
 import { getServicesDict } from '@/i18n/services'
 import { getService, listServices } from '@/lib/data/services'
 import type { Media } from '@/payload-types'
+import { getContacts } from '@/lib/data/settings'
 import { Header } from '@/components/Header'
 import { Crumbs } from '@/components/Crumbs'
 import { ServiceCard, serviceTime } from '@/components/ServiceCard'
@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function ServicePage({ params }: P) {
   const { locale, slug } = await params
+  const c = await getContacts(locale)
   const t = getDictionary(locale)
   const d = getServicesDict(locale)
   const [s, all] = await Promise.all([getService(slug, locale), listServices(locale)])
@@ -69,7 +70,7 @@ export default async function ServicePage({ params }: P) {
                   {cta}
                 </Link>
                 <span className="btn btn-call">
-                  {d.call} {DEMO_PHONE}
+                  {d.call} {c.phone}
                 </span>
               </div>
             </div>
@@ -162,7 +163,7 @@ export default async function ServicePage({ params }: P) {
                 {cta}
               </Link>
               <p className="or">
-                {d.orCall} {DEMO_PHONE}
+                {d.orCall} {c.phone}
               </p>
               <p className="small">{d.note}</p>
             </aside>

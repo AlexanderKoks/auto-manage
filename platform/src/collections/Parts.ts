@@ -48,13 +48,26 @@ export const Parts: CollectionConfig = {
   versions: { maxPerDoc: 20 },
   hooks: {
     beforeChange: [
-      ({ data, req, originalDoc }) => {
+      ({ data, req, originalDoc, operation }) => {
         const all = { ...originalDoc, ...data } // a partial update (bulk status change) has no photos in data
         // Staff edits only (the seed and scripts run without a user): no public part without photos and price.
         if (req.user && PUBLIC_PART_STATUSES.includes(all.status) && (!all.photos?.length || all.price == null))
           throw new APIError('To put a part on the website (Ready or Listed) add at least one photo and a price, or keep it as Draft.', 400, undefined, true)
         if (!data.titleOverride) data.title = buildTitle(data)
         if (!data.category) data.category = guessPartCategory(data.partName)
+        // Starting description for a new part (English only, edit freely); other languages stay empty until written.
+        if (operation === 'create' && !data.description && (req.locale ?? 'en') === 'en') {
+          const ref = [data.oemNumber && `OEM ${data.oemNumber}`, data.partslinkNumber && `Partslink ${data.partslinkNumber}`].filter(Boolean).join(', ')
+          data.description = [
+            `${data.title}.`,
+            `Condition: ${data.condition ?? 'Used'}${data.grade ? `, grade ${data.grade}` : ''}.`,
+            ref && `Part number: ${ref}.`,
+            'From our own stock, photographed in our shop in Dallas, TX.',
+            'Please compare the part number with yours before buying, or send us your VIN and we will check the fit.',
+          ]
+            .filter(Boolean)
+            .join(' ')
+        }
         return data
       },
     ],

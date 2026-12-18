@@ -8,15 +8,16 @@ import { readiness, PART_CHECKS } from '@/lib/readiness'
 
 /** Facts that are still [placeholders] on the site. Remove a line once the owner confirms it and it is entered. */
 const UNCONFIRMED = [
-  ['Public phone number', 'Company → Phone. Site shows (214) [000-0000]'],
-  ['Opening hours', 'Company → Hours'],
+  ['Public phone number and opening hours', 'Company settings → fill in, then tick "Show real contacts on the site"', 'contacts'],
+  ['Facts under the hero: years, warranty, rating, certification', 'Website → Home page → Hero', 'stats'],
+  ['Real Google reviews', 'Website → Home page → Reviews', 'reviews'],
   ['Repair warranty terms', 'Services pages'],
   ['Booking time slots and closed days', 'Booking → Time slots'],
   ['Reply time for requests', 'Parts, Finance'],
   ['Partner lenders, example rates, approval time', 'Finance page'],
   ['Used-part grade scale A/B/C', 'Parts → Grade'],
   ['Shipping and returns policy', 'Part pages'],
-] as const
+] as const as readonly (readonly [string, string, string?])[]
 
 const q = (where: Record<string, unknown>) => {
   const p = new URLSearchParams()
@@ -30,22 +31,32 @@ export async function Attention({ payload }: { payload: Payload }) {
   const n = async (collection: 'bookings' | 'leads' | 'parts' | 'vehicles', where: Where) =>
     (await payload.count({ collection, where, overrideAccess: true })).totalDocs
 
-  const [bookings, leads, partDrafts, carDrafts, live, services] = await Promise.all([
+  const [bookings, leads, partDrafts, carDrafts, live, services, settings, home] = await Promise.all([
     n('bookings', { status: { equals: 'New' } }),
     n('leads', { status: { equals: 'New' } }),
     n('parts', { status: { equals: 'Draft' } }),
     n('vehicles', { status: { equals: 'Draft' } }),
     payload.find({ collection: 'parts', where: { status: { in: ['Ready', 'Listed'] } }, limit: 1000, depth: 0, overrideAccess: true, pagination: false }),
     payload.find({ collection: 'services', limit: 200, depth: 0, overrideAccess: true, pagination: false }),
+    payload.findGlobal({ slug: 'settings', depth: 0, overrideAccess: true }),
+    payload.findGlobal({ slug: 'home-page', depth: 0, overrideAccess: true }).catch(() => null),
   ])
+  const done: Record<string, boolean> = {
+    contacts: Boolean(settings.contactsConfirmed),
+    stats: Boolean(home?.stats?.length),
+    reviews: Boolean(home?.reviews?.length),
+  }
+  const open = UNCONFIRMED.filter(([, , key]) => !key || !done[key])
   const thin = live.docs.filter((d) => readiness(PART_CHECKS, d as unknown as Record<string, unknown>).score < 70).length
   const noPhoto = live.docs.filter((d) => !d.photos?.length).length
+  const noPrice = live.docs.filter((d) => d.price == null).length
   const svcNoPhoto = services.docs.filter((d) => !d.image).length
 
   const rows: [number, string, string, boolean][] = [
     [bookings, 'new service bookings', `/admin/collections/bookings${q({ status: { equals: 'New' } })}`, true],
     [leads, 'new requests (parts, cars, finance, questions)', `/admin/collections/leads${q({ status: { equals: 'New' } })}`, true],
     [noPhoto, 'parts on the site without photos', `/admin/collections/parts${q({ status: { in: 'Ready,Listed' } })}`, true],
+    [noPrice, 'parts on the site without a price (shown as "$[XX]")', `/admin/collections/parts${q({ status: { in: 'Ready,Listed' } })}`, true],
     [thin, 'parts on the site less than 70% complete (see "Missing" in each part)', `/admin/collections/parts${q({ status: { in: 'Ready,Listed' } })}`, false],
     [partDrafts, 'part drafts not on the site yet', `/admin/collections/parts${q({ status: { equals: 'Draft' } })}`, false],
     [carDrafts, 'car drafts', `/admin/collections/vehicles${q({ status: { equals: 'Draft' } })}`, false],
@@ -71,7 +82,7 @@ export async function Attention({ payload }: { payload: Payload }) {
         <h2 style={h}>Not confirmed yet</h2>
         <p style={{ margin: '0 0 10px', opacity: 0.75 }}>The site shows these in [brackets] until the owner confirms them.</p>
         <ul style={{ margin: 0, paddingLeft: 18 }}>
-          {UNCONFIRMED.map(([what, where]) => (
+          {open.map(([what, where]) => (
             <li key={what} style={{ padding: '3px 0' }}>
               <b>{what}</b> <span style={{ opacity: 0.65 }}>· {where}</span>
             </li>

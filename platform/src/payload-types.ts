@@ -98,9 +98,11 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'es' | 'ru') | ('en' | 'es' | 'ru')[];
   globals: {
+    'home-page': HomePage;
     settings: Setting;
   };
   globalsSelect: {
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
     settings: SettingsSelect<false> | SettingsSelect<true>;
   };
   locale: 'en' | 'es' | 'ru';
@@ -334,6 +336,8 @@ export interface Lead {
   createdAt: string;
 }
 /**
+ * Staff accounts and their roles.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -848,11 +852,126 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Texts of the home page, top to bottom. Leave a field empty to keep the default text shown in grey.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  /**
+   * Empty = default text
+   */
+  heroKicker?: string | null;
+  /**
+   * One line per row (3 lines); one of them is drawn as outlined text. Empty = default.
+   */
+  heroTitle?: string | null;
+  /**
+   * Empty = default text
+   */
+  heroLead?: string | null;
+  /**
+   * Empty = placeholders: [XX]+, [12] mo, [4.X] ★, [Cert.]. Fill all four with real facts.
+   */
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Empty = default text
+   */
+  servicesKicker?: string | null;
+  /**
+   * One line per row (3 lines); one of them is drawn as outlined text. Empty = default.
+   */
+  servicesTitle?: string | null;
+  /**
+   * Empty = default text
+   */
+  howKicker?: string | null;
+  /**
+   * One line per row (2 lines); one of them is drawn as outlined text. Empty = default.
+   */
+  howTitle?: string | null;
+  /**
+   * Empty = Diagnose → Show you the problem → Fix
+   */
+  steps?:
+    | {
+        title: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Empty = default text
+   */
+  partsKicker?: string | null;
+  /**
+   * Empty = default text
+   */
+  partsLead?: string | null;
+  /**
+   * Empty = default text
+   */
+  reviewsKicker?: string | null;
+  /**
+   * Empty = default text
+   */
+  reviewsTitle?: string | null;
+  /**
+   * Empty = default text
+   */
+  reviewsScore?: string | null;
+  /**
+   * Real Google reviews, with the customer’s permission. Empty = three placeholder cards.
+   */
+  reviews?:
+    | {
+        text: string;
+        name: string;
+        date?: string | null;
+        stars?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Empty = default text
+   */
+  visitKicker?: string | null;
+  /**
+   * One line per row (2 lines); one of them is drawn as outlined text. Empty = default.
+   */
+  visitTitle?: string | null;
+  /**
+   * Empty = default text
+   */
+  serving?: string | null;
+  /**
+   * One line per row (2 lines); one of them is drawn as outlined text. Empty = default.
+   */
+  ctaTitle?: string | null;
+  /**
+   * Empty = default text
+   */
+  ctaLead?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings".
  */
 export interface Setting {
   id: number;
+  /**
+   * Off: the site shows placeholders, (214) [000-0000] and [hours], with no call links. Turn on only after the owner confirms the phone and hours below.
+   */
+  contactsConfirmed?: boolean | null;
   businessName?: string | null;
   /**
    * Public phone. NOT CONFIRMED yet: (469) 587-7645 or (214) 430-1648. The site shows a placeholder until the owner confirms.
@@ -939,9 +1058,59 @@ export interface Setting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  heroKicker?: T;
+  heroTitle?: T;
+  heroLead?: T;
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  servicesKicker?: T;
+  servicesTitle?: T;
+  howKicker?: T;
+  howTitle?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  partsKicker?: T;
+  partsLead?: T;
+  reviewsKicker?: T;
+  reviewsTitle?: T;
+  reviewsScore?: T;
+  reviews?:
+    | T
+    | {
+        text?: T;
+        name?: T;
+        date?: T;
+        stars?: T;
+        id?: T;
+      };
+  visitKicker?: T;
+  visitTitle?: T;
+  serving?: T;
+  ctaTitle?: T;
+  ctaLead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
+  contactsConfirmed?: T;
   businessName?: T;
   phone?: T;
   email?: T;

@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { DEMO_PHONE, getHomeDict } from '@/i18n/home'
 import { listServices } from '@/lib/data/services'
 import { searchParts } from '@/lib/data/parts'
-import { getHeroCar, getSettings } from '@/lib/data/settings'
+import { getContacts, getHeroCar, getSettings } from '@/lib/data/settings'
+import { getHomeContent } from '@/lib/data/pages'
 import { Header } from '@/components/Header'
 import { HeroDrive } from '@/components/HeroDrive'
 import { PartCard } from '@/components/PartCard'
@@ -16,12 +16,13 @@ import type { Media } from '@/payload-types'
 export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params
   const t = getDictionary(locale)
-  const h = getHomeDict(locale)
-  const [services, parts, car, s] = await Promise.all([
+  const [services, parts, car, s, h, c] = await Promise.all([
     listServices(locale),
     searchParts(locale, {}),
     getHeroCar(),
     getSettings(locale),
+    getHomeContent(locale),
+    getContacts(locale),
   ])
   const a = s.address
   const addr = [a?.street, a?.city, [a?.region, a?.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')
@@ -34,7 +35,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         <section className="hero">
           <div className="wrap">
             <div className="copy">
-              <div className="kicker">{t.hero.kicker}</div>
+              <div className="kicker">{h.heroKicker}</div>
               <h1>
                 {h.title[0]}
                 <br />
@@ -42,15 +43,15 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 <br />
                 {h.title[2]}
               </h1>
-              <p className="lead">{t.hero.lead}</p>
+              <p className="lead">{h.heroLead}</p>
               <div className="btn-row">
                 <Link className="btn btn-red" href={book}>
                   {t.hero.ctaBook}
                 </Link>
-                {/* PLACEHOLDER phone: no tel: link until the owner confirms the number */}
-                <span className="btn btn-call">
-                  {h.call} {DEMO_PHONE}
-                </span>
+                {/* Placeholder phone, no call link, until Company settings → Show real contacts */}
+                <a className="btn btn-call" href={c.tel ?? undefined}>
+                  {h.call} {c.phone}
+                </a>
               </div>
               <Link className="more" href={localePath(locale, '/parts')}>
                 {h.findPart} →
@@ -65,7 +66,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
             <div key={x.v}>
               <b>{x.v}</b>
               <span>{x.l}</span>
-              <small>{h.placeholder}</small>
+              {h.statsPlaceholder && <small>{h.placeholder}</small>}
             </div>
           ))}
         </div>
@@ -158,11 +159,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               </div>
             </div>
             <div className="grid g3">
-              {h.reviews.map((r) => (
-                <figure className="review" key={r}>
-                  <div className="stars">★ [X] / 5</div>
-                  <blockquote>{r}</blockquote>
-                  <figcaption>{h.reviewMeta}</figcaption>
+              {h.reviewCards.map((r) => (
+                <figure className="review" key={r.text}>
+                  <div className="stars">★ {r.stars} / 5</div>
+                  <blockquote>{r.text}</blockquote>
+                  <figcaption>{r.meta}</figcaption>
                 </figure>
               ))}
             </div>
@@ -187,9 +188,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 </div>
                 <div>
                   <dt>{h.phone}</dt>
-                  <dd>{DEMO_PHONE}</dd>
+                  <dd>{c.phone}</dd>
                 </div>
-                {h.hours.map((x) => (
+                {c.hours.map((x) => (
                   <div key={x.d}>
                     <dt>{x.d}</dt>
                     <dd>{x.h}</dd>
