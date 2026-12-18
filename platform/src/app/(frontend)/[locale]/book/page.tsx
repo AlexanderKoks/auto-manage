@@ -2,9 +2,8 @@ import type { Metadata } from 'next'
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getBookDict } from '@/i18n/book'
-import { DEMO_PHONE } from '@/i18n/home'
 import { listServices } from '@/lib/data/services'
-import { getSettings } from '@/lib/data/settings'
+import { getSettings, getContacts } from '@/lib/data/settings'
 import { Header } from '@/components/Header'
 import { Crumbs } from '@/components/Crumbs'
 import { BookingForm, type BookDay } from '@/components/BookingForm'
@@ -39,6 +38,7 @@ function openDays(locale: Locale, count = 7): BookDay[] {
 
 export default async function BookPage({ params, searchParams }: P) {
   const { locale } = await params
+  const c = await getContacts(locale)
   const { service } = await searchParams
   const t = getDictionary(locale)
   const d = getBookDict(locale)
@@ -61,7 +61,7 @@ export default async function BookPage({ params, searchParams }: P) {
               </div>
               <p className="bk-talk">
                 {d.talk}
-                <b>{DEMO_PHONE}</b>
+                <b>{c.phone}</b>
               </p>
             </div>
             <BookingForm
@@ -70,7 +70,7 @@ export default async function BookPage({ params, searchParams }: P) {
               days={openDays(locale)}
               slots={set.length ? set : DEMO_SLOTS}
               preselect={services.some((s) => s.id === pre) ? pre : undefined}
-              phone={DEMO_PHONE}
+              phone={c.phone}
               where={where}
             />
           </div>

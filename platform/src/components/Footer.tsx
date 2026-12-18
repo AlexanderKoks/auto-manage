@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { localePath, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
-import { DEMO_PHONE, getHomeDict } from '@/i18n/home'
+import { getHomeDict } from '@/i18n/home'
+import { getContacts } from '@/lib/data/settings'
 import type { Setting } from '@/payload-types'
 
-export function Footer({ t, s, locale }: { t: Dictionary; s: Setting; locale: Locale }) {
+export async function Footer({ t, s, locale }: { t: Dictionary; s: Setting; locale: Locale }) {
+  const c = await getContacts(locale)
   const a = s.address
   const h = getHomeDict(locale)
   return (
@@ -34,10 +36,9 @@ export function Footer({ t, s, locale }: { t: Dictionary; s: Setting; locale: Lo
             <br />
             {a?.city}, {a?.region} {a?.zip}
             <br />
-            {/* PLACEHOLDER phone and hours until the owner confirms them */}
-            <b>{DEMO_PHONE}</b>
+            <b>{c.tel ? <a href={c.tel}>{c.phone}</a> : c.phone}</b>
             <br />
-            {h.hours.map((x) => `${x.d} ${x.h}`).join(' · ')}
+            {c.hours.map((x) => `${x.d} ${x.h}`).join(' · ')}
           </p>
         </div>
       </div>

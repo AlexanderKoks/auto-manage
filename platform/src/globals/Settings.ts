@@ -17,6 +17,16 @@ export const Settings: GlobalConfig = {
           description:
             'Entered once, used everywhere: header, footer, contact block, booking, finance and Google business data.',
           fields: [
+            {
+              name: 'contactsConfirmed',
+              label: 'Show real contacts on the site',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                description:
+                  'Off: the site shows placeholders, (214) [000-0000] and [hours], with no call links. Turn on only after the owner confirms the phone and hours below.',
+              },
+            },
             { name: 'businessName', type: 'text', defaultValue: 'Mila Auto Service' },
             {
               name: 'phone',

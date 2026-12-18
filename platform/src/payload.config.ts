@@ -15,6 +15,7 @@ import { Vehicles } from './collections/Vehicles'
 import { Bookings } from './collections/Bookings'
 import { Leads } from './collections/Leads'
 import { Settings } from './globals/Settings'
+import { HomePage } from './globals/HomePage'
 import { LOCALES, DEFAULT_LOCALE } from './i18n/config'
 
 const filename = fileURLToPath(import.meta.url)
@@ -30,7 +31,7 @@ export default buildConfig({
   },
   // Order = admin menu order: Inbox, Stock, Website, System (Company settings follow as a global).
   collections: [Bookings, Leads, Parts, Vehicles, Media, Services, Users],
-  globals: [Settings],
+  globals: [HomePage, Settings],
   localization: {
     locales: LOCALES.map((code) => ({ code, label: code.toUpperCase() })),
     defaultLocale: DEFAULT_LOCALE,

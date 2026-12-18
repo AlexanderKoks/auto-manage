@@ -4,6 +4,7 @@ import * as migration_20261216_231202_home_hero_car from './20261216_231202_home
 import * as migration_20261217_163515_services_details from './20261217_163515_services_details';
 import * as migration_20261217_163941_parts_catalog from './20261217_163941_parts_catalog';
 import * as migration_20261217_185257_settings_shop_photo_map from './20261217_185257_settings_shop_photo_map';
+import * as migration_20261218_005441_home_page_contacts from './20261218_005441_home_page_contacts';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261217_185257_settings_shop_photo_map.up,
     down: migration_20261217_185257_settings_shop_photo_map.down,
-    name: '20261217_185257_settings_shop_photo_map'
+    name: '20261217_185257_settings_shop_photo_map',
+  },
+  {
+    up: migration_20261218_005441_home_page_contacts.up,
+    down: migration_20261218_005441_home_page_contacts.down,
+    name: '20261218_005441_home_page_contacts'
   },
 ];

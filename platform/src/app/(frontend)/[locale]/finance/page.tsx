@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getFinanceDict } from '@/i18n/finance'
-import { DEMO_PHONE } from '@/i18n/home'
+import { getContacts } from '@/lib/data/settings'
 import { Header } from '@/components/Header'
 import { Crumbs } from '@/components/Crumbs'
 import { FinanceCalc } from '@/components/FinanceCalc'
@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 /** Finance: hero, payment calculator, how it works, pre-qualification (demo, sends nothing), FAQ. */
 export default async function FinancePage({ params }: P) {
   const { locale } = await params
+  const c = await getContacts(locale)
   const t = getDictionary(locale)
   const d = getFinanceDict(locale)
   return (
@@ -90,7 +91,7 @@ export default async function FinancePage({ params }: P) {
                 <p className="lead">{d.appLead}</p>
               </div>
             </div>
-            <FinanceForm locale={locale} phone={DEMO_PHONE} />
+            <FinanceForm locale={locale} phone={c.phone} />
           </div>
         </section>
 
@@ -118,7 +119,7 @@ export default async function FinancePage({ params }: P) {
               <p>{d.bandText}</p>
             </div>
             <div className="btn-row">
-              <span className="btn btn-call">{DEMO_PHONE}</span>
+              <span className="btn btn-call">{c.phone}</span>
               <Link className="btn btn-red" href={localePath(locale, '/services')}>
                 {d.bandCta}
               </Link>

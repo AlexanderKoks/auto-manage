@@ -3,10 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { localePath, type Locale } from '@/i18n/config'
 import { formDict, getDictionary } from '@/i18n/dictionaries'
-import { DEMO_PHONE } from '@/i18n/home'
 import { getPartsDict } from '@/i18n/parts'
 import { getPartBySku, relatedParts } from '@/lib/data/parts'
-import { getSettings } from '@/lib/data/settings'
+import { getSettings, getContacts } from '@/lib/data/settings'
 import { mediaUrl } from '@/lib/media'
 import { env } from '@/lib/env'
 import type { Media } from '@/payload-types'
@@ -29,6 +28,7 @@ const yearsOf = (a?: number | null, b?: number | null) => (b && b !== a ? `${a ?
 
 export default async function PartPage({ params }: P) {
   const { locale, sku } = await params
+  const c = await getContacts(locale)
   const t = getDictionary(locale)
   const d = getPartsDict(locale)
   const p = await getPartBySku(decodeURIComponent(sku), locale)
@@ -90,7 +90,7 @@ export default async function PartPage({ params }: P) {
                 )}
               </div>
               <p className="or-call">
-                {d.orCall} {DEMO_PHONE}
+                {d.orCall} {c.phone}
               </p>
               <ul className="specs">
                 {pickup && (

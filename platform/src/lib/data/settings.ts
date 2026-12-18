@@ -2,10 +2,38 @@ import 'server-only'
 import { cache } from 'react'
 import type { Locale } from '@/i18n/config'
 import { payloadClient } from '../payload'
+import { DEMO_PHONE, getHomeDict } from '@/i18n/home'
 
 export const getSettings = cache(async (locale: Locale) => {
   const payload = await payloadClient()
   return payload.findGlobal({ slug: 'settings', locale, depth: 1 }) // depth 1: shopPhoto and heroCar.image as media docs
+})
+
+const CLOSED: Record<Locale, string> = { en: 'Closed', es: 'Cerrado', ru: 'Выходной' }
+
+/** "13:30" -> "1:30 pm" in English; other languages keep 24-hour time. */
+const clock = (v: string | null | undefined, locale: Locale) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v ?? '').trim())
+  if (!m) return String(v ?? '')
+  if (locale !== 'en') return `${Number(m[1])}:${m[2]}`
+  const h = Number(m[1])
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`
+}
+
+/**
+ * Public phone and hours, one source for the whole site.
+ * Until the owner ticks Company settings → "Show real contacts", the site shows placeholders and no tel: link.
+ */
+export const getContacts = cache(async (locale: Locale) => {
+  const s = await getSettings(locale)
+  const live = Boolean(s.contactsConfirmed)
+  const phone = live && s.phone ? s.phone : DEMO_PHONE
+  const digits = phone.replace(/\D/g, '')
+  const hours =
+    live && s.hours?.length
+      ? s.hours.map((x) => ({ d: x.days, h: x.closed ? CLOSED[locale] : `${clock(x.open, locale)} – ${clock(x.close, locale)}` }))
+      : getHomeDict(locale).hours
+  return { live, phone, tel: live && digits.length >= 10 ? `tel:+1${digits.slice(-10)}` : null, hours }
 })
 
 /** Wheel centres are the hub centres (rotation axis), in % of the image; rimD is the spinning disc, % of width. */
