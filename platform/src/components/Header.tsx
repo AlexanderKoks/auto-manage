@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { LOCALES, localePath, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 import { getContacts } from '@/lib/data/settings'
+import { ThemeToggle } from './ThemeToggle'
 
 const NAV = [
   { href: '/services', key: 'services' },
@@ -17,6 +18,11 @@ export async function Header({ locale, t, path = '/' }: { locale: Locale; t: Dic
       {t.nav[key]}
     </Link>
   ))
+  const langs = LOCALES.map((l) => (
+  <Link key={l} href={localePath(l, path)} hrefLang={l} aria-current={l === locale}>
+    {l.toUpperCase()}
+  </Link>
+          ))
   return (
     <header className="header">
       <div className="wrap">
@@ -26,12 +32,11 @@ export async function Header({ locale, t, path = '/' }: { locale: Locale; t: Dic
         <nav className="nav" aria-label="Main">
           {links}
         </nav>
-        <div className="lang" aria-label="Language">
-          {LOCALES.map((l) => (
-            <Link key={l} href={localePath(l, path)} hrefLang={l} aria-current={l === locale}>
-              {l.toUpperCase()}
-            </Link>
-          ))}
+        <div className="hicons">
+          <div className="lang" aria-label={t.nav.language}>
+            {langs}
+          </div>
+          <ThemeToggle label={t.nav.theme} />
         </div>
         {/* Placeholder phone, no call link, until Company settings → Show real contacts */}
         <a className="hphone" href={c.tel ?? undefined}>
@@ -50,6 +55,9 @@ export async function Header({ locale, t, path = '/' }: { locale: Locale; t: Dic
           <nav aria-label="Mobile">
             {links}
             <Link href={localePath(locale, '/book')}>{t.nav.book}</Link>
+            <div className="lang" aria-label={t.nav.language}>
+              {langs}
+            </div>
           </nav>
         </details>
       </div>

@@ -35,7 +35,7 @@ export default async function ServicesPage({ params, searchParams }: P) {
     ...CATS.map((c) => ({ key: c, label: d.cats[c], n: all.filter((s) => (s.category ?? 'repair') === c).length })).filter((x) => x.n > 0),
   ]
   return (
-    <div className="light">
+    <div className="light pg">
       <Header locale={locale} t={t} path="/services" />
       <Crumbs locale={locale} t={t} items={[{ label: t.nav.services }]} />
       <main id="main">

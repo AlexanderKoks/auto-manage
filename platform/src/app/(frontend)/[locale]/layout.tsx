@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { Footer } from '@/components/Footer'
 import { getHomeDict } from '@/i18n/home'
 import { BusinessJsonLd } from '@/components/JsonLd'
+import { THEME_SCRIPT } from '@/components/ThemeToggle'
 
 // Oxanium (headings) and Sarabun (body) come from the ShiftUp style extraction. Neither has Cyrillic,
 // so Exo 2 stays loaded as the fallback for the RU locale (see the font stacks in styles.css).
@@ -50,7 +51,10 @@ export default async function LocaleLayout({
   const t = getDictionary(locale)
   const settings = await getSettings(locale)
   return (
-    <html lang={locale} className={`${exo.variable} ${oxanium.variable} ${sarabun.variable}`}>
+    <html lang={locale} className={`${exo.variable} ${oxanium.variable} ${sarabun.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <a className="skip" href="#main">
           Skip to content

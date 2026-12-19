@@ -29,7 +29,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   const shop = typeof s.shopPhoto === 'object' && s.shopPhoto ? (s.shopPhoto as Media) : null
   const book = localePath(locale, '/book')
   return (
-    <>
+    <div className="pg">
       <Header locale={locale} t={t} />
       <main id="main" className="home">
         <section className="hero">
@@ -239,6 +239,6 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
         </section>
       </main>
-    </>
+    </div>
   )
 }
