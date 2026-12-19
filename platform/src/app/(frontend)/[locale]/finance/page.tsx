@@ -23,7 +23,7 @@ export default async function FinancePage({ params }: P) {
   const t = getDictionary(locale)
   const d = getFinanceDict(locale)
   return (
-    <div className="light">
+    <div className="light pg">
       <Header locale={locale} t={t} path="/finance" />
       <Crumbs locale={locale} t={t} items={[{ label: t.nav.finance }]} />
       <main id="main">

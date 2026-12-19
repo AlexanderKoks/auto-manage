@@ -1,7 +1,7 @@
 import type { Locale } from './config'
 
 const en = {
-  nav: { home: 'Home', services: 'Services', parts: 'Parts', finance: 'Finance', book: 'Book service', contact: 'Contact' },
+  nav: { home: 'Home', services: 'Services', parts: 'Parts', finance: 'Finance', book: 'Book service', contact: 'Contact', theme: 'Light or dark theme', language: 'Language' },
   pilotBanner: 'Pilot version for internal review. Not open to customers yet.',
   hero: {
     kicker: 'Auto repair · Used parts · Dallas, TX',
@@ -54,7 +54,7 @@ const en = {
 export type Dictionary = typeof en
 
 const es: Dictionary = {
-  nav: { home: 'Inicio', services: 'Servicios', parts: 'Piezas', finance: 'Financiamiento', book: 'Agendar servicio', contact: 'Contacto' },
+  nav: { home: 'Inicio', services: 'Servicios', parts: 'Piezas', finance: 'Financiamiento', book: 'Agendar servicio', contact: 'Contacto', theme: 'Tema claro u oscuro', language: 'Idioma' },
   pilotBanner: 'Versión piloto para revisión interna. Aún no está abierta a clientes.',
   hero: {
     kicker: 'Taller mecánico · Piezas usadas · Dallas, TX',
@@ -105,7 +105,7 @@ const es: Dictionary = {
 }
 
 const ru: Dictionary = {
-  nav: { home: 'Главная', services: 'Услуги', parts: 'Запчасти', finance: 'Кредит', book: 'Записаться', contact: 'Контакты' },
+  nav: { home: 'Главная', services: 'Услуги', parts: 'Запчасти', finance: 'Кредит', book: 'Записаться', contact: 'Контакты', theme: 'Светлая или тёмная тема', language: 'Язык' },
   pilotBanner: 'Пилотная версия для внутреннего просмотра. Пока не открыта для клиентов.',
   hero: {
     kicker: 'Автосервис · Б/у запчасти · Даллас, Техас',
