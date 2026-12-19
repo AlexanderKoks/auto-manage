@@ -63,7 +63,7 @@ export default async function PartPage({ params }: P) {
   const crumbs = [{ label: t.nav.parts, href: '/parts' }, ...(cat ? [{ label: cat, href: `/parts?cat=${p.category}` }] : []), { label: p.title ?? p.sku }]
 
   return (
-    <div className="light">
+    <div className="light pg">
       <Header locale={locale} t={t} path={`/parts/${sku}`} />
       <Crumbs locale={locale} t={t} items={crumbs} />
       <main id="main">

@@ -12,7 +12,7 @@ export default async function NotFound() {
   const t = getDictionary(locale)
   const h = getHomeDict(locale)
   return (
-    <div className="light">
+    <div className="light pg">
       <Header locale={locale} t={t} path="/404" />
       <main id="main">
         <section className="nf">

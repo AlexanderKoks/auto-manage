@@ -47,7 +47,7 @@ export default async function BookPage({ params, searchParams }: P) {
   const where = [settings.address?.street, settings.address?.city].filter(Boolean).join(', ')
   const pre = Number(service)
   return (
-    <div className="light">
+    <div className="light pg">
       <Header locale={locale} t={t} path="/book" />
       <Crumbs locale={locale} t={t} items={[{ label: t.nav.book }]} />
       <main id="main">

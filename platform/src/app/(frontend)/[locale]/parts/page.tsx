@@ -72,7 +72,7 @@ export default async function PartsPage({ params, searchParams }: P) {
   ].filter(Boolean) as { k: string; label: string }[]
 
   return (
-    <div className="light">
+    <div className="light pg">
       <Header locale={locale} t={t} path="/parts" />
       <Crumbs locale={locale} t={t} items={[{ label: t.nav.parts }]} />
       <main id="main">

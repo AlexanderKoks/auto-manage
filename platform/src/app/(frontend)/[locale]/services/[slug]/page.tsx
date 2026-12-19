@@ -39,7 +39,7 @@ export default async function ServicePage({ params }: P) {
   const related = all.filter((x) => x.id !== s.id).slice(0, 3)
   const cat = d.cats[s.category ?? 'repair']
   return (
-    <div className="light">
+    <div className="light pg">
       <Header locale={locale} t={t} path={`/services/${slug}`} />
       <Crumbs locale={locale} t={t} items={[{ label: t.nav.services, href: '/services' }, { label: s.title ?? slug }]} />
       <main id="main">
