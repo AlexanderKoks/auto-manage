@@ -386,9 +386,12 @@ export interface Part {
    * Edit the title by hand instead
    */
   titleOverride?: boolean | null;
-  make: string;
-  model: string;
-  yearFrom: number;
+  /**
+   * Empty if the car is not known yet
+   */
+  make?: string | null;
+  model?: string | null;
+  yearFrom?: number | null;
   yearTo?: number | null;
   partName: string;
   /**

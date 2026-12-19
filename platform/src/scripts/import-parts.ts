@@ -8,10 +8,14 @@
  *             --only SKU,SKU           import just these rows
  *             --publish SKU,SKU        set these to Ready (public) instead of the sheet status
  *             --add-photo SKU=rel/path extra photo for a part (repeatable)
+ *             --patch <file.json>      corrections on top of the sheet, without editing it:
+ *                                      { "SKU": { "Make": "Nissan", "YearFrom": 2003, "Fitments": [{ "Make": "...", "Model": "...", "Notes": "..." }] } }
+ *                                      Fitments given here replace the sheet's fitments for that part.
  *
  * Rules:
  * - Matching is by SKU. A SKU that already exists is never overwritten (edit it in /admin).
- * - Rows without Make, Model, YearFrom or PartName are skipped: the admin requires them.
+ * - Rows without PartName are skipped. Make/Model/years may be empty (car not known yet): imported as is,
+ *   the readiness checklist in /admin shows what is missing.
  * - Photos: only the ones listed in Photo1..Photo10 (the sheet is the curated list); any path under
  *   Review/ is refused (unreliable edits); Processed/ studio photos go first, then originals; max 12.
  *   Each photo is shrunk to 2000 px on the long side before upload (originals stay where they are).
@@ -26,7 +30,7 @@ import config from '../payload.config'
 import { buildTitle, PUBLIC_PART_STATUSES } from '../collections/Parts'
 import { readXlsx, type Row } from '../lib/xlsx'
 
-type Args = { dir: string; xlsx?: string; apply: boolean; only?: Set<string>; publish: Set<string>; extra: Map<string, string[]> }
+type Args = { dir: string; xlsx?: string; patch?: string; apply: boolean; only?: Set<string>; publish: Set<string>; extra: Map<string, string[]> }
 
 function parseArgs(argv: string[]): Args {
   const a: Args = { dir: '', apply: false, publish: new Set(), extra: new Map() }
@@ -36,6 +40,7 @@ function parseArgs(argv: string[]): Args {
     const v = () => argv[++i]
     if (k === '--dir') a.dir = v()
     else if (k === '--xlsx') a.xlsx = v()
+    else if (k === '--patch') a.patch = v()
     else if (k === '--apply') a.apply = true
     else if (k === '--only') a.only = list(v())
     else if (k === '--publish') a.publish = list(v())
@@ -72,7 +77,17 @@ async function run() {
   })()
   const book = readXlsx(xlsx)
   if (!book.Parts) throw new Error(`no "Parts" sheet in ${xlsx}`)
-  const fitments = book.Fitments ?? []
+  let fitments = book.Fitments ?? []
+  if (args.patch) {
+    const patch = JSON.parse(fs.readFileSync(path.resolve(args.patch), 'utf8')) as Record<string, Row & { Fitments?: Row[] }>
+    for (const [sku, fix] of Object.entries(patch)) {
+      const row = book.Parts.find((r) => s(r.SKU) === sku)
+      if (!row) { console.log(`patch: SKU ${sku} not in the sheet, ignored`); continue }
+      const { Fitments: fits, ...fields } = fix
+      Object.assign(row, fields)
+      if (fits) fitments = [...fitments.filter((f) => s(f.PartID) !== s(row.PartID)), ...fits.map((f) => ({ ...f, PartID: row.PartID }))]
+    }
+  }
 
   const payload = await getPayload({ config })
   const say = (m: string) => console.log(m)
@@ -84,8 +99,7 @@ async function run() {
     if (!sku || (args.only && !args.only.has(sku))) continue
     const head = `\n${sku}`
 
-    const missing = (['Make', 'Model', 'YearFrom', 'PartName'] as const).filter((k) => (k === 'YearFrom' ? n(row[k]) == null : !s(row[k])))
-    if (missing.length) { say(`${head}  SKIP: missing ${missing.join(', ')} (${s(row.Title)})`); totals.skipped++; continue }
+    if (!s(row.PartName)) { say(`${head}  SKIP: no PartName (${s(row.Title)})`); totals.skipped++; continue }
 
     const exists = await payload.find({ collection: 'parts', where: { sku: { equals: sku } }, limit: 1, overrideAccess: true, depth: 0 })
     if (exists.docs.length) { say(`${head}  EXISTS (id ${exists.docs[0].id}, ${exists.docs[0].status}): left as is`); totals.exists++; continue }
@@ -118,9 +132,11 @@ async function run() {
     let status = wantPublic ? 'Ready' : 'Draft'
     if (wantPublic && (!photos.length || price == null)) { notes.push('kept Draft: a public part needs a photo and a price'); status = 'Draft' }
 
-    const make = s(row.Make)
-    const model = s(row.Model)
-    const yearFrom = n(row.YearFrom)!
+    const make = s(row.Make) || undefined
+    const model = s(row.Model) || undefined
+    const yearFrom = n(row.YearFrom)
+    const unknown = [!make && 'make', !model && 'model', yearFrom == null && 'years'].filter(Boolean)
+    if (unknown.length) notes.push(`car not known: no ${unknown.join(', ')} (imported as is)`)
     const yearTo = n(row.YearTo)
     const data = {
       sku,
@@ -143,10 +159,6 @@ async function run() {
         .filter((f) => s(f.PartID) === s(row.PartID) && s(f.Make) && s(f.Model))
         .filter((f) => !(s(f.Make) === make && s(f.Model) === model && n(f.YearFrom) === yearFrom && n(f.YearTo) === yearTo))
         .map((f) => ({ make: s(f.Make), model: s(f.Model), yearFrom: n(f.YearFrom), yearTo: n(f.YearTo), notes: s(f.Notes) || undefined })),
-    }
-    if (data.titleExtra && buildTitle(data).length >= 80 && buildTitle({ ...data, titleExtra: undefined }).length < 80) {
-      notes.push(`title extra "${data.titleExtra}" dropped: the title would be cut at 80 chars`)
-      data.titleExtra = undefined
     }
     const title = buildTitle(data)
     say(`${head}  ${args.apply ? 'CREATE' : 'would create'} · ${status} · $${price ?? '—'} · ${photos.length} photos${diagramFile ? ' + diagram' : ''} · ${data.fitments.length} fitments`)

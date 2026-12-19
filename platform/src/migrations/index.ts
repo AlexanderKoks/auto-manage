@@ -5,6 +5,7 @@ import * as migration_20261217_163515_services_details from './20261217_163515_s
 import * as migration_20261217_163941_parts_catalog from './20261217_163941_parts_catalog';
 import * as migration_20261217_185257_settings_shop_photo_map from './20261217_185257_settings_shop_photo_map';
 import * as migration_20261218_005441_home_page_contacts from './20261218_005441_home_page_contacts';
+import * as migration_20261219_060148_parts_optional_vehicle from './20261219_060148_parts_optional_vehicle';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261218_005441_home_page_contacts.up,
     down: migration_20261218_005441_home_page_contacts.down,
-    name: '20261218_005441_home_page_contacts'
+    name: '20261218_005441_home_page_contacts',
+  },
+  {
+    up: migration_20261219_060148_parts_optional_vehicle.up,
+    down: migration_20261219_060148_parts_optional_vehicle.down,
+    name: '20261219_060148_parts_optional_vehicle'
   },
 ];
