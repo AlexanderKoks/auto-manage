@@ -49,7 +49,7 @@ export default async function PartPage({ params }: P) {
     itemCondition: p.condition === 'New' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
     offers: p.price != null ? { '@type': 'Offer', price: p.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock' } : undefined,
   }
-  const specs: [string, string][] = [
+  const specs = ([
     [d.make, p.make],
     [d.model, p.model],
     [d.years, yearsOf(p.yearFrom, p.yearTo)],
@@ -58,7 +58,7 @@ export default async function PartPage({ params }: P) {
     ...(p.partslinkNumber ? [[d.partslink, p.partslinkNumber] as [string, string]] : []),
     [d.type, [p.partName, p.titleExtra].filter(Boolean).join(', ')],
     [d.condition, partTag(p, locale)],
-  ]
+  ] as [string, string | null | undefined][]).filter((r): r is [string, string] => !!r[1]) // a part without a known car has no make/years rows
   const fits = (p.fitments ?? []).map((f) => `${yearsOf(f.yearFrom, f.yearTo)} ${f.make} ${f.model}${f.notes ? ` (${f.notes})` : ''}`.trim())
   const crumbs = [{ label: t.nav.parts, href: '/parts' }, ...(cat ? [{ label: cat, href: `/parts?cat=${p.category}` }] : []), { label: p.title ?? p.sku }]
 

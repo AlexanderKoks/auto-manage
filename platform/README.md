@@ -74,6 +74,21 @@ CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int-тест�
 Supabase Free засыпает после недели без запросов и не делает бэкапов.
 Vercel Hobby разрешён только для некоммерческого использования: показывать Karen можно, принимать клиентов нельзя.
 
+## Импорт партии запчастей (папка + xlsx)
+
+Для партий от Сергея: папка «машина / деталь / фото + Processed» и xlsx с колонками sheet v2 (вкладки Parts и Fitments).
+
+```bash
+npm run import:parts -- --dir "D:\PROJECTS\_inbox\Auto Parts"            # пробный прогон, ничего не пишет
+npm run import:parts -- --dir "..." --publish SKU1,SKU2 --apply             # запись в базу из .env, эти SKU сразу Ready
+```
+
+- Сопоставление по SKU; существующий SKU не перезаписывается (правка в /admin).
+- Строки без Make/Model/YearFrom/PartName пропускаются.
+- Фото: только перечисленные в Photo1..10, папки `Review/` не берутся, студийные (`Processed/`) первыми, сжатие до 2000 px webp.
+- Notes идут во внутренние заметки, на сайт не попадают.
+- Для пилота в `.env` нужны те же `DATABASE_URL` и `S3_*`, что в Vercel.
+
 ## Где менять пароли и ключи
 
 Все секреты живут только в двух местах: в Supabase (источник) и в Vercel → Project → Settings →

@@ -20,14 +20,37 @@ export const guessPartCategory = (name: unknown): PartCategory => {
   return 'other'
 }
 
-const buildTitle = (d: Record<string, unknown>) => {
+const TITLE_MAX = 80 // eBay title limit
+
+/**
+ * "YYYY-YYYY Make Model Position PartName Extra OEM #". When it is over 80 chars it drops the extra,
+ * then trailing words of the part name, so the part number is never cut in half.
+ */
+export const buildTitle = (d: Record<string, unknown>) => {
   const years = d.yearTo && d.yearTo !== d.yearFrom ? `${d.yearFrom}-${d.yearTo}` : `${d.yearFrom ?? ''}`
   const ref = d.oemNumber ? `OEM ${d.oemNumber}` : [d.manufacturer, d.partslinkNumber].filter(Boolean).join(' ')
-  return [years, d.make, d.model, d.position, d.partName, d.titleExtra, ref]
-    .filter(Boolean)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .slice(0, 80) // eBay title limit
+  const make = (name: unknown, extra: unknown) =>
+    [years, d.make, d.model, d.position, name, extra, ref].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+  let title = make(d.partName, d.titleExtra)
+  if (title.length <= TITLE_MAX) return title
+  title = make(d.partName, undefined)
+  if (title.length <= TITLE_MAX) return title
+  const words = String(d.partName ?? '').split(/\s+/).filter(Boolean)
+  const joiner = /^(and|with|&|for|of|-)$/i
+  // First try cutting the part name before "with"/"and" ("Intake Manifold with Throttle Body and Fuel Rail" → "… with Throttle Body")
+  for (let i = words.length - 1; i > 0; i--) {
+    if (!joiner.test(words[i])) continue
+    title = make(words.slice(0, i).join(' '), undefined)
+    if (title.length <= TITLE_MAX) return title
+  }
+  // Then word by word
+  title = make(d.partName, undefined)
+  while (title.length > TITLE_MAX && words.length > 1) {
+    words.pop()
+    while (words.length > 1 && joiner.test(words[words.length - 1])) words.pop()
+    title = make(words.join(' '), undefined)
+  }
+  return title.slice(0, TITLE_MAX).trim()
 }
 
 export const Parts: CollectionConfig = {
@@ -85,9 +108,10 @@ export const Parts: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'make', type: 'text', required: true, index: true },
-        { name: 'model', type: 'text', required: true, index: true },
-        { name: 'yearFrom', type: 'number', required: true },
+        // Optional: some parts (valve covers, engine parts) are sold before the exact car is known; the readiness checklist flags them.
+        { name: 'make', type: 'text', index: true, admin: { description: 'Empty if the car is not known yet' } },
+        { name: 'model', type: 'text', index: true },
+        { name: 'yearFrom', type: 'number' },
         { name: 'yearTo', type: 'number' },
       ],
     },
