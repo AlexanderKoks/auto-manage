@@ -20,7 +20,7 @@ export const guessPartCategory = (name: unknown): PartCategory => {
   return 'other'
 }
 
-const buildTitle = (d: Record<string, unknown>) => {
+export const buildTitle = (d: Record<string, unknown>) => {
   const years = d.yearTo && d.yearTo !== d.yearFrom ? `${d.yearFrom}-${d.yearTo}` : `${d.yearFrom ?? ''}`
   const ref = d.oemNumber ? `OEM ${d.oemNumber}` : [d.manufacturer, d.partslinkNumber].filter(Boolean).join(' ')
   return [years, d.make, d.model, d.position, d.partName, d.titleExtra, ref]
