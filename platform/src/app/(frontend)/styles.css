@@ -208,7 +208,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .footer h3{color:#fff;font-size:.9rem;letter-spacing:.05em}
 .footer a{text-decoration:none}.footer a:hover{color:#fff}
 
-.part-title,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-title{font-size:clamp(1.6rem,3vw,2.6rem);text-transform:none;letter-spacing:-.02em;line-height:1.1}
+.part-title,.light .part-title{font-size:clamp(1.6rem,3vw,2.6rem);text-transform:none;letter-spacing:-.02em;line-height:1.1}
 .price-lg{font:600 1.9rem/1 var(--font-head);letter-spacing:.05em;color:#fff;margin-bottom:28px}
 .h-sm{font-size:1.25rem;letter-spacing:.015em}
 .ph{aspect-ratio:4/3;background:#0d0d0d}
@@ -220,10 +220,10 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
  */
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg){--surface:#fff;--panel:#f3f3f3;--panel-2:#e6e6e6;--band:#000;--field:#e1e1e1;--line:#e1e1e1;--head:#000;background:var(--surface);color:var(--mute)}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) h1,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) h2,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) h3{color:var(--head)}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) h1{font-size:clamp(2.4rem,4.6vw,4.06rem);letter-spacing:-.05em}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section{padding:110px 0 130px}
-@media (max-width:760px){:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section{padding:56px 0 80px}}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .header{background:rgb(255 255 255 / .96);border-bottom:0;box-shadow:0 0 10px rgb(0 0 0 / .04)}
+.light h1{font-size:clamp(2.4rem,4.6vw,4.06rem);letter-spacing:-.05em}
+.light section{padding:110px 0 130px}
+@media (max-width:760px){.light section{padding:56px 0 80px}}
+.light .header{border-bottom:0}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .header{background:rgb(255 255 255 / .96);box-shadow:0 0 10px rgb(0 0 0 / .04)}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .logo{color:#000}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .nav a{color:#000}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .nav a:hover{color:var(--mute)}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .nav a[aria-current=page]{background:var(--panel);color:#000}
@@ -244,17 +244,17 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .card .price{color:#000}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card{background:transparent}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card:hover{background:transparent}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card img,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .ph{background:var(--panel)}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card .in{padding:18px 0 8px}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card h3{font-size:1.18rem;letter-spacing:.015em;line-height:1.2}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card .price{font-size:.94rem;letter-spacing:.05em}
+.light .part-card .in{padding:18px 0 8px}
+.light .part-card h3{font-size:1.18rem;letter-spacing:.015em;line-height:1.2}
+.light .part-card .price{font-size:.94rem;letter-spacing:.05em}
 .card::after{content:"";position:absolute;right:-3px;top:-3px;width:6px;height:6px;background:var(--accent);opacity:0;transition:opacity var(--ease)}
 .card:hover::after{opacity:1}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card::before{display:none}
+.light .part-card::before{display:none}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .tag{color:var(--mute)}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) input,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) select,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) textarea{color:#000}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) select option{background:#fff;color:#000}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .filters input,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .filters select{background:var(--panel);border:0;padding:16px 20px;min-height:58px}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .filters .btn{min-height:58px}
+.light .filters input,.light .filters select{border:0;padding:16px 20px;min-height:58px}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .filters input,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .filters select{background:var(--panel)}
+.light .filters .btn{min-height:58px}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) label{color:#000}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .check{color:var(--mute)}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .specs span:last-child{color:#000}
@@ -266,7 +266,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 :lang(ru) .hero h1{font-size:clamp(2.2rem,3.9vw,3.8rem);letter-spacing:-.03em}
 
 /* ===== Services list and service page (Claude Design mockup, 2026-12-17) ===== */
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.svc-top,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.sd-top{padding:90px 0 80px}
+.light section.svc-top,.light section.sd-top{padding:90px 0 80px}
 .svc-intro{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start;margin-bottom:44px}
 .svc-intro .lead{max-width:600px;margin:0}
 .badges{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -296,10 +296,10 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .unsure{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--band);padding:30px 36px;margin-top:6px}
 .unsure h2{color:#fff!important;font-size:1.5rem;margin:0 0 6px}.unsure p{margin:0;color:var(--mute)}
 .unsure .btn{color:#fff;background:#333}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.svc-prices{padding:90px 0;border-top:1px solid var(--line)}
+.light section.svc-prices{padding:90px 0;border-top:1px solid var(--line)}
 .svc-prices h2{margin-bottom:40px}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .svc-prices .card,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .svc-prices .card:hover{background:var(--panel)}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .svc-prices .card::before,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .svc-prices .card::after{display:none}
+.light .svc-prices .card::before,.light .svc-prices .card::after{display:none}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .cta-band{background:var(--panel)}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .cta-band .btn-call{color:#000;background:#fff}
 /* service page */
@@ -312,7 +312,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .sd-stats div{background:var(--panel);padding:18px 20px}
 .sd-stats dt{font:600 .68rem/1 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--head);margin-bottom:10px}
 .sd-stats dd{margin:0;font:600 1.2rem/1.2 var(--font-head);color:var(--head)}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.sd-body{padding:20px 0 110px}
+.light section.sd-body{padding:20px 0 110px}
 .sd-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:56px;align-items:start}
 .sd-block{margin-bottom:80px}.sd-block:last-child{margin-bottom:0}
 .sd-block h2{margin-bottom:28px}
@@ -339,7 +339,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .sd-side .btn{width:100%;justify-content:center;padding:2px 20px 0}
 .sd-side .or{text-align:center;margin:16px 0 18px;font:600 .8rem/1.3 var(--font-head);text-transform:uppercase;letter-spacing:.04em;color:var(--head)}
 .sd-side .small{margin:0;font-size:.82rem;line-height:1.5}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.sd-related{padding:100px 0 120px;border-top:1px solid var(--line)}
+.light section.sd-related{padding:100px 0 120px;border-top:1px solid var(--line)}
 .more-link{font:600 .78rem/1 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--head);text-decoration:none;padding-bottom:12px;border-bottom:2px solid var(--accent)}
 @media (max-width:1100px){
   .svc-rows>li{grid-template-columns:36px minmax(0,1fr) 170px;grid-template-areas:"n w b" "n i t"}
@@ -352,7 +352,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
   .sd-hero .photo-slot,.sd-photo{aspect-ratio:16/10}
 }
 @media (max-width:640px){
-  :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.svc-top,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.sd-top{padding:56px 0}
+  .light section.svc-top,.light section.sd-top{padding:56px 0}
   .svc-rows>li{grid-template-columns:1fr;grid-template-areas:none;padding:24px 20px;gap:14px}
   .svc-rows>li>*{grid-area:auto!important}
   .svc-rows .buy{align-items:flex-start;text-align:left;flex-direction:row;justify-content:space-between;width:100%;flex-wrap:wrap}
@@ -363,13 +363,13 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 }
 
 /* ===== Parts catalog and part page (Claude Design mockup, 2026-12-17) ===== */
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.cat-top{padding:90px 0 100px}
+.light section.cat-top{padding:90px 0 100px}
 .cat-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:40px;flex-wrap:wrap}
 .cat-intro .lead{max-width:600px;margin:0}
 .cat-intro .more-link{white-space:nowrap}
 .searchbar{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:end;margin-bottom:40px}
 .searchbar label,.side-filters legend,.sort span{display:block;font:600 .7rem/1 var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--head);margin:0 0 10px}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .searchbar input,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .searchbar select{background:var(--panel);border:0;padding:0 18px;min-height:58px;font-size:.95rem}
+.light .searchbar input,.light .searchbar select{border:0;padding:0 18px;min-height:58px;font-size:.95rem}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .searchbar input,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .searchbar select{background:var(--panel)}
 .searchbar .btn{min-height:58px;padding:2px 30px 0 26px}
 .cat-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start}
 .side-filters{display:grid;gap:30px}
@@ -378,7 +378,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .opt input{width:18px;min-height:18px;margin:0;accent-color:var(--accent);flex:none}
 .opt em{margin-left:auto;font-style:normal;color:var(--mute);font-size:.82rem}
 .range{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .range input{background:var(--panel);border:0;padding:0 10px;min-height:44px;font-size:.9rem}
+.light .range input{border:0;padding:0 10px;min-height:44px;font-size:.9rem}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .range input{background:var(--panel)}
 .range .mini{border-top:0;cursor:pointer;background:var(--panel)}
 .side-filters .more-link{justify-self:start}
 .res-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:24px}
@@ -386,7 +386,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--panel);padding:7px 12px;font:600 .68rem/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--head);text-decoration:none}
 .chip b{font-size:.9rem;font-weight:400}.chip:hover{background:var(--panel-2)}
 .sort{display:flex;align-items:center;gap:12px;margin:0}.sort span{margin:0}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .sort select{width:auto;min-width:190px;background:var(--panel);border:0;padding:0 14px;min-height:44px;font-size:.88rem}
+.light .sort select{width:auto;min-width:190px;border:0;padding:0 14px;min-height:44px;font-size:.88rem}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .sort select{background:var(--panel)}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 20px}
 .pcard{display:flex;flex-direction:column;gap:8px}
 .pimg{display:block;border:1px solid var(--line);margin-bottom:8px;overflow:hidden}
@@ -410,7 +410,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .dark-band h2{color:#fff!important;margin:0 0 12px}.dark-band p{margin:0;color:var(--mute);max-width:620px}
 .dark-band .btn{color:#fff}
 /* part page */
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.pd-top{padding:80px 0 90px}
+.light section.pd-top{padding:80px 0 90px}
 .pd-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
 .gal-main{border:1px solid var(--line);background:#fff}
 .gal-main img,.gal-main .ph{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#fff}
@@ -430,7 +430,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .btn-plain{background:var(--panel)}
 .or-call{margin:18px 0 30px;display:inline-block;font:600 .78rem/1 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--head);padding-bottom:12px;border-bottom:2px solid var(--accent)}
 .pd-info .specs li{font-size:.9rem}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.pd-fit{padding:30px 0 110px}
+.light section.pd-fit{padding:30px 0 110px}
 .pd-fit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:56px;align-items:start}
 .spec-table{margin:0;border-top:1px solid var(--line)}
 .spec-table div{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);font-size:.93rem}
@@ -440,7 +440,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .fit-box h3{margin-bottom:18px}
 .fit-box ol{margin:0 0 24px;padding-left:20px;color:var(--head);font-size:.93rem;display:grid;gap:8px}
 .fit-box .btn{width:100%;justify-content:center;background:var(--surface)}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.pd-ask{background:var(--panel);padding:100px 0}
+.light section.pd-ask{padding:100px 0}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.pd-ask{background:var(--panel)}
 .pd-ask-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:start}
 .pd-ask h2{max-width:440px}.pd-ask p{max-width:440px}
 .mini-part{display:flex;align-items:center;gap:20px;background:var(--surface);padding:14px 20px;margin-top:26px;max-width:440px}
@@ -449,8 +449,8 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .mini-part span{font-size:.8rem;color:var(--mute)}
 .hint{display:block;margin-top:6px;font-size:.76rem;color:var(--mute)}
 .pd-ask .form{max-width:none}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.pd-related{padding:100px 0 120px}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card img{object-fit:contain;background:#fff;border:1px solid var(--line)}
+.light section.pd-related{padding:100px 0 120px}
+.light .part-card img{object-fit:contain;border:1px solid var(--line)}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .part-card img{background:#fff}
 @media (max-width:1100px){
   .searchbar{grid-template-columns:1fr 1fr 1fr}
   .searchbar label:first-child{grid-column:1/-1}
@@ -463,7 +463,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
   .fit-box{margin-top:0}
 }
 @media (max-width:640px){
-  :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.cat-top,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.pd-top{padding:56px 0}
+  .light section.cat-top,.light section.pd-top{padding:56px 0}
   .searchbar{grid-template-columns:1fr 1fr}
   .searchbar .btn{grid-column:1/-1;justify-content:center}
   .side-filters{grid-template-columns:1fr}
@@ -486,7 +486,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .mini{white-space:nowrap}
 
 /* ===== Booking (Claude Design mockup, 2026-12-17) ===== */
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.bk-top{padding:80px 0 120px}
+.light section.bk-top{padding:80px 0 120px}
 .bk-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:56px}
 .bk-intro .lead{margin:0}
 .bk-talk{margin:0;text-align:right;font-size:.9rem}
@@ -568,13 +568,13 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .map-off b{position:absolute;left:24px;right:24px;bottom:62px;font:600 .9rem/1.4 var(--font-head);letter-spacing:.03em}
 .map-off .go{position:absolute;left:24px;bottom:24px;font:600 .74rem/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:#fff;padding-bottom:8px;border-bottom:2px solid var(--accent)}
 .map-off:hover .pin{box-shadow:0 0 0 16px rgb(225 20 28 / .22)}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.nf{position:relative;overflow:hidden;padding:140px 0 160px}
+.light section.nf{position:relative;overflow:hidden;padding:140px 0 160px}
 .nf-num{position:absolute;right:-2%;top:50%;transform:translateY(-50%);font:700 clamp(10rem,30vw,26rem)/1 var(--font-head);color:transparent;-webkit-text-stroke:2px var(--panel-2);pointer-events:none}
 .nf .wrap{position:relative}
 .nf .lead{max-width:520px;margin-bottom:36px}
 
 /* ===== Finance (2026-12-17) ===== */
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.fn-hero{background:#000;padding:110px 0 0;--head:#fff}
+.light section.fn-hero{padding:110px 0 0}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.fn-hero{background:#000;--head:#fff}
 .fn-hero .kicker,.fn-dark .kicker{color:#fff}
 .fn-hero .ol{-webkit-text-stroke-color:#fff}
 .fn-hero h1{max-width:900px}
@@ -584,7 +584,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .fn-hero .stats b{font-size:1.45rem}
 .fn-hero .stats>div{min-width:0}
 @media (max-width:560px){.fn-hero .stats{grid-template-columns:1fr}.fn-hero .stats>div{padding:20px 22px}}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.fn-calc{padding:110px 0}
+.light section.fn-calc{padding:110px 0}
 .fn-calc .lead{max-width:600px;margin-bottom:44px}
 .fc{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:56px;align-items:start}
 .fc-in{display:grid;gap:34px}
@@ -612,7 +612,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.fn-dark{background:#000;--head:#fff}
 .fn-steps{grid-template-columns:repeat(4,1fr);margin:36px 0 0}
 .fn-steps li{flex-direction:column;gap:18px;background:var(--dark-2);padding:30px 28px}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.fn-apply{background:var(--panel);padding:110px 0 120px}
+.light section.fn-apply{padding:110px 0 120px}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.fn-apply{background:var(--panel)}
 .fn-apply .pick{background:var(--surface)}.fn-apply .pick:hover{background:var(--panel-2)}
 .fn-apply .pick[aria-pressed=true]{background:var(--head);color:var(--surface)}
 .fn-apply .bk-aside{background:var(--surface)}
@@ -632,7 +632,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .fn-faq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:64px}
 @media (max-width:1100px){.fc{grid-template-columns:1fr}.fc-out{position:static}.fn-steps{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){
-  :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) section.fn-hero{padding-top:70px}
+  .light section.fn-hero{padding-top:70px}
   .fn-hero .btn-row{margin-bottom:50px}
   .fc-bands{grid-template-columns:1fr 1fr}
   .fn-picks,.fn-picks.five{grid-template-columns:1fr 1fr}
