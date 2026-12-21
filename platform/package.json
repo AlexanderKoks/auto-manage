@@ -1,7 +1,7 @@
 {
   "name": "mila-platform",
   "version": "1.0.0",
-  "description": "Mila Auto Service: site + admin (Next.js + Payload CMS)",
+  "description": "Mila Auto Group: site + admin (Next.js + Payload CMS)",
   "license": "MIT",
   "type": "module",
   "scripts": {

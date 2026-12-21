@@ -1,7 +1,7 @@
 import type { Locale } from './config'
 
 const en = {
-  nav: { home: 'Home', services: 'Services', parts: 'Parts', finance: 'Finance', book: 'Book service', contact: 'Contact', theme: 'Light or dark theme', language: 'Language' },
+  nav: { home: 'Home', services: 'Services', parts: 'Parts', cars: 'Cars for sale', newTab: '(opens in a new tab)', book: 'Book service', contact: 'Contact', theme: 'Light or dark theme', language: 'Language' },
   pilotBanner: 'Pilot version for internal review. Not open to customers yet.',
   hero: {
     kicker: 'Auto repair · Used parts · Dallas, TX',
@@ -41,7 +41,7 @@ const en = {
     email: 'Email (optional)',
     message: 'What is going on with the car?',
     consent:
-      'I agree to receive text messages from Mila Auto about my appointment. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.',
+      'I agree to receive text messages from Mila Auto Group about my appointment. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.',
     submit: 'Send request',
     ok: 'Thank you! We received your request and will contact you shortly.',
     error: 'Please check the highlighted fields.',
@@ -54,7 +54,7 @@ const en = {
 export type Dictionary = typeof en
 
 const es: Dictionary = {
-  nav: { home: 'Inicio', services: 'Servicios', parts: 'Piezas', finance: 'Financiamiento', book: 'Agendar servicio', contact: 'Contacto', theme: 'Tema claro u oscuro', language: 'Idioma' },
+  nav: { home: 'Inicio', services: 'Servicios', parts: 'Piezas', cars: 'Autos en venta', newTab: '(se abre en una pestaña nueva)', book: 'Agendar servicio', contact: 'Contacto', theme: 'Tema claro u oscuro', language: 'Idioma' },
   pilotBanner: 'Versión piloto para revisión interna. Aún no está abierta a clientes.',
   hero: {
     kicker: 'Taller mecánico · Piezas usadas · Dallas, TX',
@@ -94,7 +94,7 @@ const es: Dictionary = {
     email: 'Correo (opcional)',
     message: '¿Qué le pasa al auto?',
     consent:
-      'Acepto recibir mensajes de texto de Mila Auto sobre mi cita. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para cancelar, HELP para ayuda. El consentimiento no es condición de compra.',
+      'Acepto recibir mensajes de texto de Mila Auto Group sobre mi cita. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para cancelar, HELP para ayuda. El consentimiento no es condición de compra.',
     submit: 'Enviar solicitud',
     ok: '¡Gracias! Recibimos su solicitud y le contactaremos pronto.',
     error: 'Revise los campos marcados.',
@@ -105,7 +105,7 @@ const es: Dictionary = {
 }
 
 const ru: Dictionary = {
-  nav: { home: 'Главная', services: 'Услуги', parts: 'Запчасти', finance: 'Кредит', book: 'Записаться', contact: 'Контакты', theme: 'Светлая или тёмная тема', language: 'Язык' },
+  nav: { home: 'Главная', services: 'Услуги', parts: 'Запчасти', cars: 'Авто в продаже', newTab: '(откроется в новой вкладке)', book: 'Записаться', contact: 'Контакты', theme: 'Светлая или тёмная тема', language: 'Язык' },
   pilotBanner: 'Пилотная версия для внутреннего просмотра. Пока не открыта для клиентов.',
   hero: {
     kicker: 'Автосервис · Б/у запчасти · Даллас, Техас',
@@ -145,7 +145,7 @@ const ru: Dictionary = {
     email: 'Email (необязательно)',
     message: 'Что происходит с машиной?',
     consent:
-      'Я согласен получать SMS от Mila Auto о моей записи. Может взиматься плата оператора. Ответьте STOP для отписки, HELP для помощи. Согласие не является условием покупки.',
+      'Я согласен получать SMS от Mila Auto Group о моей записи. Может взиматься плата оператора. Ответьте STOP для отписки, HELP для помощи. Согласие не является условием покупки.',
     submit: 'Отправить заявку',
     ok: 'Спасибо! Мы получили заявку и скоро свяжемся с вами.',
     error: 'Проверьте отмеченные поля.',

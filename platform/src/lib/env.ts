@@ -23,7 +23,7 @@ const schema = z.object({
   // Notifications. Empty = log to console (pilot without own domain).
   EMAIL_PROVIDER: z.enum(['console', 'resend']).default('console'),
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default('Mila Auto <no-reply@example.com>'),
+  EMAIL_FROM: z.string().default('Mila Auto Group <no-reply@example.com>'),
   NOTIFY_EMAIL: z.string().optional(),
   SMS_PROVIDER: z.enum(['console', 'twilio']).default('console'),
 

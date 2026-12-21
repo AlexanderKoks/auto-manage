@@ -6,7 +6,7 @@ export function BusinessJsonLd({ s }: { s: Setting }) {
   const data = {
     '@context': 'https://schema.org',
     '@type': ['AutoRepair', 'AutoPartsStore'],
-    name: s.businessName ?? 'Mila Auto Service',
+    name: s.businessName ?? 'Mila Auto Group',
     url: env.SITE_URL,
     logo: `${env.SITE_URL}/brand/icon-512.png`,
     image: `${env.SITE_URL}/brand/icon-512.png`,

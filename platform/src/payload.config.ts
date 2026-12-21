@@ -25,7 +25,7 @@ export default buildConfig({
   serverURL: env.SITE_URL,
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · Mila Auto Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
+    meta: { titleSuffix: ' · Mila Auto Group Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
     importMap: { baseDir: path.resolve(dirname) },
     components: { beforeDashboard: ['/components/admin/Attention#Attention'] },
   },

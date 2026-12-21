@@ -4,7 +4,7 @@ import { consentFields } from './Bookings'
 
 export const Leads: CollectionConfig = {
   slug: 'leads',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'type', 'phone', 'status', 'createdAt'], group: 'Inbox', description: 'Questions and requests from the website: parts, cars, finance, general.' },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'type', 'phone', 'status', 'createdAt'], group: 'Inbox', description: 'Questions and requests from the website: parts and general. Car sale leads go to the dealer site.' },
   access: {
     create: () => false,
     read: rolesOr('service-advisor', 'parts-editor'),
