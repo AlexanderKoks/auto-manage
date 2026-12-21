@@ -13,6 +13,7 @@ import { Services } from './collections/Services'
 import { Parts } from './collections/Parts'
 import { Vehicles } from './collections/Vehicles'
 import { Bookings } from './collections/Bookings'
+import { BookingExceptions } from './collections/BookingExceptions'
 import { Leads } from './collections/Leads'
 import { Settings } from './globals/Settings'
 import { HomePage } from './globals/HomePage'
@@ -27,10 +28,14 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' · Mila Auto Group Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
     importMap: { baseDir: path.resolve(dirname) },
-    components: { beforeDashboard: ['/components/admin/Attention#Attention'] },
+    components: {
+      beforeDashboard: ['/components/admin/Attention#Attention'],
+      beforeNavLinks: ['/components/admin/ScheduleLink#ScheduleLink'],
+      views: { schedule: { Component: '/components/admin/Schedule#Schedule', path: '/schedule', meta: { title: 'Schedule' } } },
+    },
   },
   // Order = admin menu order: Inbox, Stock, Website, System (Company settings follow as a global).
-  collections: [Bookings, Leads, Parts, Vehicles, Media, Services, Users],
+  collections: [Bookings, BookingExceptions, Leads, Parts, Vehicles, Media, Services, Users],
   globals: [HomePage, Settings],
   localization: {
     locales: LOCALES.map((code) => ({ code, label: code.toUpperCase() })),

@@ -1,20 +1,22 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useState, useTransition } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { submitBooking, type FormState } from '@/app/(frontend)/[locale]/actions'
 import { localePath, type Locale } from '@/i18n/config'
 import { getBookDict } from '@/i18n/book'
+import { formatDay } from '@/lib/booking/time'
+import type { Calendars } from '@/lib/data/requests'
+import { BookingCalendar } from './BookingCalendar'
 import { Honeypot } from './FormBits'
 
-export type BookService = { id: number; title: string; price: string }
-export type BookDay = { iso: string; dow: string; date: string }
+export type BookService = { id: number; title: string; price: string; inspection: boolean }
 
 type Props = {
   locale: Locale
   services: BookService[]
-  days: BookDay[]
-  slots: string[]
+  calendars: Calendars
   preselect?: number
   phone: string
   where: string
@@ -40,12 +42,12 @@ const YEARS = Array.from({ length: 2027 - 1995 }, (_, i) => String(2026 - i))
  * Four-step booking (service, date and time, car, contact) from the Claude Design mockup.
  * Everything lives in one form; hidden inputs carry the choices to the same server action as before.
  */
-export function BookingForm({ locale, services, days, slots, preselect, phone, where }: Props) {
+export function BookingForm({ locale, services, calendars, preselect, phone, where }: Props) {
   const d = getBookDict(locale)
   const [state, action, pending] = useActionState<FormState, FormData>(submitBooking, {})
   const [step, setStep] = useState(preselect ? 2 : 1)
   const [service, setService] = useState<number | 'other' | null>(preselect ?? null)
-  const [day, setDay] = useState<number | null>(null)
+  const [day, setDay] = useState<string | null>(null)
   const [time, setTime] = useState<string | null>(null)
   const [car, setCar] = useState({ year: '', make: '', model: '' })
   const [note, setNote] = useState('')
@@ -53,17 +55,42 @@ export function BookingForm({ locale, services, days, slots, preselect, phone, w
   const [lang, setLang] = useState<string>(locale)
   const [consent, setConsent] = useState(false)
   const [tried, setTried] = useState(false)
+  const router = useRouter()
+  const [refreshing, startRefresh] = useTransition()
+
+  // Newest free places win: from the page (also after a refresh) or from a refused submit.
+  const [fresh, setFresh] = useState(calendars)
+  const [seenPage, setSeenPage] = useState(calendars)
+  if (calendars !== seenPage) {
+    setSeenPage(calendars)
+    setFresh(calendars)
+  }
+  const [seenState, setSeenState] = useState(state)
+  if (state !== seenState) {
+    setSeenState(state)
+    if (state.calendars) {
+      // The time was taken while the customer filled the form: back to the calendar, nothing typed is lost
+      setFresh(state.calendars)
+      setTime(null)
+      setStep(2)
+    }
+  }
+  const days = (typeof service === 'number' ? fresh[service] : undefined) ?? fresh.any
+  const curDay = days.find((x) => x.day === day)
+  // A choice survives only while it is still free, e.g. after switching to a service with its own limit
+  const okTime = curDay?.times.some((x) => x.time === time && x.free) ? time : null
 
   const cur = services.find((s) => s.id === service)
   const svcName = cur ? cur.title : service === 'other' ? d.other : '—'
   const svcPrice = cur ? cur.price : service === 'other' ? d.otherPrice : ''
-  const dayText = day != null ? `${days[day].dow} ${days[day].date}` : ''
-  const whenText = day != null ? `${dayText}${time ? `, ${slotLabel(time, locale)}` : ''}` : '—'
+  const dayText = day ? formatDay(day, locale === 'en' ? 'en-US' : locale, { weekday: 'short', month: 'short', day: 'numeric' }) : ''
+  const whenText = day ? `${dayText}${okTime ? `, ${slotLabel(okTime, locale)}` : ''}` : '—'
+  const whenLabel = cur?.inspection ? d.inspection : d.dropoff
   const carText = [car.year, car.make, car.model].filter(Boolean).join(' ') || '—'
   const serverErr = state.errors ?? {}
   const nameErr = (tried && !who.name.trim()) || !!serverErr.name
   const phoneErr = (tried && who.phone.replace(/\D/g, '').length < 7) || !!serverErr.phone
-  const canNext = step === 1 ? service != null : step === 2 ? day != null && !!time : step === 3 ? !!(car.year && car.make.trim() && car.model.trim()) : true
+  const canNext = step === 1 ? service != null : step === 2 ? !!okTime : step === 3 ? !!(car.year && car.make.trim() && car.model.trim()) : true
   const message = [note.trim(), d.langLine(LANGS.find((l) => l[0] === lang)?.[1] ?? lang)].filter(Boolean).join('\n')
 
   if (state.ok)
@@ -79,7 +106,7 @@ export function BookingForm({ locale, services, days, slots, preselect, phone, w
             <span>{[svcName, svcPrice].filter(Boolean).join(' · ')}</span>
           </li>
           <li>
-            <span>{d.dropoff}</span>
+            <span>{whenLabel}</span>
             <span>{whenText}</span>
           </li>
           <li>
@@ -102,6 +129,7 @@ export function BookingForm({ locale, services, days, slots, preselect, phone, w
 
   const next = () => {
     if (!canNext) return
+    if (step === 1) startRefresh(() => router.refresh()) // the page may have been open for a while
     setStep(step + 1)
   }
 
@@ -122,7 +150,7 @@ export function BookingForm({ locale, services, days, slots, preselect, phone, w
         <p className="bk-of">{d.stepOf(step, d.steps[step - 1])}</p>
         {step > 1 && (
           <div className="bk-strip">
-            <span>{[svcName, day != null ? whenText : ''].filter(Boolean).join(' · ')}</span>
+            <span>{[svcName, day ? whenText : ''].filter(Boolean).join(' · ')}</span>
             <button type="button" onClick={() => setStep(1)}>
               {d.edit}
             </button>
@@ -145,8 +173,8 @@ export function BookingForm({ locale, services, days, slots, preselect, phone, w
         >
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="service" value={typeof service === 'number' ? service : ''} />
-          <input type="hidden" name="preferredDate" value={day != null ? days[day].iso : ''} />
-          <input type="hidden" name="timeSlot" value={time ?? ''} />
+          <input type="hidden" name="day" value={day ?? ''} />
+          <input type="hidden" name="time" value={okTime ?? ''} />
           <input type="hidden" name="vehicle" value={carText === '—' ? '' : carText} />
           <input type="hidden" name="message" value={message} />
           <Honeypot />
@@ -169,33 +197,42 @@ export function BookingForm({ locale, services, days, slots, preselect, phone, w
           {step === 2 && (
             <fieldset aria-labelledby="bk-h2">
               <h2 className="bk-h" id="bk-h2">{d.dayTitle}</h2>
-              <p className="bk-lead">{d.dayLead}</p>
-              <div className="bk-days">
-                {days.map((x, i) => (
-                  <button
-                    key={x.iso}
-                    type="button"
-                    className="pick"
-                    aria-pressed={day === i}
-                    onClick={() => {
-                      setDay(i)
-                      setTime(null)
-                    }}
-                  >
-                    <span>{x.dow}</span>
-                    <b>{x.date}</b>
-                  </button>
-                ))}
-              </div>
-              <h3 className="bk-h3">{d.timeTitle(day != null ? dayText : d.pickDayFirst)}</h3>
-              <div className="bk-times">
-                {slots.map((s) => (
-                  <button key={s} type="button" className="pick" aria-pressed={time === s} disabled={day == null} onClick={() => setTime(s)}>
-                    {slotLabel(s, locale)}
-                  </button>
-                ))}
-              </div>
-              <p className="small">{d.slotsNote}</p>
+              <p className="bk-lead">{cur?.inspection ? d.inspectionNote : d.dayLead}</p>
+              {state.calendars && !okTime && (
+                <p className="bk-alert" role="alert">
+                  {state.message}
+                </p>
+              )}
+              {days.some((x) => x.left) ? (
+                <BookingCalendar
+                  locale={locale}
+                  days={days}
+                  value={day}
+                  onPick={(v) => {
+                    setDay(v)
+                    setTime(null)
+                  }}
+                />
+              ) : (
+                <p className="bk-alert">
+                  {d.noTimes} {phone}
+                </p>
+              )}
+              <p className="sr-only" role="status">
+                {refreshing ? d.loading : ''}
+              </p>
+              {curDay && curDay.left > 0 && (
+                <>
+                  <h3 className="bk-h3">{d.timeTitle(dayText)}</h3>
+                  <div className="bk-times">
+                    {curDay.times.map((x) => (
+                      <button key={x.time} type="button" className="pick" aria-pressed={okTime === x.time} disabled={!x.free} onClick={() => setTime(x.time)}>
+                        {slotLabel(x.time, locale)}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </fieldset>
           )}
 
@@ -235,7 +272,11 @@ export function BookingForm({ locale, services, days, slots, preselect, phone, w
             <fieldset aria-labelledby="bk-h4">
               <h2 className="bk-h" id="bk-h4">{d.contactTitle}</h2>
               <p className="bk-lead">{d.contactLead}</p>
-              {(nameErr || phoneErr || (state.message && !state.ok)) && <p className="bk-alert">{state.message && !tried ? state.message : d.checkField}</p>}
+              {(nameErr || phoneErr || (state.message && !state.calendars)) && (
+                <p className="bk-alert" role="alert">
+                  {nameErr || phoneErr || serverErr.email ? d.checkField : state.message}
+                </p>
+              )}
               <div className="bk-two">
                 <div>
                   <label htmlFor="b-name">{d.name}</label>
@@ -294,7 +335,7 @@ export function BookingForm({ locale, services, days, slots, preselect, phone, w
             </span>
           </li>
           <li>
-            <span>{d.dropoff}</span>
+            <span>{whenLabel}</span>
             <span>{whenText}</span>
           </li>
           <li>

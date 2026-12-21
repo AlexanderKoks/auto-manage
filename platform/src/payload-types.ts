@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     bookings: Booking;
+    'booking-exceptions': BookingException;
     leads: Lead;
     parts: Part;
     vehicles: Vehicle;
@@ -82,6 +83,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     bookings: BookingsSelect<false> | BookingsSelect<true>;
+    'booking-exceptions': BookingExceptionsSelect<false> | BookingExceptionsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     parts: PartsSelect<false> | PartsSelect<true>;
     vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
@@ -134,7 +136,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Service bookings from the website. Call the customer, then set the status.
+ * All service bookings. Add calls and walk-ins here too: the site counts them and hides the taken places.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bookings".
@@ -143,6 +145,16 @@ export interface Booking {
   id: number;
   status?: ('New' | 'Confirmed' | 'Done' | 'Cancelled' | 'No-show') | null;
   service?: (number | null) | Service;
+  startsAt?: string | null;
+  startsAt_tz?: 'America/Chicago' | null;
+  /**
+   * How the customer booked
+   */
+  source?: ('Website' | 'Phone' | 'Walk-in') | null;
+  /**
+   * Tick to take the car even if the day or time is full or closed
+   */
+  overLimit?: boolean | null;
   preferredDate?: string | null;
   timeSlot?: string | null;
   /**
@@ -218,6 +230,14 @@ export interface Service {
    * Shown time, e.g. "45–60 min". Empty = from duration, or "after inspection"
    */
   timeText?: string | null;
+  /**
+   * What the customer books on the site
+   */
+  bookingMode?: ('dropoff' | 'inspection' | 'off') | null;
+  /**
+   * Limit for this service only. Empty = just the limit of the day
+   */
+  maxPerDay?: number | null;
   includes?:
     | {
         item: string;
@@ -301,6 +321,34 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * Holidays and days with fewer places. The usual week is in Company settings → Booking.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "booking-exceptions".
+ */
+export interface BookingException {
+  id: number;
+  from: string;
+  /**
+   * Only for several days in a row
+   */
+  to?: string | null;
+  /**
+   * 0 = closed for bookings
+   */
+  maxCars: number;
+  /**
+   * Empty = the usual times of that weekday
+   */
+  times?: string | null;
+  /**
+   * For staff only, e.g. Christmas
+   */
+  note: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Questions and requests from the website: parts and general. Car sale leads go to the dealer site.
@@ -514,6 +562,10 @@ export interface PayloadLockedDocument {
         value: number | Booking;
       } | null)
     | ({
+        relationTo: 'booking-exceptions';
+        value: number | BookingException;
+      } | null)
+    | ({
         relationTo: 'leads';
         value: number | Lead;
       } | null)
@@ -586,6 +638,10 @@ export interface PayloadMigration {
 export interface BookingsSelect<T extends boolean = true> {
   status?: T;
   service?: T;
+  startsAt?: T;
+  startsAt_tz?: T;
+  source?: T;
+  overLimit?: T;
   preferredDate?: T;
   timeSlot?: T;
   vehicle?: T;
@@ -598,6 +654,19 @@ export interface BookingsSelect<T extends boolean = true> {
   consentAt?: T;
   locale?: T;
   utm?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "booking-exceptions_select".
+ */
+export interface BookingExceptionsSelect<T extends boolean = true> {
+  from?: T;
+  to?: T;
+  maxCars?: T;
+  times?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -760,6 +829,8 @@ export interface ServicesSelect<T extends boolean = true> {
   order?: T;
   category?: T;
   timeText?: T;
+  bookingMode?: T;
+  maxPerDay?: T;
   includes?:
     | T
     | {
@@ -1011,9 +1082,42 @@ export interface Setting {
      */
     google?: string | null;
   };
+  bookingMaxPerTime?: number | null;
+  bookingNoticeHours?: number | null;
+  bookingDaysAhead?: number | null;
   /**
-   * Start times offered on /book, 24-hour, comma separated, e.g. 09:00,10:30,12:00
+   * 24-hour times, comma separated. No times or 0 cars = closed for bookings.
    */
+  bookingWeek?: {
+    mon?: {
+      times?: string | null;
+      maxCars?: number | null;
+    };
+    tue?: {
+      times?: string | null;
+      maxCars?: number | null;
+    };
+    wed?: {
+      times?: string | null;
+      maxCars?: number | null;
+    };
+    thu?: {
+      times?: string | null;
+      maxCars?: number | null;
+    };
+    fri?: {
+      times?: string | null;
+      maxCars?: number | null;
+    };
+    sat?: {
+      times?: string | null;
+      maxCars?: number | null;
+    };
+    sun?: {
+      times?: string | null;
+      maxCars?: number | null;
+    };
+  };
   timeSlots?: string | null;
   /**
    * Optional line at the top of every page, e.g. a holiday schedule. Empty = hidden
@@ -1028,7 +1132,7 @@ export interface Setting {
    */
   shopPhoto?: (number | null) | Media;
   /**
-   * Show the Google map of the address on the home page (loads after a click)
+   * Show the Google map of the address on the home page
    */
   showMap?: boolean | null;
   /**
@@ -1142,6 +1246,55 @@ export interface SettingsSelect<T extends boolean = true> {
         youtube?: T;
         facebook?: T;
         google?: T;
+      };
+  bookingMaxPerTime?: T;
+  bookingNoticeHours?: T;
+  bookingDaysAhead?: T;
+  bookingWeek?:
+    | T
+    | {
+        mon?:
+          | T
+          | {
+              times?: T;
+              maxCars?: T;
+            };
+        tue?:
+          | T
+          | {
+              times?: T;
+              maxCars?: T;
+            };
+        wed?:
+          | T
+          | {
+              times?: T;
+              maxCars?: T;
+            };
+        thu?:
+          | T
+          | {
+              times?: T;
+              maxCars?: T;
+            };
+        fri?:
+          | T
+          | {
+              times?: T;
+              maxCars?: T;
+            };
+        sat?:
+          | T
+          | {
+              times?: T;
+              maxCars?: T;
+            };
+        sun?:
+          | T
+          | {
+              times?: T;
+              maxCars?: T;
+            };
       };
   timeSlots?: T;
   announcement?: T;

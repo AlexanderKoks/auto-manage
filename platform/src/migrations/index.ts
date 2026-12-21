@@ -7,6 +7,7 @@ import * as migration_20261217_185257_settings_shop_photo_map from './20261217_1
 import * as migration_20261218_005441_home_page_contacts from './20261218_005441_home_page_contacts';
 import * as migration_20261219_060148_parts_optional_vehicle from './20261219_060148_parts_optional_vehicle';
 import * as migration_20261221_034751_rebrand_donor_cars from './20261221_034751_rebrand_donor_cars';
+import * as migration_20261221_215145_booking_places from './20261221_215145_booking_places';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261221_034751_rebrand_donor_cars.up,
     down: migration_20261221_034751_rebrand_donor_cars.down,
-    name: '20261221_034751_rebrand_donor_cars'
+    name: '20261221_034751_rebrand_donor_cars',
+  },
+  {
+    up: migration_20261221_215145_booking_places.up,
+    down: migration_20261221_215145_booking_places.down,
+    name: '20261221_215145_booking_places'
   },
 ];
