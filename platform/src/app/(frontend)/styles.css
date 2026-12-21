@@ -51,8 +51,8 @@ section.alt{background:var(--dark-2)}
 .nav a{position:relative;display:flex;white-space:nowrap;align-items:center;padding:0 18px;text-decoration:none;color:#fff;transition:background var(--ease),color var(--ease)}
 .nav a::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--bar);background:var(--accent);transform:scaleX(0);transition:transform var(--ease)}
 .nav a:hover{color:var(--mute)}
-.nav a[aria-current=page]{background:var(--dark-3);color:#fff}
-.nav a[aria-current=page]::before{transform:scaleX(1)}
+.nav a:is([aria-current=page],[aria-current=location]){background:var(--dark-3);color:#fff}
+.nav a:is([aria-current=page],[aria-current=location])::before{transform:scaleX(1)}
 .lang{display:flex;align-items:center;gap:6px;font:600 .8rem/1 var(--font-head)}
 .lang a{text-decoration:none;color:var(--mute);padding:6px}.lang a:hover{color:#fff}.lang a[aria-current=true]{color:#fff;border-bottom:2px solid var(--accent)}
 .hphone{display:flex;align-items:center;gap:8px;font:600 .9rem/1 var(--font-head);letter-spacing:.03em;white-space:nowrap;color:#fff}
@@ -226,7 +226,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .light .header{border-bottom:0}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .header{background:rgb(255 255 255 / .96);box-shadow:0 0 10px rgb(0 0 0 / .04)}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .logo{color:#000}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .nav a{color:#000}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .nav a:hover{color:var(--mute)}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .nav a[aria-current=page]{background:var(--panel);color:#000}
+:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .nav a:is([aria-current=page],[aria-current=location]){background:var(--panel);color:#000}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .lang a{color:var(--mute)}:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .lang a:hover,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .lang a[aria-current=true]{color:#000}
 .crumbs{background:var(--panel)}
 .crumbs ol{list-style:none;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;min-height:111px;font:600 .82rem/1.4 var(--font-head);text-transform:uppercase;letter-spacing:.04em}
