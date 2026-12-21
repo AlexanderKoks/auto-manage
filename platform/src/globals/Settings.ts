@@ -133,7 +133,7 @@ export const Settings: GlobalConfig = {
               defaultValue: true,
               admin: {
                 description:
-                  'Show the Google map of the address on the home page (loads after a click)',
+                  'Show the Google map of the address on the home page',
               },
             },
           ],
