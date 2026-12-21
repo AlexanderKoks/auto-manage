@@ -1,28 +1,36 @@
 import Link from 'next/link'
 import { LOCALES, localePath, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
-import { getContacts } from '@/lib/data/settings'
+import { getContacts, getSettings } from '@/lib/data/settings'
 import { ThemeToggle } from './ThemeToggle'
 import { ContactLink } from './ContactLink'
 
 const NAV = [
   { href: '/services', key: 'services' },
   { href: '/parts', key: 'parts' },
-  { href: '/finance', key: 'finance' },
   { href: '/#visit', key: 'contact' },
 ] as const
 
 export async function Header({ locale, t, path = '/' }: { locale: Locale; t: Dictionary; path?: string }) {
-  const c = await getContacts(locale)
-  const links = NAV.map(({ href, key }) =>
-    href === '/#visit' ? (
-      <ContactLink key={href} href={localePath(locale, href)} label={t.nav[key]} />
-    ) : (
-      <Link key={href} href={localePath(locale, href)} aria-current={path.startsWith(href) ? 'page' : undefined}>
-        {t.nav[key]}
-      </Link>
+  const [c, s] = await Promise.all([getContacts(locale), getSettings(locale)])
+  const links = [
+    ...NAV.map(({ href, key }) =>
+      href === '/#visit' ? (
+        <ContactLink key={href} href={localePath(locale, href)} label={t.nav[key]} />
+      ) : (
+        <Link key={href} href={localePath(locale, href)} aria-current={path.startsWith(href) ? 'page' : undefined}>
+          {t.nav[key]}
+        </Link>
+      ),
     ),
-  )
+    // Car sales live on the dealer site, not here (Settings → Website → Cars for sale link)
+    s.carsForSaleUrl ? (
+      <a key="cars" href={s.carsForSaleUrl} target="_blank" rel="noopener">
+        {t.nav.cars} <span aria-hidden="true">↗</span>
+        <span className="sr-only"> {t.nav.newTab}</span>
+      </a>
+    ) : null,
+  ]
   const langs = LOCALES.map((l) => (
   <Link key={l} href={localePath(l, path)} hrefLang={l} aria-current={l === locale}>
     {l.toUpperCase()}
@@ -32,7 +40,7 @@ export async function Header({ locale, t, path = '/' }: { locale: Locale; t: Dic
     <header className="header">
       <div className="wrap">
         <Link className="logo" href={localePath(locale)}>
-          Mila <b>Auto</b> Service
+          Mila <b>Auto</b> Group
         </Link>
         <nav className="nav" aria-label="Main">
           {links}

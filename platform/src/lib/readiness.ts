@@ -20,11 +20,9 @@ export const PART_CHECKS: Check[] = [
 
 export const VEHICLE_CHECKS: Check[] = [
   ['VIN', (d) => String(d.vin ?? '').length === 17],
-  ['10+ photos', (d) => count(d.photos) >= 10],
-  ['price', (d) => has(d.price)],
+  ['photos', (d) => count(d.photos) >= 1],
   ['mileage', (d) => has(d.mileage)],
   ['description', (d) => has(d.description)],
-  ['credit application link', (d) => has(d.creditAppUrl)],
 ]
 
 export const SERVICE_CHECKS: Check[] = [

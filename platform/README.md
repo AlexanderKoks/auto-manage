@@ -1,4 +1,4 @@
-# Mila Auto Service — platform (pilot)
+# Mila Auto Group — platform (pilot)
 
 Сайт автосервиса и запчастей + админка в одном проекте: **Next.js 16 + Payload CMS 3 + Postgres + S3 (Cloudflare R2)**.
 План проекта: https://claude.ai/artifact/TaLjXQejSRMUSgFopV8jTz (раздел «Архитектура под переезд»).
@@ -9,7 +9,7 @@
 
 | Путь | Что |
 |---|---|
-| `src/collections/` | Services, Parts (+fitments), Vehicles, Bookings, Leads, Media, Users (персонал) |
+| `src/collections/` | Services, Parts (+fitments), Vehicles (donor cars, staff only), Bookings, Leads, Media, Users (персонал) |
 | `src/globals/Settings.ts` | телефон, адрес, часы, слоты записи (сейчас заглушки) |
 | `src/access/roles.ts` | роли: owner, admin, parts-editor, service-advisor, content-editor |
 | `src/lib/env.ts` | **вся конфигурация**: проверка переменных окружения при старте |

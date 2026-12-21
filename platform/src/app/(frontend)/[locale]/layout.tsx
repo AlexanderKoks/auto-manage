@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const l = (isLocale(locale) ? locale : 'en') as Locale
   return {
     metadataBase: new URL(env.SITE_URL),
-    title: { default: 'Mila Auto Service · Auto repair & used parts in Dallas', template: '%s · Mila Auto Service' },
+    title: { default: 'Mila Auto Group · Auto repair & used parts in Dallas', template: '%s · Mila Auto Group' },
     description: 'Auto repair, diagnostics, body work and quality used OEM parts in Dallas, TX.',
     robots: env.isPilot ? { index: false, follow: false } : undefined,
     alternates: {

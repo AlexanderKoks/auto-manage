@@ -303,7 +303,7 @@ export interface Media {
   };
 }
 /**
- * Questions and requests from the website: parts, cars, finance, general.
+ * Questions and requests from the website: parts and general. Car sale leads go to the dealer site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
@@ -454,7 +454,7 @@ export interface Part {
   createdAt: string;
 }
 /**
- * Cars for sale and donor cars. Enter the VIN and press "Decode VIN" to fill year, make and model.
+ * Cars we take parts from. Enter the VIN and press "Decode VIN" to fill year, make and model. Cars for sale are listed on milaautogroup.com, not here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vehicles".
@@ -469,15 +469,12 @@ export interface Vehicle {
   model: string;
   trim?: string | null;
   mileage?: number | null;
-  /**
-   * Advertised price incl. mandatory fees except tax/title/registration
-   */
   price?: number | null;
   photos?: (number | Media)[] | null;
-  description?: string | null;
   /**
-   * Dealer Essential credit application link
+   * Condition, damage, what is still on the car
    */
+  description?: string | null;
   creditAppUrl?: string | null;
   internalNotes?: string | null;
   /**
@@ -1023,6 +1020,10 @@ export interface Setting {
    */
   announcement?: string | null;
   /**
+   * Car sales are not on this site. The "Cars for sale" link in the menu and footer opens this address in a new tab (dealer site, CarGurus…). Empty = link hidden
+   */
+  carsForSaleUrl?: string | null;
+  /**
    * Home "how it works" photo, portrait 4:5, e.g. a technician showing a customer the part. Empty = placeholder
    */
   shopPhoto?: (number | null) | Media;
@@ -1144,6 +1145,7 @@ export interface SettingsSelect<T extends boolean = true> {
       };
   timeSlots?: T;
   announcement?: T;
+  carsForSaleUrl?: T;
   shopPhoto?: T;
   showMap?: T;
   heroCar?:

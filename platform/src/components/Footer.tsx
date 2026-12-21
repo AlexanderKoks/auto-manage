@@ -14,9 +14,15 @@ export async function Footer({ t, s, locale }: { t: Dictionary; s: Setting; loca
       <div className="wrap cols">
         <div>
           <Link className="logo" href={localePath(locale)}>
-            Mila <b>Auto</b> Service
+            Mila <b>Auto</b> Group
           </Link>
           <p>{h.footerAbout}</p>
+          {/* Car sales are on the dealer site (Settings → Website → Cars for sale link) */}
+          {s.carsForSaleUrl && (
+            <a href={s.carsForSaleUrl} target="_blank" rel="noopener">
+              {t.nav.cars} ↗<span className="sr-only"> {t.nav.newTab}</span>
+            </a>
+          )}
         </div>
         <div>
           <h3>{t.nav.services}</h3>

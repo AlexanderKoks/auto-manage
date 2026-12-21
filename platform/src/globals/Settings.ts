@@ -15,7 +15,7 @@ export const Settings: GlobalConfig = {
         {
           label: 'Company',
           description:
-            'Entered once, used everywhere: header, footer, contact block, booking, finance and Google business data.',
+            'Entered once, used everywhere: header, footer, contact block, booking and Google business data.',
           fields: [
             {
               name: 'contactsConfirmed',
@@ -27,7 +27,7 @@ export const Settings: GlobalConfig = {
                   'Off: the site shows placeholders, (214) [000-0000] and [hours], with no call links. Turn on only after the owner confirms the phone and hours below.',
               },
             },
-            { name: 'businessName', type: 'text', defaultValue: 'Mila Auto Service' },
+            { name: 'businessName', type: 'text', defaultValue: 'Mila Auto Group' },
             {
               name: 'phone',
               type: 'text',
@@ -95,7 +95,7 @@ export const Settings: GlobalConfig = {
         },
         {
           label: 'Website',
-          description: 'Site-wide bits: top announcement bar, home page photo and map.',
+          description: 'Site-wide bits: top announcement bar, cars for sale link, home page photo and map.',
           fields: [
             {
               name: 'announcement',
@@ -104,6 +104,18 @@ export const Settings: GlobalConfig = {
               admin: {
                 description:
                   'Optional line at the top of every page, e.g. a holiday schedule. Empty = hidden',
+              },
+            },
+            {
+              name: 'carsForSaleUrl',
+              label: 'Cars for sale link',
+              type: 'text',
+              defaultValue: 'https://milaautogroup.com',
+              validate: (v: string | null | undefined) =>
+                !v || /^https:\/\/[^\s]+$/.test(v) || 'Use a full https:// address, or leave empty',
+              admin: {
+                description:
+                  'Car sales are not on this site. The "Cars for sale" link in the menu and footer opens this address in a new tab (dealer site, CarGurus…). Empty = link hidden',
               },
             },
             {

@@ -1,18 +1,28 @@
 import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
-import { publishedOrStaff, rolesOr, staffFieldOnly } from '../access/roles'
+import { rolesOr, staffFieldOnly, staffOnly } from '../access/roles'
 import { VEHICLE_CHECKS, readinessFields } from '../lib/readiness'
 
+const SALE_STATUSES = ['Available', 'Pending']
+
+/**
+ * Donor cars that parts come from (Parts → Donor vehicle). Staff only, never shown on the site.
+ * Car sales live on the dealer site (milaautogroup.com, Dealer Essential) and listing sites, linked from
+ * the menu via Company settings → Website → "Cars for sale link". The slug, the sale fields and the
+ * Available/Pending statuses stay in the database so nothing is lost and no migration drops data.
+ */
 export const Vehicles: CollectionConfig = {
   slug: 'vehicles',
+  labels: { singular: 'Donor car', plural: 'Donor cars' },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'vin', 'price', 'status', 'readiness'],
+    defaultColumns: ['name', 'vin', 'mileage', 'status', 'readiness'],
     group: 'Stock',
-    description: 'Cars for sale and donor cars. Enter the VIN and press "Decode VIN" to fill year, make and model.',
+    description:
+      'Cars we take parts from. Enter the VIN and press "Decode VIN" to fill year, make and model. Cars for sale are listed on milaautogroup.com, not here.',
   },
   access: {
-    read: publishedOrStaff('status', ['Available', 'Pending']),
+    read: staffOnly,
     create: rolesOr(),
     update: rolesOr(),
     delete: rolesOr(),
@@ -21,8 +31,8 @@ export const Vehicles: CollectionConfig = {
     beforeChange: [
       ({ data, req, originalDoc }) => {
         const all = { ...originalDoc, ...data }
-        if (req.user && ['Available', 'Pending'].includes(all.status) && (!all.photos?.length || all.price == null))
-          throw new APIError('To show a car on the website add at least one photo and a price, or keep it as Draft.', 400, undefined, true)
+        if (req.user && SALE_STATUSES.includes(all.status) && all.status !== originalDoc?.status)
+          throw new APIError('Cars for sale are listed on milaautogroup.com. Here use Donor, Draft or Sold.', 400, undefined, true)
         data.name = [data.year, data.make, data.model, data.trim].filter(Boolean).join(' ')
         return data
       },
@@ -34,7 +44,19 @@ export const Vehicles: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'vin', type: 'text', unique: true, minLength: 17, maxLength: 17 },
-        { name: 'status', type: 'select', defaultValue: 'Draft', options: ['Draft', 'Available', 'Pending', 'Sold', 'Donor'] },
+        {
+          name: 'status',
+          type: 'select',
+          defaultValue: 'Donor',
+          // Available/Pending are old sale statuses: kept (same order, same DB enum) so older records still open,
+          // but a car cannot be switched to them any more (hook above)
+          options: ['Draft', 'Available', 'Pending', 'Sold', 'Donor'],
+          filterOptions: ({ options, data }) =>
+            options.filter((o) => {
+              const v = typeof o === 'string' ? o : o.value
+              return !SALE_STATUSES.includes(v) || v === data?.status
+            }),
+        },
       ],
     },
     { name: 'vinDecode', type: 'ui', admin: { components: { Field: '/components/admin/VinDecode#VinDecode' } } },
@@ -51,12 +73,13 @@ export const Vehicles: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'mileage', type: 'number', min: 0 },
-        { name: 'price', type: 'number', min: 0, admin: { description: 'Advertised price incl. mandatory fees except tax/title/registration' } },
+        // Old sale field, shown only on records that already have a price
+        { name: 'price', type: 'number', min: 0, admin: { condition: (d) => d?.price != null } },
       ],
     },
     { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true },
-    { name: 'description', type: 'textarea', localized: true },
-    { name: 'creditAppUrl', type: 'text', admin: { description: 'Dealer Essential credit application link' } },
+    { name: 'description', type: 'textarea', localized: true, admin: { description: 'Condition, damage, what is still on the car' } },
+    { name: 'creditAppUrl', type: 'text', admin: { condition: (d) => Boolean(d?.creditAppUrl) } },
     { name: 'internalNotes', type: 'textarea', access: { read: staffFieldOnly } },
     ...readinessFields(VEHICLE_CHECKS),
   ],
