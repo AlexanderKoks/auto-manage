@@ -12,7 +12,7 @@ const UNCONFIRMED = [
   ['Facts under the hero: years, warranty, rating, certification', 'Website → Home page → Hero', 'stats'],
   ['Real Google reviews', 'Website → Home page → Reviews', 'reviews'],
   ['Repair warranty terms', 'Services pages'],
-  ['Booking time slots and closed days', 'Booking → Time slots'],
+  ['Cars per day and drop-off times', 'Company settings → Booking'],
   ['Reply time for requests', 'Parts'],
   ['Used-part grade scale A/B/C', 'Parts → Grade'],
   ['Shipping and returns policy', 'Part pages'],

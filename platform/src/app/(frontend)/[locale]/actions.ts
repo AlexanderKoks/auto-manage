@@ -3,12 +3,18 @@
 import { z } from 'zod'
 import { isLocale, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { createBooking, createLead } from '@/lib/data/requests'
+import { createBooking, createLead, getCalendars, upcomingByPhone, type Calendars } from '@/lib/data/requests'
+import { listServices } from '@/lib/data/services'
+import { isNoPlace } from '@/lib/booking/guard'
+import { shopInstant } from '@/lib/booking/time'
 import { notifyStaff } from '@/lib/notify'
 import { rateLimit, verifyTurnstile } from '@/lib/security'
 import { getBookDict } from '@/i18n/book'
 
-export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string> }
+export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string>; calendars?: Calendars }
+
+/** Visits ahead allowed under one phone number; more are booked by phone. */
+const MAX_UPCOMING = 2
 
 const phone = z
   .string()
@@ -28,8 +34,8 @@ const base = {
 const bookingSchema = z.object({
   ...base,
   service: z.coerce.number().int().positive().optional().or(z.literal('').transform(() => undefined)),
-  preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal('')),
-  timeSlot: z.string().max(10).optional(),
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  time: z.string().regex(/^\d{2}:\d{2}$/),
   vehicle: z.string().trim().max(80).optional(),
 })
 
@@ -58,20 +64,37 @@ export async function submitBooking(_: FormState, fd: FormData): Promise<FormSta
   const parsed = bookingSchema.safeParse(raw)
   if (!parsed.success) return { ok: false, message: t.book.error, errors: fieldErrors(parsed.error) }
   const d = parsed.data
-  const doc = await createBooking({
-    service: d.service || undefined,
-    preferredDate: d.preferredDate || undefined,
-    timeSlot: d.timeSlot,
-    vehicle: d.vehicle,
-    name: d.name,
-    phone: d.phone,
-    email: d.email || undefined,
-    message: d.message,
-    smsConsent: d.smsConsent === 'on',
-    consentText: d.smsConsent === 'on' ? getBookDict(locale).consent : '', // the exact text shown next to the box
-    locale,
-  })
-  await notifyStaff('booking', `${d.name} · ${d.preferredDate || 'any date'} ${d.timeSlot ?? ''}`, `/admin/collections/bookings/${doc.id}`)
+  const b = getBookDict(locale)
+  // The place is gone or was never offered: send fresh calendars, the form keeps everything typed
+  const taken = async (): Promise<FormState> => ({ ok: false, message: b.taken, calendars: await getCalendars() })
+
+  const service = d.service ? (await listServices(locale)).find((s) => s.id === d.service) : undefined
+  if (d.service && (!service || service.bookingMode === 'off')) return { ok: false, message: t.book.error }
+  const calendars = await getCalendars()
+  const offered = (calendars[d.service ?? 0] ?? calendars.any).find((x) => x.day === d.day)?.times.find((x) => x.time === d.time)
+  if (!offered?.free) return taken()
+  if ((await upcomingByPhone(d.phone)) >= MAX_UPCOMING) return { ok: false, message: b.tooManyVisits }
+
+  let id: number
+  try {
+    const doc = await createBooking({
+      service: d.service,
+      startsAt: shopInstant(d.day, d.time).toISOString(),
+      vehicle: d.vehicle,
+      name: d.name,
+      phone: d.phone,
+      email: d.email || undefined,
+      message: d.message,
+      smsConsent: d.smsConsent === 'on',
+      consentText: d.smsConsent === 'on' ? b.consent : '', // the exact text shown next to the box
+      locale,
+    })
+    id = doc.id
+  } catch (e) {
+    if (isNoPlace(e)) return taken() // somebody was a moment faster
+    throw e
+  }
+  await notifyStaff('booking', `${d.name} · ${d.day} ${d.time}`, `/admin/collections/bookings/${id}`)
   return { ok: true, message: t.book.ok }
 }
 

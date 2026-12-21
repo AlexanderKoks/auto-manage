@@ -48,6 +48,24 @@ export const Services: CollectionConfig = {
         { name: 'timeText', type: 'text', localized: true, admin: { description: 'Shown time, e.g. "45–60 min". Empty = from duration, or "after inspection"' } },
       ],
     },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'bookingMode',
+          label: 'Online booking',
+          type: 'select',
+          defaultValue: 'dropoff',
+          options: [
+            { label: 'Drop-off for the work', value: 'dropoff' },
+            { label: 'Inspection and estimate first', value: 'inspection' },
+            { label: 'Not online, call only', value: 'off' },
+          ],
+          admin: { description: 'What the customer books on the site' },
+        },
+        { name: 'maxPerDay', label: 'Max per day', type: 'number', min: 0, admin: { description: 'Limit for this service only. Empty = just the limit of the day' } },
+      ],
+    },
     { name: 'includes', type: 'array', localized: true, fields: [{ name: 'item', type: 'text', required: true }] },
     { name: 'signs', type: 'array', localized: true, admin: { description: '"Signs you need it" chips on the service page' }, fields: [{ name: 'item', type: 'text', required: true }] },
     {

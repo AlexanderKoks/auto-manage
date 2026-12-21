@@ -1,15 +1,20 @@
 import type { CollectionConfig } from 'payload'
 import { rolesOr } from '../access/roles'
+import { guardPlace } from '../lib/booking/guard'
+import { SHOP_TZ } from '../lib/booking/time'
 
 /**
- * Service appointment requests. Created only by the server action (overrideAccess),
- * never through the public REST/GraphQL API.
+ * Service bookings. The site creates them through the server action (overrideAccess), staff in the admin
+ * for calls and walk-ins. Visitors can neither read nor create them through the API.
+ * guardPlace checks the free places on every save, whoever makes it.
  */
 export const Bookings: CollectionConfig = {
   slug: 'bookings',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'phone', 'service', 'preferredDate', 'status', 'createdAt'], group: 'Inbox', description: 'Service bookings from the website. Call the customer, then set the status.' },
+  admin: { useAsTitle: 'name', defaultColumns: ['startsAt', 'name', 'phone', 'vehicle', 'service', 'status', 'source'], group: 'Inbox', description: 'All service bookings. Add calls and walk-ins here too: the site counts them and hides the taken places.' },
+  defaultSort: '-startsAt',
+  hooks: { beforeChange: [guardPlace] },
   access: {
-    create: () => false,
+    create: rolesOr('service-advisor'),
     read: rolesOr('service-advisor'),
     update: rolesOr('service-advisor'),
     delete: rolesOr(),
@@ -20,10 +25,35 @@ export const Bookings: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'preferredDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
-        { name: 'timeSlot', type: 'text' },
+        {
+          name: 'startsAt',
+          label: 'Visit (Dallas time)',
+          type: 'date',
+          index: true,
+          timezone: { defaultTimezone: SHOP_TZ, supportedTimezones: [{ label: 'Dallas', value: SHOP_TZ }] },
+          admin: { date: { pickerAppearance: 'dayAndTime', timeIntervals: 30 } },
+          // Old requests without a time stay editable; a new booking always needs one
+          validate: (v: unknown, { operation }: { operation?: string }) => Boolean(v) || operation !== 'create' || 'Pick the day and time',
+        },
+        {
+          name: 'source',
+          type: 'select',
+          defaultValue: 'Phone',
+          options: ['Website', 'Phone', 'Walk-in'],
+          admin: { description: 'How the customer booked' },
+        },
       ],
     },
+    {
+      name: 'overLimit',
+      label: 'Allow over the limit',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { description: 'Tick to take the car even if the day or time is full or closed' },
+    },
+    // Replaced by startsAt (2026-12-21). Kept so old rows and the version running during a deploy stay readable.
+    { name: 'preferredDate', type: 'date', admin: { hidden: true } },
+    { name: 'timeSlot', type: 'text', admin: { hidden: true } },
     { name: 'vehicle', type: 'text', admin: { description: 'Year Make Model' } },
     {
       type: 'row',

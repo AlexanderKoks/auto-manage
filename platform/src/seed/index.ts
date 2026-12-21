@@ -82,6 +82,7 @@ async function run() {
         slug: s.slug,
         summary: s.en.summary,
         category: s.category,
+        bookingMode: s.category === 'body' ? 'inspection' : 'dropoff',
         timeText: s.en.time,
         priceFrom: s.priceFrom,
         durationMin: s.durationMin,
