@@ -211,7 +211,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               </div>
             </div>
             {s.showMap !== false && addr ? (
-              <MapEmbed query={addr} label={addr} cta={h.showMap} />
+              <MapEmbed query={addr} label={addr} />
             ) : (
               <div className="photo-slot map" role="img" aria-label={h.mapSlot}>
                 <span>{h.mapSlot}</span>
