@@ -3,6 +3,7 @@ import { LOCALES, localePath, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 import { getContacts, getSettings } from '@/lib/data/settings'
 import { ThemeToggle } from './ThemeToggle'
+import { ContactLink } from './ContactLink'
 
 const NAV = [
   { href: '/services', key: 'services' },
@@ -13,11 +14,15 @@ const NAV = [
 export async function Header({ locale, t, path = '/' }: { locale: Locale; t: Dictionary; path?: string }) {
   const [c, s] = await Promise.all([getContacts(locale), getSettings(locale)])
   const links = [
-    ...NAV.map(({ href, key }) => (
-      <Link key={href} href={localePath(locale, href)} aria-current={href !== '/#visit' && path.startsWith(href) ? 'page' : undefined}>
-        {t.nav[key]}
-      </Link>
-    )),
+    ...NAV.map(({ href, key }) =>
+      href === '/#visit' ? (
+        <ContactLink key={href} href={localePath(locale, href)} label={t.nav[key]} />
+      ) : (
+        <Link key={href} href={localePath(locale, href)} aria-current={path.startsWith(href) ? 'page' : undefined}>
+          {t.nav[key]}
+        </Link>
+      ),
+    ),
     // Car sales live on the dealer site, not here (Settings → Website → Cars for sale link)
     s.carsForSaleUrl ? (
       <a key="cars" href={s.carsForSaleUrl} target="_blank" rel="noopener">
