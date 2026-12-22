@@ -52,10 +52,11 @@ export default async function LocaleLayout({
   const settings = await getSettings(locale)
   return (
     <html lang={locale} className={`${exo.variable} ${oxanium.variable} ${sarabun.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+      {/* No <head> element here: React 19.2 can lose its place in the page when hydration restarts inside <head>,
+          and then rebuilds the whole page (error #418). Next fills the head itself. */}
       <body>
+        {/* First in the body, so the saved theme is applied before anything is painted */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <a className="skip" href="#main">
           Skip to content
         </a>

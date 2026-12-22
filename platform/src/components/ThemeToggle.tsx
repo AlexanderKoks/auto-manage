@@ -31,5 +31,5 @@ export function ThemeToggle({ label }: { label: string }) {
   )
 }
 
-/** Inline, runs in <head> before paint. */
+/** Inline, runs first in <body>, before paint. */
 export const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`
