@@ -487,6 +487,10 @@ export interface Part {
     | null;
   description?: string | null;
   ebayUrl?: string | null;
+  /**
+   * For the eBay drafts file. Empty = guessed from the part name (headlights, fenders, grilles…)
+   */
+  ebayCategoryId?: number | null;
   donorVehicle?: (number | null) | Vehicle;
   /**
    * Shelf / bin
@@ -730,6 +734,7 @@ export interface PartsSelect<T extends boolean = true> {
       };
   description?: T;
   ebayUrl?: T;
+  ebayCategoryId?: T;
   donorVehicle?: T;
   location?: T;
   internalNotes?: T;

@@ -101,6 +101,21 @@ npm run import:parts -- --dir "..." --publish SKU1,SKU2 --apply             # wr
 - Importing to the live site: set `DATABASE_URL` and `S3_*` from Vercel only for the time of the command, then put the local database back in `.env`.
 - Proven order: dry run, show the list, `--only` with the new SKUs, then `--apply`. The first parts are in the database as `MA-R01`…`MA-R09` and have other SKUs in the sheet: without `--only` they would be duplicated.
 
+## eBay drafts file (Seller Hub bulk upload)
+
+Works without an eBay developer account.
+
+1. `/admin` → Parts. The "eBay drafts" box above the list shows how many Ready parts without an eBay link go into the file, and which are left out and why (no photos, no price, no eBay category).
+2. Download CSV for Seller Hub. Same file: `GET /api/parts/ebay-drafts` (owner, admin, parts-editor). Options: `?status=Listed`, `?ids=1,2,3`, `?includeListed=1`, `?format=json`.
+3. eBay Seller Hub → Reports → Uploads → Upload template → choose the file. The parts arrive in Drafts (up to 1000, kept 120 days).
+4. In Drafts check the category, item specifics, shipping/return policies and compatibility, then publish. Paste the eBay link into the part's eBay URL field: it then drops out of the next file.
+
+Notes
+- Category: the part's "eBay category ID" field, otherwise guessed from the part name (`src/lib/ebay.ts`, ids from eBay's official Motors category list). Unknown names are left out until the id is set.
+- Photos go to eBay as JPEG via `/api/media/<id>/ebay.jpg` (uploads are stored as WebP). eBay downloads them from the live site, so the site must be online.
+- Compatibility rows are not in the drafts template: fitments are listed in the description, and eBay's Fitment Plus can add vehicles from brand + part number.
+- The column header follows eBay's "Create new drafts" template. If an upload fails with a format error, download a fresh template in Seller Hub and compare it with `DRAFT_COLUMNS` in `src/lib/ebay.ts`.
+
 ## Where to change passwords and keys
 
 All secrets live in two places only: Supabase (the source) and Vercel → Project → Settings →

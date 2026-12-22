@@ -1,3 +1,4 @@
+import { EbayExport as EbayExport_91f63ce51be472687fb7f59095cba163 } from '../../../components/admin/EbayExport'
 import { VinDecode as VinDecode_fe470c041e20f9a4b88ccd556a706c77 } from '../../../components/admin/VinDecode'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -30,6 +31,7 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/EbayExport#EbayExport": EbayExport_91f63ce51be472687fb7f59095cba163,
   "/components/admin/VinDecode#VinDecode": VinDecode_fe470c041e20f9a4b88ccd556a706c77,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
