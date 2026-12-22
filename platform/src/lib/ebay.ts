@@ -101,6 +101,12 @@ export const DRAFT_COLUMNS = [
   'Condition ID',
   'Description',
   'Format',
+  // Item specifics: not in eBay's sample file, but the drafts upload carries "C:" columns into the draft.
+  'C:Brand',
+  'C:Manufacturer Part Number',
+  'C:OE/OEM Part Number',
+  'C:Interchange Part Number',
+  'C:Placement on Vehicle',
 ] as const
 
 const MAX_PHOTOS = 24 // eBay limit per listing
@@ -118,6 +124,11 @@ export type EbayPart = {
   description?: string | null
   make?: string | null
   model?: string | null
+  oemNumber?: string | null
+  partslinkNumber?: string | null
+  /** Aftermarket brand; empty for OEM parts. */
+  manufacturer?: string | null
+  position?: string | null
   yearFrom?: number | null
   yearTo?: number | null
   fitments?: { make: string; model: string; yearFrom?: number | null; yearTo?: number | null; notes?: string | null }[] | null
@@ -139,6 +150,26 @@ export const buildEbayDescription = (p: EbayPart) => {
     .filter(Boolean)
   if (fits.length) parts.push(`<p>Also fits:</p><ul>${fits.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`)
   return parts.join('')
+}
+
+/** eBay's values for "Placement on Vehicle"; several are joined with "|". */
+const PLACEMENTS = ['Front', 'Rear', 'Left', 'Right', 'Upper', 'Lower', 'Inner', 'Outer', 'Center'] as const
+
+/** "Front Left", "front-left", "Rear, RH" → "Front|Left". Unknown words are dropped. */
+export const ebayPlacement = (position: unknown) => {
+  const words = String(position ?? '')
+    .toLowerCase()
+    .replace(/\blh\b|driver/g, 'left')
+    .replace(/\brh\b|passenger/g, 'right')
+    .split(/[^a-z]+/)
+  return PLACEMENTS.filter((p) => words.includes(p.toLowerCase())).join('|')
+}
+
+/** Item specifics columns, in DRAFT_COLUMNS order. Brand: the aftermarket maker, else the car make (OEM part). */
+export const ebayItemSpecifics = (p: EbayPart) => {
+  const oem = p.oemNumber?.trim() || ''
+  const partslink = p.partslinkNumber?.trim() || ''
+  return [p.manufacturer?.trim() || p.make?.trim() || '', oem || partslink, oem, partslink, ebayPlacement(p.position)]
 }
 
 /** RFC 4180 field: quote when needed, double the quotes. */
@@ -187,6 +218,7 @@ export function buildEbayDraftsCsv(parts: EbayPart[], photoUrl: (id: number | st
       EBAY_CONDITION_IDS[p.condition ?? 'Used'] ?? EBAY_CONDITION_IDS.Used,
       buildEbayDescription(p),
       'FixedPrice',
+      ...ebayItemSpecifics(p),
     ]
     rows.push(row.map(csvField).join(','))
   }

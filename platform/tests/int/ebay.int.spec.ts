@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { buildEbayDraftsCsv, DRAFT_COLUMNS, EBAY_CATEGORIES, guessEbayCategory, type EbayPart } from '@/lib/ebay'
+import {
+  buildEbayDraftsCsv,
+  DRAFT_COLUMNS,
+  EBAY_CATEGORIES,
+  ebayItemSpecifics,
+  ebayPlacement,
+  guessEbayCategory,
+  type EbayPart,
+} from '@/lib/ebay'
 
 const part = (over: Partial<EbayPart> = {}): EbayPart => ({
   id: 1,
@@ -46,7 +54,7 @@ describe('eBay drafts CSV', () => {
     expect(row).toContain(`${url(11)}|${url(12)}`)
     expect(row).toContain(',3000,') // Used
     expect(row).toContain('""no cracks""') // quotes doubled inside a quoted field
-    expect(row.endsWith(',FixedPrice')).toBe(true)
+    expect(row).toContain(',FixedPrice,') // item specifics follow (empty here)
     // every #INFO line is padded to the same number of columns
     for (const l of lines.slice(0, 4)) expect(l.split(',').length).toBeGreaterThanOrEqual(DRAFT_COLUMNS.length)
   })
@@ -67,6 +75,28 @@ describe('eBay drafts CSV', () => {
       { sku: 'A', reasons: ['no eBay category (set it on the part)'] },
       { sku: 'B', reasons: ['no photos', 'no price'] },
     ])
+  })
+})
+
+describe('eBay item specifics', () => {
+  it('uses the car make as brand for OEM parts and the maker for aftermarket', () => {
+    const oem = part({ make: 'Kia', oemNumber: '92101-DW', position: 'Front Left' })
+    expect(ebayItemSpecifics(oem)).toEqual(['Kia', '92101-DW', '92101-DW', '', 'Front|Left'])
+    const aftermarket = part({ make: 'Honda', manufacturer: 'Tong Yang', partslinkNumber: 'HO1241186' })
+    expect(ebayItemSpecifics(aftermarket)).toEqual(['Tong Yang', 'HO1241186', '', 'HO1241186', ''])
+  })
+
+  it('maps positions to eBay placement values', () => {
+    expect(ebayPlacement('Rear, RH')).toBe('Rear|Right')
+    expect(ebayPlacement('driver side front')).toBe('Front|Left')
+    expect(ebayPlacement(null)).toBe('')
+  })
+
+  it('puts them in the row under the C: headers', () => {
+    const { csv } = buildEbayDraftsCsv([part({ make: 'Kia', oemNumber: '92101-DW', position: 'Left' })], url)
+    const lines = csv.trim().split('\r\n')
+    expect(lines[4].endsWith('C:Brand,C:Manufacturer Part Number,C:OE/OEM Part Number,C:Interchange Part Number,C:Placement on Vehicle')).toBe(true)
+    expect(lines[5].endsWith('FixedPrice,Kia,92101-DW,92101-DW,,Left')).toBe(true)
   })
 })
 
