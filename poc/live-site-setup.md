@@ -1,46 +1,46 @@
-# Живой сайт: AppSheet → Google Sheet → сайт на Vercel
+# Live site: AppSheet → Google Sheet → site on Vercel
 
-> Архив. С 21 декабря 2026 запчасти и фото живут в базе нового сайта (`platform/`), эта схема не используется.
+> Archive. Since December 21, 2026 parts and photos live in the database of the new site (`platform/`), and this setup is not used.
 
-Обновлено 8 декабря 2026. Цена: $0 (Apps Script бесплатно, Vercel Hobby для демо).
+Updated December 8, 2026. Cost: $0 (Apps Script is free, Vercel Hobby for a demo).
 
 ```
-Сергей (AppSheet) → Google Sheet "Mila Auto Parts v2" → Apps Script Web App (public-api.gs)
-      → Vercel /api/parts, /api/img (кеш CDN) → сайт demo/catalog
+Parts technician (AppSheet) → Google Sheet "Mila Auto Parts v2" → Apps Script Web App (public-api.gs)
+      → Vercel /api/parts, /api/img (CDN cache) → demo/catalog site
 ```
 
-Что попадает на сайт: только детали со статусом **Ready, Listed, Sold, Shipped** и только публичные колонки.
-Никогда: DonorVIN, Location, Notes, AddedBy, ListedAt, SoldAt, строки Draft. Fitments.Notes показывается на сайте, писать туда только то, что можно видеть покупателю.
-Фото в Drive остаются приватными, доступ к папкам не меняется.
+What reaches the site: only parts with the status **Ready, Listed, Sold, Shipped** and only public columns.
+Never: DonorVIN, Location, Notes, AddedBy, ListedAt, SoldAt, Draft rows. Fitments.Notes is shown on the site, so write there only what a buyer may see.
+Photos in Drive stay private, folder access does not change.
 
-## 1. Apps Script (5 мин)
-Отдельный проект, не тот, где скрипт импорта: Google не даёт веб-приложению «текущую» таблицу, поэтому API открывает её по id.
-1. script.google.com → **New project** → назвать `Mila Parts Public API`.
-2. Стереть всё в `Code.gs`, вставить весь `poc/public-api.gs` → Save.
-3. Сверху выбрать функцию **apiWarmUp** → Run. Google попросит доступ: Review permissions → ваш аккаунт → Advanced → Go to … (unsafe) → Allow.
-   Окно попросит доступ к таблицам и к Drive целиком: так Apps Script называет любой доступ. Скрипт только читает таблицу и фото, ничего не меняет и не открывает доступ к файлам.
-4. В Execution log должно быть: `Public parts: N of M rows. Photos found: K.` Там же список путей к фото, которых нет в Drive, и деталей, скрытых статусом.
-5. **Deploy → New deployment** → шестерёнка → **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy → скопировать URL, который заканчивается на `/exec`.
-   Проверка: открыть URL в браузере, должен быть JSON с `"parts":[...]`.
+## 1. Apps Script (5 min)
+A separate project, not the one with the import script: Google does not give a web app the "current" sheet, so the API opens it by id.
+1. script.google.com → **New project** → name it `Mila Parts Public API`.
+2. Delete everything in `Code.gs`, paste the whole `poc/public-api.gs` → Save.
+3. Pick the function **apiWarmUp** at the top → Run. Google asks for access: Review permissions → your account → Advanced → Go to … (unsafe) → Allow.
+   The window asks for access to sheets and to the whole Drive: that is how Apps Script names any access. The script only reads the sheet and photos, changes nothing and does not open access to files.
+4. The Execution log should say: `Public parts: N of M rows. Photos found: K.` It also lists photo paths missing from Drive and parts hidden by status.
+5. **Deploy → New deployment** → gear → **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy → copy the URL that ends in `/exec`.
+   Check: open the URL in a browser, it should return JSON with `"parts":[...]`.
 
-После правки скрипта: Deploy → Manage deployments → карандаш → Version: **New version** → Deploy. URL не меняется.
+After editing the script: Deploy → Manage deployments → pencil → Version: **New version** → Deploy. The URL does not change.
 
-## 2. Vercel (5 мин)
-1. vercel.com → Sign up with GitHub → Add New → Project → Import репозиторий `auto-manage`.
-2. Framework Preset: **Other**. Root Directory: **demo/catalog**. Build Command: пусто.
-3. Environment Variables: `APPS_SCRIPT_URL` = URL из шага 1.5.
-4. Deploy. Внизу страницы сайта должно быть **Live inventory · updated …**. Если там «UI concept · sample data», сайт не достучался до API: открыть `<сайт>/api/parts`, там будет текст ошибки.
+## 2. Vercel (5 min)
+1. vercel.com → Sign up with GitHub → Add New → Project → Import the `mila-auto-site` repository.
+2. Framework Preset: **Other**. Root Directory: **demo/catalog**. Build Command: empty.
+3. Environment Variables: `APPS_SCRIPT_URL` = the URL from step 1.5.
+4. Deploy. The bottom of the site page should say **Live inventory · updated …**. If it says "UI concept · sample data", the site did not reach the API: open `<site>/api/parts` to see the error text.
 
-Сайт берёт код из ветки main. Обновления сайта приходят через merge в main, Vercel пересобирает сам.
+The site takes its code from the main branch. Site updates arrive by merging to main, and Vercel rebuilds by itself.
 
-## Как это работает
-- Новая деталь или смена статуса в AppSheet видна на сайте примерно через 2 минуты (кеш скрипта 60 с + CDN 60 с).
-- Первая загрузка после большого добавления фото может занять до 10–20 секунд: скрипт ищет новые фото в Drive порциями по 40.
-- Если фото заменили файлом с тем же именем: в Apps Script запустить `apiResetPhotoCache`, затем `apiWarmUp`.
-- Если API недоступен, сайт показывает последний снимок из `data/sheet-snapshot.json`, а не пустую страницу.
-- Примеры «Sample listing» включены (`js/config.js` → `includeSamples`). Перед показом сайта покупателям поставить `false`.
+## How it works
+- A new part or a status change in AppSheet shows on the site in about 2 minutes (60 s script cache + 60 s CDN).
+- The first load after adding many photos can take up to 10–20 seconds: the script looks for new photos in Drive in batches of 40.
+- If a photo was replaced by a file with the same name: run `apiResetPhotoCache` in Apps Script, then `apiWarmUp`.
+- If the API is down, the site shows the last snapshot from `data/sheet-snapshot.json` instead of an empty page.
+- "Sample listing" examples are on (`js/config.js` → `includeSamples`). Set it to `false` before showing the site to buyers.
 
-## Ограничения и что дальше
-- Vercel Hobby предназначен для личных некоммерческих проектов. Для демо подходит; для настоящего сайта магазина нужен Vercel Pro ($20/мес) или бесплатный Cloudflare Pages (переезд — те же файлы, функции переписать на Pages Functions).
-- Apps Script: до ~30 одновременных запросов, поэтому CDN-кеш обязателен (он есть). Для 1000+ деталей или частых изменений — Postgres (Supabase), меняется только `api/_script.mjs`.
-- Фото без ресайза. Для 100+ деталей добавить ресайз (Vercel Image Optimization или Cloudinary/R2).
+## Limits and next steps
+- Vercel Hobby is meant for personal non-commercial projects. It suits a demo; a real shop site needs Vercel Pro ($20/month) or free Cloudflare Pages (the same files, with the functions rewritten as Pages Functions).
+- Apps Script: up to about 30 simultaneous requests, so the CDN cache is required (it is there). For 1000+ parts or frequent changes, use Postgres (Supabase); only `api/_script.mjs` changes.
+- Photos are not resized. For 100+ parts add resizing (Vercel Image Optimization or Cloudinary/R2).

@@ -1,38 +1,38 @@
-# Каталог запчастей Mila Auto Parts: UI-концепт (демо)
+# Mila Auto Parts catalog: UI concept (demo)
 
-> Архив с 21 декабря 2026. Рабочий каталог в `platform/`. `vercel.json` перенаправляет старый адрес на новый сайт; чтобы вернуть демо, удалить этот файл.
+> Archived on December 21, 2026. The working catalog is in `platform/`. `vercel.json` redirects the old address to the new site; to bring the demo back, delete that file.
 
-Демо публичной страницы каталога для владельца. Чистый HTML/CSS/JS, сборка не нужна.
-Запуск локально: `python3 -m http.server` в этой папке, потом открыть http://localhost:8000.
+A demo of the public catalog page for the owner. Plain HTML/CSS/JS, no build step.
+Run locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
 
-## Архитектура
-- `js/data.js` — слой данных. UI работает только с `PartsRepository`.
-  - `mapSheet()` — единственное место, которое знает колонки Google Sheet "Mila Auto Parts v2" (Parts + Fitments).
-    Скрывает непубличные статусы (`Draft`; публичные: Ready, Listed, Sold, Shipped) и внутренние поля (AddedBy, Location, DonorVIN, Notes).
-  - Источники: `SiteSource` (что использует сайт) = `ApiSource` (`/api/parts`) → при ошибке `SnapshotSource` (JSON-файл).
-    Настройки в `js/config.js`: адрес API, снимок, `includeSamples` (добавлять ли примеры `IsDemo`, выключить перед публичным запуском).
-    Внизу страницы видно, откуда данные: «Live inventory · updated …» или «UI concept · sample data».
-- Живые данные (Vercel): `api/parts.mjs` и `api/img.mjs` → Apps Script Web App (`poc/public-api.gs`, отдельный проект, открывает таблицу по id) → Google Sheet.
-  - Apps Script отдаёт только публичные статусы и колонки, фото как `gdrive:<id>`; Vercel превращает их в `/api/img?id=…`.
-  - Фото в Drive остаются приватными: байты идут через скрипт, только для фото публичных деталей, и кешируются на CDN Vercel на 30 дней.
-  - Свежесть: кеш скрипта 60 с + CDN 60 с, новая деталь из AppSheet появляется на сайте примерно через 2 минуты.
-  - Переезд на Postgres позже: меняется только `api/_script.mjs`, сайт продолжает звать `/api/parts` и `/api/img`.
-  - Настройка: `poc/live-site-setup.md`.
-- `js/app.js` — UI: подбор Make → Model → Year с учётом Fitments, поиск по OEM/SKU, фильтры, карточка детали (`#part-<id>`).
-- `js/car3d.js` — 3D «рентген» машины (three.js r146, лежит в `js/vendor`, MIT). Процедурные кузова по типам: Sedan, SUV, Truck (пикап с открытым кузовом), Coupe. Каждый тип = профиль сбоку (`STYLES`) + ориентиры (оси, кончики бамперов, начало лобового и багажника). Зоны деталей описаны один раз на седане и переносятся на любой кузов по ориентирам; боковые панели, зеркала и капот садятся на поверхность кузова автоматически. Деталь из склада попадает в зону по PartName/Position (`zoneKey`).
-  - Какой кузов показать: `repo.modelInfo(vehicle)` → лист **Models** (Make, Model, BodyStyle, Model3D, YearFrom, YearTo). Порядок: свой 3D-файл модели (Model3D) → кузов по BodyStyle → седан с подписью «тип кузова не задан». Типы без своего кузова (Hatchback, Van, Wagon) показываются ближайшим (`STYLE_ALIAS`) с честной подписью.
-  - Слева в 3D — раскрывающаяся панель со списком машин, на которые есть детали (`repo.stockVehicles()`): группы «In stock» и «Sample listings», у каждой машины тип кузова и число деталей. На компьютере открыта, модель при этом сдвигается вправо (`camera.setViewOffset`); на телефоне свёрнута и закрывается после выбора. Подбор Make/Model тоже переключает 3D; выбор в списке действует до следующей смены подбора.
-  - Клик: детали в стоке имеют приоритет над серыми зонами перед ними (капот, двигатель), мелкие детали ловятся и при промахе в ~20 px.
-  - Новый тип кузова: добавить блок в `STYLES` (профиль + ориентиры + поправки зон в `overrides`, скрытые зоны в `hide`, например задние двери у купе).
-- `models/` — кузова под конкретные модели. Сейчас там `c300.glb` (Hunyuan3D-2.1, сгенерирован на ПК по одному фото 3/4) и `c300.json` с замерами и блоком `viewer`: ориентиры, масштабы и ручные поправки зон. Новая модель: GLB + JSON + путь в колонке Model3D листа Models.
-- `data/sheet-snapshot.json` — снимок таблицы: реальные детали (r01–r09), примеры с `IsDemo=TRUE` (в том числе Ford F-150, чтобы показать кузов Truck) и лист `models`.
+## Architecture
+- `js/data.js` is the data layer. The UI works only with `PartsRepository`.
+  - `mapSheet()` is the only place that knows the columns of the Google Sheet "Mila Auto Parts v2" (Parts + Fitments).
+    It hides non-public statuses (`Draft`; public ones: Ready, Listed, Sold, Shipped) and internal fields (AddedBy, Location, DonorVIN, Notes).
+  - Sources: `SiteSource` (what the site uses) = `ApiSource` (`/api/parts`) → on error `SnapshotSource` (JSON file).
+    Settings in `js/config.js`: API address, snapshot, `includeSamples` (whether to add the `IsDemo` samples; turn off before a public launch).
+    The bottom of the page shows where the data comes from: "Live inventory · updated …" or "UI concept · sample data".
+- Live data (Vercel): `api/parts.mjs` and `api/img.mjs` → Apps Script Web App (`poc/public-api.gs`, a separate project that opens the sheet by id) → Google Sheet.
+  - Apps Script returns only public statuses and columns, and photos as `gdrive:<id>`; Vercel turns them into `/api/img?id=…`.
+  - Photos in Drive stay private: the bytes go through the script, only for photos of public parts, and are cached on the Vercel CDN for 30 days.
+  - Freshness: 60 s script cache + 60 s CDN, so a new part from AppSheet shows up on the site in about 2 minutes.
+  - Moving to Postgres later changes only `api/_script.mjs`; the site keeps calling `/api/parts` and `/api/img`.
+  - Setup: `poc/live-site-setup.md`.
+- `js/app.js` is the UI: Make → Model → Year picker that respects Fitments, search by OEM/SKU, filters, part card (`#part-<id>`).
+- `js/car3d.js` is the 3D "X-ray" of a car (three.js r146, in `js/vendor`, MIT). Procedural bodies by type: Sedan, SUV, Truck (pickup with an open bed), Coupe. Each type = a side profile (`STYLES`) + landmarks (axles, bumper tips, start of the windshield and trunk). Part zones are described once on the sedan and carried over to any body by the landmarks; side panels, mirrors and hood sit on the body surface automatically. A stock part goes to its zone by PartName/Position (`zoneKey`).
+  - Which body to show: `repo.modelInfo(vehicle)` → sheet **Models** (Make, Model, BodyStyle, Model3D, YearFrom, YearTo). Order: the model's own 3D file (Model3D) → body by BodyStyle → sedan with a "body style not set" caption. Types without their own body (Hatchback, Van, Wagon) are shown as the closest one (`STYLE_ALIAS`) with an honest caption.
+  - On the left of the 3D view is an expandable panel with the cars that have parts (`repo.stockVehicles()`): groups "In stock" and "Sample listings", with body style and number of parts for each car. On desktop it is open and the model shifts right (`camera.setViewOffset`); on a phone it is collapsed and closes after a choice. The Make/Model picker also switches the 3D view; a choice in the list holds until the picker changes again.
+  - Click: parts in stock have priority over the grey zones in front of them (hood, engine), and small parts are caught even with a miss of about 20 px.
+  - New body type: add a block to `STYLES` (profile + landmarks + zone corrections in `overrides`, hidden zones in `hide`, for example the rear doors of a coupe).
+- `models/` holds bodies for specific models. For now `c300.glb` (Hunyuan3D-2.1, generated on a PC from one 3/4 photo) and `c300.json` with measurements and a `viewer` block: landmarks, scales and manual zone corrections. New model: GLB + JSON + path in the Model3D column of the Models sheet.
+- `data/sheet-snapshot.json` is a snapshot of the sheet: real parts (r01–r09), samples with `IsDemo=TRUE` (including a Ford F-150, to show the Truck body) and the `models` sheet.
 
-## Предлагаемые изменения таблицы
-- Новые необязательные колонки Parts: `Manufacturer`, `PartslinkNumber`, `TitleExtra`, `DiagramURL`.
-- Новый лист `Models`: одна строка на модель машины, а не на деталь. Заполняется один раз, Сергею в форме детали не нужен.
+## Proposed sheet changes
+- New optional Parts columns: `Manufacturer`, `PartslinkNumber`, `TitleExtra`, `DiagramURL`.
+- New sheet `Models`: one row per car model, not per part. Filled in once; not needed in the part form.
 
-## Ограничения демо
-- Артефакт-страница на claude.ai не может обращаться к внешним API, поэтому там всегда снимок. Живые данные только на Vercel.
-- Фото идут оригиналами (WhatsApp ~150–300 КБ). Для 100+ деталей стоит добавить ресайз (Vercel Image Optimization или Cloudinary/R2).
-- Форма «Ask about this part» ничего не отправляет.
-- Телефон взят с сайта, (469) 587-7645. В Google указан другой номер, это нужно уточнить.
+## Demo limits
+- An artifact page on claude.ai cannot call external APIs, so it always shows the snapshot. Live data works only on Vercel.
+- Photos are served as originals (WhatsApp, about 150–300 KB). For 100+ parts, add resizing (Vercel Image Optimization or Cloudinary/R2).
+- The "Ask about this part" form sends nothing.
+- The phone number comes from the site, (469) 587-7645. Google shows a different one; this needs to be confirmed.

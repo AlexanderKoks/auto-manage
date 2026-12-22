@@ -1,76 +1,76 @@
-# Аудит сайта и онлайн-присутствия Mila Auto Group
+# Audit of the Mila Auto Group website and online presence
 
-Дата: 5 декабря 2026. Источники: сайт milaautogroup.com (страницы Home, Service, About, Finance, Contact, карточка авто /vdp/2239, robots.txt, sitemap.xml), Google Maps, BBB, iSeeCars.
+Date: December 5, 2026. Sources: milaautogroup.com (pages Home, Service, About, Finance, Contact, vehicle page /vdp/2239, robots.txt, sitemap.xml), Google Maps, BBB, iSeeCars.
 
-> Что НЕ проверено точно: мобильные Core Web Vitals (Google PageSpeed API был недоступен по квоте) и мобильная верстка на реальном телефоне. Это нужно прогнать вручную на https://pagespeed.web.dev — 2 минуты.
+> NOT verified precisely: mobile Core Web Vitals (the Google PageSpeed API was over quota) and the mobile layout on a real phone. Run it by hand at https://pagespeed.web.dev, it takes 2 minutes.
 
-## Короткий вывод
+## Short conclusion
 
-Сайт технически нормальный (быстрый, server-rendered, адаптивный), но **бизнес теряет клиентов не на сайте, а в Google Maps**: автосервис практически невидим в локальном поиске, а данные о компании противоречат друг другу. Это самые дешевые и самые прибыльные исправления.
+The site is technically fine (fast, server-rendered, responsive), but **the business loses customers in Google Maps, not on the site**: the auto service is practically invisible in local search, and the company details contradict each other. These are the cheapest and most profitable fixes.
 
-Второй блок: на сайте нет измерений (нет GA4 / пикселя), нет онлайн-записи в сервис, ничего не сказано про кузовной ремонт и продажу запчастей, хотя это реальные направления бизнеса.
+Second: the site has no measurement (no GA4 / pixel), no online service booking, and says nothing about body repair and parts sales, although these are real lines of business.
 
-## Что есть сейчас (факты)
+## Current state (facts)
 
-| Параметр | Значение |
+| Item | Value |
 |---|---|
-| Платформа | Dealer Essential (Next.js, Azure Blob для фото) |
-| Авто в наличии | 13 (цены ~$4,150–$28,150, "fees included") |
-| Google профиль | "Mila Auto Group", 5.0 ★, **9 отзывов**, **3 фото**, категория только "Used car dealer" |
-| Телефон на сайте | (469) 587-7645 |
-| Телефон в Google | **(214) 430-1648** — другой |
-| BBB | Название "Mila Auto Repair" (alt. Mila Auto Group), рейтинг A, не аккредитован, 1 жалоба за 3 года |
-| Аналитика | GA4/GTM не найдены, Meta Pixel нет. Есть PostHog и Cloudflare Insights (скорее всего, платформенные — у владельца к ним доступа может не быть) |
-| Скорость (десктоп-браузер, главная) | TTFB ~0.7 c, загрузка ~1.4 c, 49 запросов, ~2.3 MB |
-| Структура | H1 есть на главной; на Service H1 нет. Viewport meta есть |
-| Schema.org | На карточках авто JSON-LD есть; на главной нет (нет LocalBusiness/AutoDealer/AutoRepair) |
-| Canonical | Нет ни на одной проверенной странице |
+| Platform | Dealer Essential (Next.js, Azure Blob for photos) |
+| Cars in stock | 13 (prices about $4,150–$28,150, "fees included") |
+| Google profile | "Mila Auto Group", 5.0 ★, **9 reviews**, **3 photos**, only category "Used car dealer" |
+| Phone on the site | (469) 587-7645 |
+| Phone in Google | **(214) 430-1648**, a different one |
+| BBB | Name "Mila Auto Repair" (alt. Mila Auto Group), rating A, not accredited, 1 complaint in 3 years |
+| Analytics | No GA4/GTM found, no Meta Pixel. PostHog and Cloudflare Insights are present (probably the platform's; the owner may have no access) |
+| Speed (desktop browser, home) | TTFB ~0.7 s, load ~1.4 s, 49 requests, ~2.3 MB |
+| Structure | Home has an H1; Service has none. Viewport meta is present |
+| Schema.org | Vehicle pages have JSON-LD; home has none (no LocalBusiness/AutoDealer/AutoRepair) |
+| Canonical | On none of the checked pages |
 
-## Конкуренты рядом (Google Maps, 5 декабря 2026)
+## Nearby competitors (Google Maps, December 5, 2026)
 
-**Used car dealer** рядом с 11310 Plano Rd: Apple Auto Sale 4.8 (166), Traditional Autos 4.6 (844), Select City Cars 4.8 (597), DFW Auto Choice 4.4 (204), Affordable Auto Sales 4.8 (120). Mila — 5.0 (9). Рейтинг лучший, но отзывов в 15–90 раз меньше, а Google сильно учитывает количество.
+**Used car dealers** near 11310 Plano Rd: Apple Auto Sale 4.8 (166), Traditional Autos 4.6 (844), Select City Cars 4.8 (597), DFW Auto Choice 4.4 (204), Affordable Auto Sales 4.8 (120). Mila: 5.0 (9). The best rating, but 15–90 times fewer reviews, and Google gives the count a lot of weight.
 
-**Auto repair** рядом с тем же адресом: Mila **не попала в выдачу** вообще. В топе: Anteneh Auto (тот же адрес 11310 Plano Rd!) 4.9 (36), Peque's 4.8 (131), BMY 5.0 (70), BN Automotive 4.7 (98, есть "Book online"), Only4 Auto Care 4.7 (300, платная реклама).
+**Auto repair** near the same address: Mila **did not appear in the results** at all. At the top: Anteneh Auto (same address, 11310 Plano Rd!) 4.9 (36), Peque's 4.8 (131), BMY 5.0 (70), BN Automotive 4.7 (98, has "Book online"), Only4 Auto Care 4.7 (300, paid ad).
 
-## Проблемы по приоритету (влияние на деньги / усилия)
+## Problems by priority (impact on revenue / effort)
 
-### P1 — сделать в первую неделю (почти бесплатно, максимальный эффект)
+### P1: do in the first week (almost free, biggest effect)
 
-1. **Google Business Profile: добавить категории сервиса.** Сейчас только "Used car dealer", поэтому по запросам "auto repair / brake repair / body shop near me" компания не показывается. Добавить вторичные категории "Auto repair shop", "Auto body shop" (если реально делаете кузов — в отзывах это есть), "Brake shop", "Oil change service". Заполнить список услуг, описание, добавить 20–30 фото (сейчас 3), публиковать посты раз в неделю.
-   - Альтернатива, которую стоит обсудить: отдельный профиль для сервиса. Google разрешает это только если у сервиса своя вывеска/вход/часы — иначе риск блокировки. Скорее всего, правильнее одна карточка с несколькими категориями.
-2. **Единый NAP (название, адрес, телефон).** На сайте один телефон, в Google другой, в BBB другое название. Это снижает доверие Google и путает клиентов. Решить, какой номер основной, и выровнять везде (сайт, Google, BBB, Yelp, CarGurus, Facebook). Если два номера нарочно (продажи vs сервис) — подписать их явно.
-3. **Система сбора отзывов.** Через SMS после каждой продажи и каждого ремонта — короткая ссылка на отзыв в Google. Цель: 50+ отзывов за 3–4 месяца. Отвечать на каждый отзыв.
-4. **Подключить аналитику.** GA4 + Google Tag Manager + отслеживание звонков (клики по tel:) и отправки форм. Без этого все остальные улучшения невозможно измерить. Нужно уточнить у Dealer Essential, можно ли вставить свой код.
+1. **Google Business Profile: add service categories.** Now it is only "Used car dealer", so the company does not show for "auto repair / brake repair / body shop near me". Add the secondary categories "Auto repair shop", "Auto body shop" (if you really do body work; reviews mention it), "Brake shop", "Oil change service". Fill in the service list and description, add 20–30 photos (now 3), post weekly.
+   - An alternative worth discussing: a separate profile for the service. Google allows it only if the service has its own sign/entrance/hours; otherwise there is a risk of suspension. One profile with several categories is most likely the better way.
+2. **One NAP (name, address, phone).** One phone on the site, another in Google, another name in BBB. This lowers Google's trust and confuses customers. Decide which number is the main one and align it everywhere (site, Google, BBB, Yelp, CarGurus, Facebook). If two numbers are intentional (sales vs service), label them clearly.
+3. **A system for collecting reviews.** A short Google review link by SMS after every sale and every repair. Goal: 50+ reviews in 3–4 months. Reply to every review.
+4. **Connect analytics.** GA4 + Google Tag Manager + call tracking (tel: clicks) and form submissions. Without it no other improvement can be measured. Ask Dealer Essential whether custom code can be added.
 
-### P2 — первый месяц (заметно влияет на конверсию)
+### P2: first month (noticeable effect on conversion)
 
-5. **Страница Service не продает.** Нет формы записи, нет онлайн-бронирования, нет цен "от", нет фото мастерской, нет кузовного ремонта и диагностики как отдельных услуг. Добавить: кнопку "Записаться" (форма или внешний букинг), кнопку "Написать SMS", цены "от $" на популярные услуги, гарантию на работу, фото.
-6. **Отдельные страницы под услуги** ("Brake repair Dallas 75243", "Auto body repair Lake Highlands" и т.д.) — главный SEO-рычаг для сервиса. Зависит от того, разрешает ли платформа создавать свои страницы. Если нет — это аргумент за отдельный лендинг сервиса (см. "Архитектурный вопрос").
-7. **Продажа запчастей нигде не упомянута.** Добавить раздел/ссылку на eBay-магазин.
-8. **Карточки авто:** описания шаблонные, с хэштегами; в данных есть противоречие (2022 Acura MDX: Drive type FWD, но в опциях 4WD/AWD); нет отчета Carfax/AutoCheck; "Optional" пустой. Для б/у авто после ремонта честный блок "что ремонтировали" + фото — сильный аргумент доверия и отличие от конкурентов.
-9. **Синдикация инвентаря.** iSeeCars показывает 0 объявлений и "N/A" рейтинг. Проверить, что фид уходит на CarGurus, Cars.com, Facebook Marketplace, Autotrader.
+5. **The Service page does not sell.** No booking form, no online booking, no "from" prices, no shop photos, no body repair and diagnostics as separate services. Add: a "Book" button (form or external booking), a "Text us" button, "from $" prices for popular services, a work warranty, photos.
+6. **Separate pages for services** ("Brake repair Dallas 75243", "Auto body repair Lake Highlands" and so on) are the main SEO lever for the service. It depends on whether the platform allows custom pages. If not, that is an argument for a separate service landing page (see "Architecture question").
+7. **Parts sales are not mentioned anywhere.** Add a section/link to the eBay store.
+8. **Vehicle pages:** descriptions are generic, with hashtags; the data has a contradiction (2022 Acura MDX: Drive type FWD, but 4WD/AWD in the options); no Carfax/AutoCheck report; "Optional" is empty. For used cars after repair, an honest "what we repaired" block + photos is a strong trust argument and sets you apart from competitors.
+9. **Inventory syndication.** iSeeCars shows 0 listings and an "N/A" rating. Check that the feed reaches CarGurus, Cars.com, Facebook Marketplace, Autotrader.
 
-### P3 — техническое SEO (делается через поддержку платформы)
+### P3: technical SEO (through platform support)
 
-10. **Дубль сайта на milaautogroup.azurewebsites.net проиндексирован Google**, canonical-тегов нет. Попросить Dealer Essential закрыть дубль (301 или noindex) и добавить canonical.
-11. sitemap.xml указывает на `milaautogroup.com/home` (дубль главной) и без www. Мелочь, но исправить.
-12. Meta description главной ~420 символов (Google обрежет до ~155), шаблонный текст. Нет schema.org AutoDealer/AutoRepair на главной.
-13. На главной 9 из 49 картинок без alt; на странице Service нет H1.
-14. Нет ссылок на соцсети и email на сайте.
-15. Гипотеза (не проверено): район 75243 / Forest Ln — с большой долей испаноязычных жителей. Испанская версия ключевых страниц и испаноговорящий контакт могут дать заметный прирост. Стоит проверить по звонкам/клиентам.
+10. **A duplicate of the site at milaautogroup.azurewebsites.net is indexed by Google**, and there are no canonical tags. Ask Dealer Essential to close the duplicate (301 or noindex) and add canonicals.
+11. sitemap.xml points to `milaautogroup.com/home` (a duplicate of home) and without www. Minor, but fix it.
+12. The home meta description is about 420 characters (Google cuts it at about 155) and generic. No schema.org AutoDealer/AutoRepair on home.
+13. On home, 9 of 49 images have no alt; the Service page has no H1.
+14. No social links or email on the site.
+15. Hypothesis (not verified): the 75243 / Forest Ln area has a large share of Spanish-speaking residents. A Spanish version of the key pages and a Spanish-speaking contact could bring a noticeable gain. Check it against calls/customers.
 
-## Архитектурный вопрос: оставаться на Dealer Essential?
+## Architecture question: stay on Dealer Essential?
 
-Рекомендация: **пока оставаться.** Платформа дает инвентарь, фото, финансирование и синдикацию — переписывать это дорого и не даст быстрых денег. Масштабируемый путь:
-- Dealer Essential = витрина авто.
-- Google Business Profile = главный канал для сервиса (P1).
-- Если платформа не дает делать свои SEO-страницы и вставлять аналитику — отдельный легкий лендинг для автосервиса на поддомене (например service.milaautogroup.com) с онлайн-записью. Его же можно объединить с будущей админкой запчастей (общий бэкенд).
+Recommendation: **stay for now.** The platform gives inventory, photos, financing and syndication; rewriting that is expensive and brings no quick money. The scalable path:
+- Dealer Essential = the car showcase.
+- Google Business Profile = the main channel for the service (P1).
+- If the platform does not allow custom SEO pages and analytics, build a separate light landing page for the auto service on a subdomain (for example service.milaautogroup.com) with online booking. It can share a backend with the future parts admin.
 
-Решение о своем сайте имеет смысл принимать после 1–2 месяцев с аналитикой, когда будут цифры звонков и заявок.
+A decision about an own site makes sense after 1–2 months of analytics, once there are numbers for calls and requests.
 
-## Что нужно уточнить у владельца
-- Какой телефон основной и куда звонит второй?
-- Делаете ли кузовной ремонт официально?
-- Есть ли доступ к админке Dealer Essential и что она позволяет (свой код, свои страницы)?
-- Кто сейчас владеет Google Business Profile (доступ менеджера)?
-- Сколько сейчас машин/ремонтов/запчастей в месяц — для оценки эффекта.
+## To clarify with the owner
+- Which phone is the main one, and where does the second one ring?
+- Do you officially do body repair?
+- Is there access to the Dealer Essential admin, and what does it allow (custom code, custom pages)?
+- Who owns the Google Business Profile now (manager access)?
+- How many cars/repairs/parts a month now, to estimate the effect?

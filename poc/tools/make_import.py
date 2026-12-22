@@ -44,7 +44,7 @@ def uid(pid):  # 8-hex id, same shape as AppSheet UNIQUEID()
     return hashlib.sha1(('mila-' + pid).encode()).hexdigest()[:8]
 
 
-def title(r):  # proposed Title formula v2.1 (see sheet "Изменения схемы")
+def title(r):  # proposed Title formula v2.1 (see sheet "Schema changes")
     t = str(r['YearFrom'])
     if r['YearTo'] not in ('', None) and r['YearTo'] != r['YearFrom']:
         t += f"-{r['YearTo']}"
@@ -87,33 +87,33 @@ for f in src['fits']:
 
 ISSUES = [
     # (demo id, field, problem, action, priority)
-    ('r02', 'Photo1', 'В папке Atlas лежат копии фото Civic, своих фото молдинга нет', 'Сфотографировать молдинг и этикетку с номером', 'Блокирует'),
-    ('r02', 'YearFrom / YearTo', 'Годы не указаны', 'Взять с этикетки или по OEM 3CM8537189B9; проверить, подходит ли Atlas Cross Sport (строка в Fitments)', 'Блокирует'),
-    ('r06', 'Model', '«2.0T TSI» это двигатель, а не модель', 'Указать основную машину (например, VW Tiguan), остальные модели внести в Fitments', 'Блокирует'),
-    ('r06', 'YearFrom / Fitments', 'Нет годов и списка совместимых машин', 'Подобрать по OEM 06F133062AG (eBay Fitment Plus подскажет по номеру)', 'Блокирует'),
-    ('r06', 'Фото', 'В папке VW 2.0T лежит фото решётки Challenger', 'Перенести фото в папку Challenger', 'Важно'),
-    ('r07', 'Price', 'Цена не указана', 'Указать цену', 'Блокирует'),
-    ('r07', 'Condition', 'Состояние не указано (поставил Used)', 'Подтвердить', 'Важно'),
-    ('r04', 'Condition', 'Состояние не указано (поставил Used)', 'Подтвердить', 'Важно'),
-    ('r04', 'YearTo / OEMNumber', 'YC-55-R это маркировка пресс-формы, не номер детали. Возможно подходит и 2016 (не уверен)', 'Найти OEM на этикетке, проверить годы', 'Желательно'),
-    ('r05', 'Condition', 'Состояние не указано (поставил Used)', 'Подтвердить', 'Важно'),
-    ('r05', 'OEMNumber', 'На корпусе только часть номера 92303-D5', 'Сфотографировать этикетку с полным номером', 'Желательно'),
-    ('r08', 'OEMNumber', '92101-DW выглядит неполным номером', 'Проверить этикетку, вписать полный номер', 'Важно'),
-    ('r08', 'Фото', 'Указано «Scratched», но царапин на фото не видно', 'Добавить реальное фото царапин (защита от возврата «not as described»)', 'Важно'),
-    ('r09', 'OEMNumber / Condition', 'Нет номера и состояния (поставил Used)', 'Сфотографировать этикетку, подтвердить состояние', 'Важно'),
-    ('r09', 'Фото', 'В папке Rogue лежит скриншот Amazon (масло виноградной косточки)', 'Удалить из папки', 'Важно'),
-    ('r01', 'Condition / Model', 'Неясно: новая или б/у; седан или купе', 'Уточнить; при необходимости вписать в TitleExtra (Sedan)', 'Желательно'),
-    ('r01, r03', 'Title', 'Это aftermarket (Tong Yang, Gordon). Слово «OEM» в заголовке было бы ошибкой', 'Новая формула Title ставит OEM только при заполненном OEMNumber', 'Учтено'),
-    ('r03', 'Price', 'Цена 150 OBO', 'На eBay включить Best Offer; в заголовок OBO не писать', 'Учтено'),
-    ('Все', 'Photo1..10', 'Студийные фото выглядят обработанными ИИ (разный фон и подставка с логотипом)', 'Оставить красивое фото первым, но добавить 1-2 реальных фото этикетки и дефектов без обработки', 'Важно'),
-    ('Все', 'Photo1..10', 'Пути к фото не импортируются (у AppSheet своя папка для картинок)', 'Прикрепить фото через форму приложения: открыть деталь → Edit → Photo1…', 'Шаг импорта'),
+    ('r02', 'Photo1', 'The Atlas folder holds copies of the Civic photos, the molding has no photos of its own', 'Photograph the molding and the label with the number', 'Blocks'),
+    ('r02', 'YearFrom / YearTo', 'Years are not given', 'Take them from the label or by OEM 3CM8537189B9; check whether Atlas Cross Sport fits (row in Fitments)', 'Blocks'),
+    ('r06', 'Model', '"2.0T TSI" is an engine, not a model', 'Give the main car (for example VW Tiguan), put the other models in Fitments', 'Blocks'),
+    ('r06', 'YearFrom / Fitments', 'No years and no list of compatible cars', 'Look up by OEM 06F133062AG (eBay Fitment Plus suggests by number)', 'Blocks'),
+    ('r06', 'Photos', 'The VW 2.0T folder holds a photo of the Challenger grille', 'Move the photo to the Challenger folder', 'Important'),
+    ('r07', 'Price', 'No price given', 'Give a price', 'Blocks'),
+    ('r07', 'Condition', 'Condition not given (set to Used)', 'Confirm', 'Important'),
+    ('r04', 'Condition', 'Condition not given (set to Used)', 'Confirm', 'Important'),
+    ('r04', 'YearTo / OEMNumber', 'YC-55-R is a mold mark, not a part number. 2016 may fit too (not sure)', 'Find the OEM number on the label, check the years', 'Nice to have'),
+    ('r05', 'Condition', 'Condition not given (set to Used)', 'Confirm', 'Important'),
+    ('r05', 'OEMNumber', 'The housing shows only part of the number, 92303-D5', 'Photograph the label with the full number', 'Nice to have'),
+    ('r08', 'OEMNumber', '92101-DW looks like an incomplete number', 'Check the label, enter the full number', 'Important'),
+    ('r08', 'Photos', 'Marked "Scratched", but no scratches are visible in the photo', 'Add a real photo of the scratches (protects against a "not as described" return)', 'Important'),
+    ('r09', 'OEMNumber / Condition', 'No number and no condition (set to Used)', 'Photograph the label, confirm the condition', 'Important'),
+    ('r09', 'Photos', 'The Rogue folder holds an Amazon screenshot (grape seed oil)', 'Remove from the folder', 'Important'),
+    ('r01', 'Condition / Model', 'Unclear: new or used; sedan or coupe', 'Find out; if needed, put it in TitleExtra (Sedan)', 'Nice to have'),
+    ('r01, r03', 'Title', 'These are aftermarket (Tong Yang, Gordon). The word "OEM" in the title would be wrong', 'The new Title formula adds OEM only when OEMNumber is filled in', 'Done'),
+    ('r03', 'Price', 'Price 150 OBO', 'Turn on Best Offer on eBay; do not put OBO in the title', 'Done'),
+    ('All', 'Photo1..10', 'The studio photos look AI-processed (different backgrounds and a stand with the logo)', 'Keep the nice photo first, but add 1-2 real unprocessed photos of the label and defects', 'Important'),
+    ('All', 'Photo1..10', 'Photo paths are not imported (AppSheet has its own image folder)', 'Attach photos through the app form: open the part → Edit → Photo1…', 'Import step'),
 ]
 
 SCHEMA = [
-    ('Manufacturer', 'Text', 'нет', 'Производитель детали (Mopar, Continental, Tong Yang). Нужен для aftermarket и для eBay поля Brand'),
-    ('PartslinkNumber', 'Text', 'нет', 'Номер Partslink у aftermarket деталей (HO1240181). По нему ищут покупатели и кузовные мастерские'),
-    ('TitleExtra', 'Text', 'нет', 'Важные слова для заголовка: Halogen, LED, Sedan, Black. Halogen и LED фары это разные детали'),
-    ('DiagramURL', 'Image', 'нет', 'Схема «где стоит деталь» (у вас уже есть для 5 деталей). Сайт показывает её в карточке'),
+    ('Manufacturer', 'Text', 'no', 'Part manufacturer (Mopar, Continental, Tong Yang). Needed for aftermarket parts and the eBay Brand field'),
+    ('PartslinkNumber', 'Text', 'no', 'Partslink number of aftermarket parts (HO1240181). Buyers and body shops search by it'),
+    ('TitleExtra', 'Text', 'no', 'Important title words: Halogen, LED, Sedan, Black. Halogen and LED headlights are different parts'),
+    ('DiagramURL', 'Image', 'no', 'A "where the part goes" diagram (5 parts already have one). The site shows it on the part card'),
 ]
 FORMULA = '''CONCATENATE(
   [YearFrom],
@@ -130,25 +130,25 @@ FORMULA = '''CONCATENATE(
 )'''
 
 HOWTO = [
-    'Как перенести в таблицу «Mila Auto Parts v2»',
+    'How to move this into the "Mila Auto Parts v2" sheet',
     '',
-    '1. Сделайте копию таблицы v2 (File → Make a copy) на случай отката.',
-    '2. Если согласны с новыми колонками: в листе Parts добавьте справа 4 колонки с точными именами Manufacturer, PartslinkNumber, TitleExtra, DiagramURL.',
-    '   В AppSheet: Data → Parts → Regenerate structure. Обычно настройки старых колонок сохраняются, но точно не уверен, поэтому сначала копия приложения (Manage → Copy app).',
-    '   Затем замените App formula у Title на формулу из листа «Изменения схемы».',
-    '3. Лист «Parts (вставить)»: выделите строки 2-10, колонки A:AD, Copy → в листе Parts таблицы v2 первая пустая строка, колонка A → Paste special → Values only.',
-    '   Если добавили новые колонки, так же вставьте AE:AH.',
-    '4. Лист «Fitments (вставить)» → лист Fitments, так же Values only.',
-    '4б. Лист «Models (новый лист)»: создайте в таблице v2 лист Models и вставьте его целиком. AppSheet его подключать не обязательно, он нужен сайту.',
-    '5. В приложении: Sync. Детали со статусом «Новая» (Atlas, дроссель, Challenger) не попадут на публичный сайт, пока не исправите проблемы.',
-    '6. Фото: откройте каждую деталь → Edit → прикрепите Photo1… из папок Parts_Images (Google Drive for desktop виден как обычная папка).',
+    '1. Make a copy of sheet v2 (File → Make a copy) in case you need to roll back.',
+    '2. If you agree with the new columns: in the Parts sheet add 4 columns on the right with the exact names Manufacturer, PartslinkNumber, TitleExtra, DiagramURL.',
+    '   In AppSheet: Data → Parts → Regenerate structure. Settings of the old columns usually survive, but this is not certain, so copy the app first (Manage → Copy app).',
+    '   Then replace the App formula of Title with the one from the "Schema changes" sheet.',
+    '3. Sheet "Parts (paste)": select rows 2-10, columns A:AD, Copy → in the Parts sheet of v2, first empty row, column A → Paste special → Values only.',
+    '   If you added the new columns, paste AE:AH the same way.',
+    '4. Sheet "Fitments (paste)" → sheet Fitments, also Values only.',
+    '4b. Sheet "Models (new sheet)": create a Models sheet in v2 and paste it whole. AppSheet does not have to connect it; the site needs it.',
+    '5. In the app: Sync. Parts with the status "Draft" (Atlas, throttle body, Challenger) do not reach the public site until the issues are fixed.',
+    '6. Photos: open each part → Edit → attach Photo1… from the Parts_Images folders (Google Drive for desktop looks like a regular folder).',
     '',
-    'Что заполнил сам и где не уверен:',
-    '- Состояние «Used» поставлено там, где оно не указано (A3, Optima, Rogue, Challenger). Проверьте.',
-    '- Годы Q5 взяты с этикетки (09-17), у A3 только 2015.',
-    '- PartID в формате UNIQUEID(), SKU по формуле из гайда (марка-дата-4 символа ID).',
-    '- Title посчитан по новой формуле. Если колонки не добавите, AppSheet пересчитает Title по старой формуле при редактировании.',
-    '- Красные ячейки: пустые обязательные поля.',
+    'What was filled in automatically and what is uncertain:',
+    '- Condition "Used" is set where none was given (A3, Optima, Rogue, Challenger). Please check.',
+    '- Q5 years come from the label (09-17); A3 has only 2015.',
+    '- PartID has the UNIQUEID() format, SKU follows the formula from the guide (make-date-4 characters of the ID).',
+    '- Title is computed with the new formula. If you do not add the columns, AppSheet recomputes Title with the old formula on edit.',
+    '- Red cells: empty required fields.',
 ]
 
 wb = Workbook()
@@ -169,7 +169,7 @@ def header(ws, cols, fills):
 
 
 ws = wb.active
-ws.title = 'Parts (вставить)'
+ws.title = 'Parts (paste)'
 cols = V2 + NEW
 header(ws, cols, [fill_v2] * len(V2) + [fill_new] * len(NEW))
 for ri, r in enumerate(rows, 2):
@@ -190,14 +190,14 @@ for ci, c in enumerate(cols, 1):
     ws.column_dimensions[get_column_letter(ci)].width = widths.get(c, 9)
 # helper column far right: title length (not for pasting)
 lc = len(cols) + 2
-ws.cell(row=1, column=lc, value='LEN(Title) - не вставлять').font = Font(bold=True)
+ws.cell(row=1, column=lc, value='LEN(Title) - do not paste').font = Font(bold=True)
 for ri in range(2, len(rows) + 2):
     ws.cell(row=ri, column=lc, value=f'=LEN(C{ri})')
-ws.cell(row=1, column=lc + 1, value='ID в демо').font = Font(bold=True)
+ws.cell(row=1, column=lc + 1, value='Demo ID').font = Font(bold=True)
 for ri, r in enumerate(rows, 2):
     ws.cell(row=ri, column=lc + 1, value=r['_demo'])
 
-ws2 = wb.create_sheet('Fitments (вставить)')
+ws2 = wb.create_sheet('Fitments (paste)')
 fc = ['FitmentID', 'PartID', 'Make', 'Model', 'YearFrom', 'YearTo', 'Notes']
 header(ws2, fc, [fill_v2] * len(fc))
 for ri, f in enumerate(fits, 2):
@@ -209,10 +209,10 @@ for ri, f in enumerate(fits, 2):
 for ci, w in enumerate([11, 11, 12, 20, 9, 9, 30], 1):
     ws2.column_dimensions[get_column_letter(ci)].width = w
 
-ws3 = wb.create_sheet('Проблемы')
-ic = ['Деталь (ID в демо)', 'Поле', 'Проблема', 'Что сделать', 'Приоритет']
+ws3 = wb.create_sheet('Issues')
+ic = ['Part (demo ID)', 'Field', 'Issue', 'What to do', 'Priority']
 header(ws3, ic, [fill_v2] * len(ic))
-pfill = {'Блокирует': fill_miss, 'Важно': fill_warn}
+pfill = {'Blocks': fill_miss, 'Important': fill_warn}
 for ri, it in enumerate(ISSUES, 2):
     for ci, v in enumerate(it, 1):
         cell = ws3.cell(row=ri, column=ci, value=v)
@@ -222,28 +222,28 @@ for ri, it in enumerate(ISSUES, 2):
 for ci, w in enumerate([14, 18, 52, 58, 12], 1):
     ws3.column_dimensions[get_column_letter(ci)].width = w
 
-ws4 = wb.create_sheet('Изменения схемы')
-sc = ['Новая колонка (Parts)', 'Type', 'Обязательна', 'Зачем']
+ws4 = wb.create_sheet('Schema changes')
+sc = ['New column (Parts)', 'Type', 'Required', 'Why']
 header(ws4, sc, [fill_new] * len(sc))
 for ri, it in enumerate(SCHEMA, 2):
     for ci, v in enumerate(it, 1):
         ws4.cell(row=ri, column=ci, value=v).alignment = wrap
 r0 = len(SCHEMA) + 3
-ws4.cell(row=r0, column=1, value='Title: новая App formula').font = Font(bold=True)
+ws4.cell(row=r0, column=1, value='Title: new App formula').font = Font(bold=True)
 ws4.cell(row=r0 + 1, column=1, value=FORMULA).alignment = wrap
 ws4.merge_cells(start_row=r0 + 1, start_column=1, end_row=r0 + 1, end_column=4)
 ws4.row_dimensions[r0 + 1].height = 190
-ws4.cell(row=r0 + 3, column=1, value='Старые строки не ломаются: пустые новые колонки просто не попадают в заголовок.')
+ws4.cell(row=r0 + 3, column=1, value='Old rows do not break: empty new columns are simply left out of the title.')
 for ci, w in enumerate([22, 10, 12, 80], 1):
     ws4.column_dimensions[get_column_letter(ci)].width = w
 
-ws5 = wb.create_sheet('Как импортировать')
+ws5 = wb.create_sheet('How to import')
 for ri, line in enumerate(HOWTO, 1):
     c = ws5.cell(row=ri, column=1, value=line)
     if ri == 1:
         c.font = Font(bold=True, size=13)
 ws5.column_dimensions['A'].width = 140
-wb.move_sheet('Как импортировать', offset=-4)
+wb.move_sheet('How to import', offset=-4)
 wb.active = 0
 
 MODELS = [('Honda','Civic','Sedan','',2012,2015,'Civic of these years also came as a coupe: add a separate row if needed'),
@@ -251,7 +251,7 @@ MODELS = [('Honda','Civic','Sedan','',2012,2015,'Civic of these years also came 
           ('Audi','Q5','SUV','','','',''),('Audi','A3','Sedan','','','','A3 also came as a Sportback (Hatchback)'),
           ('Kia','Optima','Sedan','','','',''),('Dodge','Challenger','Coupe','','','',''),
           ('Kia','Sportage','SUV','','','',''),('Nissan','Rogue','SUV','','','','')]
-ws6 = wb.create_sheet('Models (новый лист)')
+ws6 = wb.create_sheet('Models (new sheet)')
 mc = ['Make', 'Model', 'BodyStyle', 'Model3D', 'YearFrom', 'YearTo', 'Notes']
 header(ws6, mc, [fill_new] * len(mc))
 for ri, r in enumerate(MODELS, 2):
@@ -261,11 +261,11 @@ for ci, w in enumerate([14, 20, 11, 18, 9, 9, 60], 1):
     ws6.column_dimensions[get_column_letter(ci)].width = w
 r0 = len(MODELS) + 3
 for i, t in enumerate([
-    'Новый лист в таблице v2: одна строка на модель машины (не на деталь). Сайт берёт отсюда тип кузова для 3D.',
-    'BodyStyle: Sedan, SUV, Truck, Coupe (есть 3D-кузов) или Hatchback, Van, Wagon (пока показываются ближайшим кузовом).',
-    'Model3D: путь к своему 3D-файлу модели, если есть (пока только C300). YearFrom/YearTo: если у поколений разный кузов.',
-    'Модели без строки здесь тоже покажутся в 3D, но седаном и с подписью «тип кузова не задан».',
-    'Дроссельная заслонка (Model = 2.0T TSI) сюда не внесена: сначала исправить Model на машину.']):
+    'New sheet in v2: one row per car model (not per part). The site takes the body style for 3D from here.',
+    'BodyStyle: Sedan, SUV, Truck, Coupe (have a 3D body) or Hatchback, Van, Wagon (shown as the closest body for now).',
+    'Model3D: path to a custom 3D file of the model, if any (only C300 for now). YearFrom/YearTo: if generations have different bodies.',
+    'Models without a row here also show in 3D, but as a sedan with a "body style not set" caption.',
+    'The throttle body (Model = 2.0T TSI) is not listed here: first change Model to a car.']):
     ws6.cell(row=r0 + i, column=1, value=t)
 
 wb.save(OUT)
