@@ -2,7 +2,7 @@
  * Imports a parts intake folder into the Parts collection: one spreadsheet (sheet v2 columns:
  * Parts + Fitments tabs) and the photo folders it points to (relative paths, / or \).
  *
- *   npm run import:parts -- --dir "D:\PROJECTS\_inbox\Auto Parts"              dry run: prints what would change
+ *   npm run import:parts -- --dir "<batch folder>"                             dry run: prints what would change
  *   npm run import:parts -- --dir "..." --apply                                writes to the database in .env
  *   options:  --xlsx <file>            spreadsheet (default: the only .xlsx in --dir)
  *             --only SKU,SKU           import just these rows
