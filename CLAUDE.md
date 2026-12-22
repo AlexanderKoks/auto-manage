@@ -1,7 +1,7 @@
 # Mila Auto Group: site and admin
 
 Public repo. Never commit secrets, personal data, customer data, or links to private docs, sheets and Drive.
-Site content, admin, code and data are in English (ES/RU are translations). Docs may be in Russian.
+Everything in this repo is in English: docs, code, comments, commits and PRs. The only exception is the ES/RU translations of the site itself.
 
 ## Where things are
 - `platform/`: the live site and admin (Next.js + Payload + Postgres). New work goes here. Read `platform/README.md` first.

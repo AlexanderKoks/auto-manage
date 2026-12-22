@@ -1,157 +1,157 @@
-# Mila Auto Group — platform (pilot)
+# Mila Auto Group: platform (pilot)
 
-Сайт автосервиса и запчастей + админка в одном проекте: **Next.js 16 + Payload CMS 3 + Postgres + S3** (в пилоте база и фото в Supabase).
-Живой пилот: https://mila-pilot-taupe.vercel.app, админка `/admin`.
+Auto service and parts website plus admin in one project: **Next.js 16 + Payload CMS 3 + Postgres + S3** (in the pilot, the database and photos are in Supabase).
+Live pilot: https://mila-pilot-taupe.vercel.app, admin at `/admin`.
 
-Весь контент сайта и данные на английском; ES/RU — переводы (Payload localization, fallback на EN).
+All site content and data are in English; ES/RU are translations (Payload localization, fallback to EN).
 
-## Что внутри
+## What is inside
 
-| Путь | Что |
+| Path | What |
 |---|---|
-| `src/collections/` | Services, Parts (+fitments), Vehicles (donor cars, staff only), Bookings, Leads, Media, Users (персонал) |
-| `src/globals/Settings.ts` | телефон, адрес, часы, правила записи |
-| `src/access/roles.ts` | роли: owner, admin, parts-editor, service-advisor, content-editor |
-| `src/lib/env.ts` | **вся конфигурация**: проверка переменных окружения при старте |
-| `src/lib/data/*` | единственный слой доступа к данным для страниц |
-| `src/lib/email.ts`, `sms.ts`, `security.ts` | провайдеры писем/SMS и защита форм за одним интерфейсом |
-| `src/app/(frontend)/[locale]/` | сайт: главная, услуги, запчасти (поиск/фильтры), карточка детали + вопрос, запись |
-| `src/proxy.ts` | языки: EN без префикса, `/es`, `/ru`; `/en/...` → 301 |
-| `src/migrations/` | миграции схемы БД (единственный способ менять схему в проде) |
-| `src/seed/`, `seed-data/` | тестовые данные пилота: админ, услуги EN/ES/RU, 9 реальных деталей с фото |
+| `src/collections/` | Services, Parts (+fitments), Vehicles (donor cars, staff only), Bookings, Leads, Media, Users (staff) |
+| `src/globals/Settings.ts` | phone, address, hours, booking rules |
+| `src/access/roles.ts` | roles: owner, admin, parts-editor, service-advisor, content-editor |
+| `src/lib/env.ts` | **all configuration**: environment variables are validated at startup |
+| `src/lib/data/*` | the only data access layer for pages |
+| `src/lib/email.ts`, `sms.ts`, `security.ts` | email/SMS providers and form protection behind one interface |
+| `src/app/(frontend)/[locale]/` | site: home, services, parts (search/filters), part page + question form, booking |
+| `src/proxy.ts` | languages: EN without a prefix, `/es`, `/ru`; `/en/...` → 301 |
+| `src/migrations/` | database schema migrations (the only way to change the schema in production) |
+| `src/seed/`, `seed-data/` | pilot test data: admin, services in EN/ES/RU, 9 real parts with photos |
 
-## Локальный запуск
+## Run locally
 
 ```bash
 cd platform
-cp .env.example .env          # заполнить DATABASE_URL, PAYLOAD_SECRET, SEED_ADMIN_*
+cp .env.example .env          # fill in DATABASE_URL, PAYLOAD_SECRET, SEED_ADMIN_*
 npm ci
-npm run migrate               # создать таблицы
-npm run seed                  # тестовые данные
-npm run dev                   # http://localhost:3000, админка /admin
+npm run migrate               # create the tables
+npm run seed                  # test data
+npm run dev                   # http://localhost:3000, admin at /admin
 ```
 
-Postgres локально: `docker compose up db` или любой Postgres 16.
+Local Postgres: `docker compose up db` or any Postgres 16.
 
-**`DATABASE_URL` в `.env` для `dev` и тестов только локальный.** `npm run dev` сам меняет схему базы, если не задано `PAYLOAD_DB_PUSH=false`,
-а `test:int` и `test:e2e` создают записи, меняют настройки записи и заводят тестового админа.
+**For `dev` and tests, `DATABASE_URL` in `.env` must be local.** `npm run dev` changes the database schema by itself unless `PAYLOAD_DB_PUSH=false` is set,
+and `test:int` and `test:e2e` create records, change booking settings and add a test admin.
 
-## Проверки
+## Checks
 
 ```bash
 npm run typecheck && npm run lint
-npm run test:int              # права доступа: публично видны только Ready/Listed, без внутренних полей
-npm run test:e2e              # языки, редирект /en, форма записи (нужен запущенный сайт)
+npm run test:int              # access rules: only Ready/Listed are public, without internal fields
+npm run test:e2e              # languages, /en redirect, booking form (needs a running site)
 ```
 
-CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int-тесты, build).
+CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int tests, build).
 
-## Деплой
+## Deploy
 
-Vercel собирает production из `main`: merge в `main` = выкладка на сайт. Каждая сборка запускает `build:deploy`: миграции → seed → сборка.
+Vercel builds production from `main`: a merge to `main` goes live. Every build runs `build:deploy`: migrations → seed → build.
 
-Preview-сборки остальных веток отключены (Settings → Build and Deployment → Ignored Build Step → *Only build production*):
-`DATABASE_URL` и `S3_*` у Preview и Production общие, и миграция из ветки меняла бы живую базу до merge.
-Включать обратно только вместе с отдельной базой и хранилищем для Preview.
+Preview builds of other branches are off (Settings → Build and Deployment → Ignored Build Step → *Only build production*):
+Preview and Production share `DATABASE_URL` and `S3_*`, so a migration from a branch would change the live database before the merge.
+Turn them back on only together with a separate database and storage for Preview.
 
-## Первая настройка (бесплатные тарифы, ~10 минут)
+## First setup (free plans, about 10 minutes)
 
-Пилот использует один Supabase и для базы, и для фото (Supabase Storage понимает S3 API),
-поэтому нужны только два аккаунта: Supabase и Vercel. На проде фото можно перенести в R2, сменив `S3_*`.
+The pilot uses one Supabase project for both the database and photos (Supabase Storage speaks the S3 API),
+so only two accounts are needed: Supabase and Vercel. In production, photos can move to R2 by changing `S3_*`.
 
-**1. Supabase (Free)** → New project (регион US East). Сохранить пароль базы.
-- `DATABASE_URL`: кнопка **Connect** → *Transaction pooler* → URI (порт 6543), подставить пароль.
+**1. Supabase (Free)** → New project (region US East). Save the database password.
+- `DATABASE_URL`: **Connect** button → *Transaction pooler* → URI (port 6543), put the password in.
 - Storage → New bucket `media` (private).
-- Storage → Settings → S3: включить, **New access key**. Оттуда же endpoint и region.
+- Storage → Settings → S3: enable it, **New access key**. The endpoint and region are there too.
   - `S3_BUCKET=media`
   - `S3_ENDPOINT=https://<project_ref>.storage.supabase.co/storage/v1/s3`
-  - `S3_REGION=<регион проекта, напр. us-east-1>`
+  - `S3_REGION=<project region, e.g. us-east-1>`
   - `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
 
 **2. Vercel (Hobby)** → Add New → Project → Import `mila-auto-site`.
 - Root Directory: `platform`, Framework: Next.js.
-- Build Command: `npm run build:deploy` (миграции → seed → сборка; seed повторно ничего не дублирует).
-- Environment Variables: всё из шага 1 плюс
-  - `PAYLOAD_SECRET` = 32+ случайных символа
+- Build Command: `npm run build:deploy` (migrations → seed → build; running the seed again duplicates nothing).
+- Environment Variables: everything from step 1 plus
+  - `PAYLOAD_SECRET` = 32+ random characters
   - `SITE_STAGE=pilot`
-  - `SITE_URL=https://<project>.vercel.app` (адрес станет известен после первого деплоя; поменять и сделать Redeploy)
-  - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (первый вход в `/admin`, потом сменить пароль)
+  - `SITE_URL=https://<project>.vercel.app` (the address is known after the first deploy; change it and Redeploy)
+  - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (first sign-in to `/admin`, then change the password)
 - Production Branch: `main` (Settings → Environments → Production → Branch Tracking).
-- Ignored Build Step: *Only build production* (почему, см. «Деплой»).
+- Ignored Build Step: *Only build production* (for the reason, see "Deploy").
 
-**3.** Открыть `https://<project>.vercel.app` и `/admin`.
+**3.** Open `https://<project>.vercel.app` and `/admin`.
 
-В пилоте: `noindex`, красная плашка «Pilot», письма и SMS пишутся в лог (нет своего домена и 10DLC).
-Supabase Free засыпает после недели без запросов и не делает бэкапов.
-Vercel Hobby разрешён только для некоммерческого использования: показывать владельцу можно, принимать клиентов нельзя.
+In the pilot: `noindex`, a red "Pilot" banner, emails and SMS go to the log (no own domain and no 10DLC yet).
+Supabase Free pauses after a week without requests and makes no backups.
+Vercel Hobby is for non-commercial use only: showing the pilot to the owner is fine, taking customers is not.
 
-## Импорт партии запчастей (папка + xlsx)
+## Importing a batch of parts (folder + xlsx)
 
-Для партий от Сергея: папка «машина / деталь / фото + Processed» и xlsx с колонками sheet v2 (вкладки Parts и Fitments).
+A batch is a folder "car / part / photos + Processed" and an xlsx with the sheet v2 columns (tabs Parts and Fitments).
 
 ```bash
-npm run import:parts -- --dir "<папка партии>"            # пробный прогон, ничего не пишет
-npm run import:parts -- --dir "..." --publish SKU1,SKU2 --apply             # запись в базу из .env, эти SKU сразу Ready
+npm run import:parts -- --dir "<batch folder>"            # dry run, writes nothing
+npm run import:parts -- --dir "..." --publish SKU1,SKU2 --apply             # writes to the database in .env, these SKUs become Ready
 ```
 
-- Сопоставление по SKU; существующий SKU не перезаписывается (правка в /admin).
-- Строки без Make/Model/YearFrom/PartName пропускаются.
-- Фото: только перечисленные в Photo1..10, папки `Review/` не берутся, студийные (`Processed/`) первыми, сжатие до 2000 px webp.
-- Notes идут во внутренние заметки, на сайт не попадают.
-- Импорт на живой сайт: `DATABASE_URL` и `S3_*` из Vercel задать только на время команды, потом вернуть в `.env` локальную базу.
-- Проверенный порядок: пробный прогон, показать список, `--only` с новыми SKU, затем `--apply`. Первые детали заведены в базе как `MA-R01`…`MA-R09`, в таблице у них другие SKU: без `--only` они задвоятся.
+- Matching is by SKU; an existing SKU is not overwritten (edit it in /admin).
+- Rows without Make/Model/YearFrom/PartName are skipped.
+- Photos: only those listed in Photo1..10; `Review/` folders are ignored, studio photos (`Processed/`) come first, compressed to 2000 px webp.
+- Notes go to the internal notes and never reach the site.
+- Importing to the live site: set `DATABASE_URL` and `S3_*` from Vercel only for the time of the command, then put the local database back in `.env`.
+- Proven order: dry run, show the list, `--only` with the new SKUs, then `--apply`. The first parts are in the database as `MA-R01`…`MA-R09` and have other SKUs in the sheet: without `--only` they would be duplicated.
 
-## Где менять пароли и ключи
+## Where to change passwords and keys
 
-Все секреты живут только в двух местах: в Supabase (источник) и в Vercel → Project → Settings →
-Environment Variables (копия для сайта). В репозитории, чате и таблицах их нет и быть не должно.
-**После любой смены переменной в Vercel нужен Redeploy** (Deployments → ⋯ → Redeploy), иначе сайт работает со старыми значениями.
+All secrets live in two places only: Supabase (the source) and Vercel → Project → Settings →
+Environment Variables (the copy for the site). They are not, and must never be, in the repository, chats or sheets.
+**After changing any variable in Vercel, Redeploy** (Deployments → ⋯ → Redeploy), otherwise the site keeps the old values.
 
-| Что | Где поменять | Что обновить после |
+| What | Where to change it | What to update after |
 |---|---|---|
-| Пароль базы | Supabase → Project Settings → Database → **Reset database password** | `DATABASE_URL` в Vercel (новый пароль в строке) → Redeploy. Старая строка сразу перестаёт работать. |
-| S3 ключи (фото) | Supabase → Storage → S3 → **New access key**, старый ключ удалить (Revoke) | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` в Vercel → Redeploy |
-| `PAYLOAD_SECRET` | Сгенерировать новую строку 32+ символов | Vercel → Redeploy. Все вошедшие в `/admin` будут разлогинены, данные не теряются. |
-| Пароль админа | `/admin` → правый верхний угол → свой профиль → **Change password** | Ничего. `SEED_ADMIN_*` на существующего пользователя не влияют. |
-| Забыт пароль админа | `/admin/forgot` в пилоте не работает (письма идут в лог). Второй админ меняет пароль в Users, либо удалить пользователя в Supabase → Table editor → `users` и сделать Redeploy с новыми `SEED_ADMIN_*` | — |
-| `SEED_ADMIN_EMAIL/PASSWORD` | После первого входа **удалить обе переменные** в Vercel | Seed пропустит создание админа, пароль не висит в настройках |
-| Доступ к аккаунтам | Supabase и Vercel → Account → включить 2FA; при передаче компании добавить владельца и удалить себя | — |
+| Database password | Supabase → Project Settings → Database → **Reset database password** | `DATABASE_URL` in Vercel (new password in the string) → Redeploy. The old string stops working at once. |
+| S3 keys (photos) | Supabase → Storage → S3 → **New access key**, delete the old key (Revoke) | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` in Vercel → Redeploy |
+| `PAYLOAD_SECRET` | Generate a new string of 32+ characters | Vercel → Redeploy. Everyone signed in to `/admin` is signed out, no data is lost. |
+| Admin password | `/admin` → top right corner → your profile → **Change password** | Nothing. `SEED_ADMIN_*` does not affect an existing user. |
+| Forgotten admin password | `/admin/forgot` does not work in the pilot (emails go to the log). A second admin changes the password in Users, or delete the user in Supabase → Table editor → `users` and Redeploy with new `SEED_ADMIN_*` | n/a |
+| `SEED_ADMIN_EMAIL/PASSWORD` | After the first sign-in, **delete both variables** in Vercel | The seed skips creating the admin, and the password does not stay in the settings |
+| Account access | Supabase and Vercel → Account → turn on 2FA; when handing over to the company, add the owner and remove yourself | n/a |
 
-Сотрудникам не давать роль `admin`: заводить в `/admin` → Users с ролями `parts-editor`, `service-advisor`, `content-editor`.
+Do not give staff the `admin` role: create them in `/admin` → Users with the roles `parts-editor`, `service-advisor`, `content-editor`.
 
-## Переезд на платные тарифы (≈1 рабочий день)
+## Moving to paid plans (about 1 working day)
 
-1. Supabase → Upgrade to Pro (тот же проект, данные остаются, включаются бэкапы)
-   или `pg_dump` → новая база на аккаунте компании → новый `DATABASE_URL`.
-2. Vercel → перенести проект в команду компании на Pro.
-3. Домен → DNS на Vercel → `SITE_URL=https://<домен>`, `SITE_STAGE=production`.
-4. Почта: домен в Resend, SPF/DKIM/DMARC → `EMAIL_PROVIDER=resend`, `NOTIFY_EMAIL`.
-5. Turnstile ключи; SMS только после регистрации A2P 10DLC.
-6. Удалить тестовые заявки, проверить бэкап и восстановление, прогнать e2e на боевом домене.
+1. Supabase → Upgrade to Pro (same project, the data stays, backups turn on)
+   or `pg_dump` → new database in the company account → new `DATABASE_URL`.
+2. Vercel → move the project to the company team on Pro.
+3. Domain → DNS to Vercel → `SITE_URL=https://<domain>`, `SITE_STAGE=production`.
+4. Email: domain in Resend, SPF/DKIM/DMARC → `EMAIL_PROVIDER=resend`, `NOTIFY_EMAIL`.
+5. Turnstile keys; SMS only after A2P 10DLC registration.
+6. Delete test requests, check backup and restore, run e2e on the live domain.
 
-Уход с Vercel/Supabase: `output: 'standalone'` + `Dockerfile` запускаются на любом Node-хостинге,
-база — обычный Postgres, файлы — любой S3. Код не меняется, только переменные окружения.
+Leaving Vercel/Supabase: `output: 'standalone'` + `Dockerfile` run on any Node host,
+the database is plain Postgres, files are any S3. The code does not change, only the environment variables.
 
-## Правила (проверяем в каждом PR)
+## Rules (checked in every PR)
 
-- Никаких зашитых доменов, ключей и ID: только `src/lib/env.ts`.
-- Только стандартные интерфейсы: Postgres через Payload, файлы через S3 API. Без Vercel KV/Blob/Edge Config и Supabase Auth/Realtime.
-- Страницы читают данные только через `src/lib/data/*`.
-- Схема БД меняется только миграцией: `npm run migrate:create <name>`.
-- Секреты только в переменных окружения хостинга, `.env` не коммитим.
+- No hardcoded domains, keys or ids: only `src/lib/env.ts`.
+- Standard interfaces only: Postgres through Payload, files through the S3 API. No Vercel KV/Blob/Edge Config and no Supabase Auth/Realtime.
+- Pages read data only through `src/lib/data/*`.
+- The database schema changes only by migration: `npm run migrate:create <name>`.
+- Secrets only in the host's environment variables; `.env` is never committed.
 
-## Известные ограничения пилота
+## Known limits of the pilot
 
-- Фото машины в hero — заглушка неизвестного происхождения, заменить своим до публикации.
-- Неподтверждённые факты (гарантия, отзывы, доставка и возврат) перечислены в `src/components/admin/Attention.tsx`; цены услуг в `src/seed/services.ts` — заглушки.
-- Rate limit в памяти процесса (на serverless слабый); основная защита — Turnstile, включается ключами.
-- Аккаунты клиентов (Google/Apple) — фаза 2, отдельная таблица, не через Payload Users.
-- Продажа запчастей: сейчас кнопка «Buy on eBay» + заявка; корзина/оплата — по решению.
+- The car photo in the hero is a placeholder of unknown origin: replace it with your own before launch.
+- Unconfirmed facts (warranty, reviews, shipping and returns) are listed in `src/components/admin/Attention.tsx`; service prices in `src/seed/services.ts` are placeholders.
+- The rate limit is kept in process memory (weak on serverless); the main protection is Turnstile, turned on by its keys.
+- Customer accounts (Google/Apple) are phase 2, in a separate table, not through Payload Users.
+- Selling parts: for now a "Buy on eBay" button + a request form; cart and payment are still to be decided.
 
-## Запись на сервис
-- Правила: Company settings → Booking (время приёма и число машин на каждый день недели, минимум часов до записи, на сколько дней вперёд).
-- Праздники и дни с другим лимитом: Inbox → Closed days & limits. Экран на неделю: Schedule (`/admin/schedule`).
-- Звонки и клиентов без записи вносят там же, кнопка New booking: сайт сразу скрывает занятое место.
-- Расчёт мест: `src/lib/booking/availability.ts` (чистые функции). Проверка при каждом сохранении: `src/lib/booking/guard.ts`, она блокирует день внутри транзакции, поэтому двое не займут одно место.
-- Время хранится в UTC, правила считаются по Далласу (`src/lib/booking/time.ts`).
-- Колонки `preferred_date`, `time_slot` (bookings) и `time_slots` (settings) больше не используются. Их можно удалить следующей миграцией после выката.
+## Service booking
+- Rules: Company settings → Booking (opening hours and number of cars for each weekday, minimum hours before a booking, how many days ahead).
+- Holidays and days with a different limit: Inbox → Closed days & limits. Week view: Schedule (`/admin/schedule`).
+- Phone calls and walk-ins are entered there too, with the New booking button: the site hides the taken slot at once.
+- Slot calculation: `src/lib/booking/availability.ts` (pure functions). Check on every save: `src/lib/booking/guard.ts`; it locks the day inside a transaction, so two people cannot take the same slot.
+- Times are stored in UTC, rules are applied in Dallas time (`src/lib/booking/time.ts`).
+- The columns `preferred_date`, `time_slot` (bookings) and `time_slots` (settings) are no longer used. A later migration can drop them after the rollout.
