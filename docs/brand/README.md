@@ -1,6 +1,6 @@
 # Mila Auto brand icons
 
-The icon pack Alex added on 2026-12-17 is in `icon-pack/` (the original is on Drive: `My Drive/Parts_Images/mila_auto_group_icon_pack`). It is the round "MA" mark from the "MILA Auto Group" logo.
+The icon pack Alex added on 2026-12-17 is in `icon-pack/` (the original is on Google Drive, folder `mila_auto_group_icon_pack`). It is the round "MA" mark from the "MILA Auto Group" logo.
 
 ## What is in the pack
 
@@ -35,10 +35,10 @@ To change an icon, replace the file with the same name and size.
 
 ## Ideas for later
 
-- Small round mark next to "MILA AUTO SERVICE" in the site header and footer (needs a transparent PNG or a path SVG).
+- Small round mark next to the name in the site header and footer (needs a transparent PNG or a path SVG).
 - Preview image for links shared in WhatsApp, Facebook and iMessage (Open Graph, 1200×630): logo on a black background with a car photo.
 - Profile picture for Google Business Profile, the eBay store, Facebook/Instagram, WhatsApp Business: `mila-one_colour-512.png`.
 - Email and SMS signatures, PDF estimates and invoices.
 - Watermark on part photos (the photos already carry a "Mila Auto" text stamp).
 - Print: sign, stickers on sold cars and parts, uniforms (only after the letters are converted to outlines).
-- Name: the site keeps "Mila Auto Service" (Alex, 2026-12-17). The logo says "Mila Auto Group".
+- Name: "Mila Auto Group", same as the logo (since 2026-12-21).

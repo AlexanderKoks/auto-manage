@@ -1,9 +1,11 @@
 # PoC: настройка AppSheet для учета запчастей (v2, упрощенная)
 
+> Архив. С 21 декабря 2026 AppSheet не используется, запчасти и фото ведём в админке сайта.
+
 Обновлено 7 декабря 2026. Цена: $0 (режим прототипа, до 10 тестовых пользователей).
 
-Таблица-шаблон v2 в вашем Google Drive: **«Mila Auto — учет запчастей (PoC v2)»**
-https://docs.google.com/spreadsheets/d/1tiqN6YiVLhAjQqXxcaOWM1W_0M6E1D8c-vt4-hXjBeI/edit · копия: `poc/mila-parts-template-v2.xlsx`.
+Таблица v2 в Google Drive: **«Mila Auto Parts v2»** · шаблон: `poc/mila-parts-template-v2.xlsx`.
+Таблица, папка `Parts_Images` и папка `appsheet` должны лежать рядом: пути к фото в таблице относительные.
 Старая таблица (v1) больше не нужна. Приложение лучше создать заново из v2 (Extensions → AppSheet → Create an app), так быстрее, чем переделывать v1.
 
 > Названия меню AppSheet иногда меняются, ищите по смыслу. Неуверенные места помечены «проверить».

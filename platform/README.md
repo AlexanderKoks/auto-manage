@@ -1,7 +1,7 @@
 # Mila Auto Group — platform (pilot)
 
-Сайт автосервиса и запчастей + админка в одном проекте: **Next.js 16 + Payload CMS 3 + Postgres + S3 (Cloudflare R2)**.
-План проекта: https://claude.ai/artifact/TaLjXQejSRMUSgFopV8jTz (раздел «Архитектура под переезд»).
+Сайт автосервиса и запчастей + админка в одном проекте: **Next.js 16 + Payload CMS 3 + Postgres + S3** (в пилоте база и фото в Supabase).
+Живой пилот: https://mila-pilot-taupe.vercel.app, админка `/admin`.
 
 Весь контент сайта и данные на английском; ES/RU — переводы (Payload localization, fallback на EN).
 
@@ -10,7 +10,7 @@
 | Путь | Что |
 |---|---|
 | `src/collections/` | Services, Parts (+fitments), Vehicles (donor cars, staff only), Bookings, Leads, Media, Users (персонал) |
-| `src/globals/Settings.ts` | телефон, адрес, часы, слоты записи (сейчас заглушки) |
+| `src/globals/Settings.ts` | телефон, адрес, часы, правила записи |
 | `src/access/roles.ts` | роли: owner, admin, parts-editor, service-advisor, content-editor |
 | `src/lib/env.ts` | **вся конфигурация**: проверка переменных окружения при старте |
 | `src/lib/data/*` | единственный слой доступа к данным для страниц |
@@ -33,6 +33,9 @@ npm run dev                   # http://localhost:3000, админка /admin
 
 Postgres локально: `docker compose up db` или любой Postgres 16.
 
+**`DATABASE_URL` в `.env` для `dev` и тестов только локальный.** `npm run dev` сам меняет схему базы, если не задано `PAYLOAD_DB_PUSH=false`,
+а `test:int` и `test:e2e` создают записи, меняют настройки записи и заводят тестового админа.
+
 ## Проверки
 
 ```bash
@@ -43,7 +46,15 @@ npm run test:e2e              # языки, редирект /en, форма з�
 
 CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int-тесты, build).
 
-## Деплой пилота (бесплатные тарифы, ~10 минут)
+## Деплой
+
+Vercel собирает production из `main`: merge в `main` = выкладка на сайт. Каждая сборка запускает `build:deploy`: миграции → seed → сборка.
+
+Preview-сборки остальных веток отключены (Settings → Build and Deployment → Ignored Build Step → *Only build production*):
+`DATABASE_URL` и `S3_*` у Preview и Production общие, и миграция из ветки меняла бы живую базу до merge.
+Включать обратно только вместе с отдельной базой и хранилищем для Preview.
+
+## Первая настройка (бесплатные тарифы, ~10 минут)
 
 Пилот использует один Supabase и для базы, и для фото (Supabase Storage понимает S3 API),
 поэтому нужны только два аккаунта: Supabase и Vercel. На проде фото можно перенести в R2, сменив `S3_*`.
@@ -65,21 +76,21 @@ CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int-тест�
   - `SITE_STAGE=pilot`
   - `SITE_URL=https://<project>.vercel.app` (адрес станет известен после первого деплоя; поменять и сделать Redeploy)
   - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (первый вход в `/admin`, потом сменить пароль)
-- Код лежит в ветке `claude/project-thread-so37d6`: либо сделать её Production Branch в настройках проекта
-  (Settings → Environments → Production → Branch Tracking), либо смержить в `main`.
+- Production Branch: `main` (Settings → Environments → Production → Branch Tracking).
+- Ignored Build Step: *Only build production* (почему, см. «Деплой»).
 
 **3.** Открыть `https://<project>.vercel.app` и `/admin`.
 
 В пилоте: `noindex`, красная плашка «Pilot», письма и SMS пишутся в лог (нет своего домена и 10DLC).
 Supabase Free засыпает после недели без запросов и не делает бэкапов.
-Vercel Hobby разрешён только для некоммерческого использования: показывать Karen можно, принимать клиентов нельзя.
+Vercel Hobby разрешён только для некоммерческого использования: показывать владельцу можно, принимать клиентов нельзя.
 
 ## Импорт партии запчастей (папка + xlsx)
 
 Для партий от Сергея: папка «машина / деталь / фото + Processed» и xlsx с колонками sheet v2 (вкладки Parts и Fitments).
 
 ```bash
-npm run import:parts -- --dir "D:\PROJECTS\_inbox\Auto Parts"            # пробный прогон, ничего не пишет
+npm run import:parts -- --dir "<папка партии>"            # пробный прогон, ничего не пишет
 npm run import:parts -- --dir "..." --publish SKU1,SKU2 --apply             # запись в базу из .env, эти SKU сразу Ready
 ```
 
@@ -87,7 +98,8 @@ npm run import:parts -- --dir "..." --publish SKU1,SKU2 --apply             # з
 - Строки без Make/Model/YearFrom/PartName пропускаются.
 - Фото: только перечисленные в Photo1..10, папки `Review/` не берутся, студийные (`Processed/`) первыми, сжатие до 2000 px webp.
 - Notes идут во внутренние заметки, на сайт не попадают.
-- Для пилота в `.env` нужны те же `DATABASE_URL` и `S3_*`, что в Vercel.
+- Импорт на живой сайт: `DATABASE_URL` и `S3_*` из Vercel задать только на время команды, потом вернуть в `.env` локальную базу.
+- Проверенный порядок: пробный прогон, показать список, `--only` с новыми SKU, затем `--apply`. Первые детали заведены в базе как `MA-R01`…`MA-R09`, в таблице у них другие SKU: без `--only` они задвоятся.
 
 ## Где менять пароли и ключи
 
@@ -131,7 +143,7 @@ Environment Variables (копия для сайта). В репозитории,
 ## Известные ограничения пилота
 
 - Фото машины в hero — заглушка неизвестного происхождения, заменить своим до публикации.
-- Телефон, часы, цены услуг — заглушки (см. описания полей в Settings и `src/seed/services.ts`).
+- Неподтверждённые факты (гарантия, отзывы, доставка и возврат) перечислены в `src/components/admin/Attention.tsx`; цены услуг в `src/seed/services.ts` — заглушки.
 - Rate limit в памяти процесса (на serverless слабый); основная защита — Turnstile, включается ключами.
 - Аккаунты клиентов (Google/Apple) — фаза 2, отдельная таблица, не через Payload Users.
 - Продажа запчастей: сейчас кнопка «Buy on eBay» + заявка; корзина/оплата — по решению.
