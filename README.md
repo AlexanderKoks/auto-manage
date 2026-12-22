@@ -16,7 +16,6 @@ Rules for working with the code: [CLAUDE.md](CLAUDE.md).
 ## Documents (December 2026)
 - [docs/admin-structure.md](docs/admin-structure.md): admin structure and decisions made
 - [docs/brand/README.md](docs/brand/README.md): logo and icons
-- [docs/site-audit.md](docs/site-audit.md): audit of milaautogroup.com and the Google presence, priorities
 - [docs/ebay-admin-options.md](docs/ebay-admin-options.md): options for a simple admin to list parts on eBay
 - [docs/parts-inventory-crm.md](docs/parts-inventory-crm.md): parts inventory (mini CRM), comparison of ready-made tools and a recommendation
 - [poc/appsheet-setup-guide.md](poc/appsheet-setup-guide.md): PoC, step-by-step AppSheet setup, with the sheet template `poc/mila-parts-template-v2.xlsx`
