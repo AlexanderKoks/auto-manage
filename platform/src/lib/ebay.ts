@@ -29,6 +29,10 @@ export const EBAY_CATEGORIES = {
   seats: { id: 33701, path: 'Interior > Seats' },
   steeringWheels: { id: 33704, path: 'Interior > Steering Wheels & Horns' },
   interiorDoorPanels: { id: 33696, path: 'Interior > Interior Door Panels & Parts' },
+  exhaustManifolds: { id: 33632, path: 'Exhaust > Exhaust Manifolds & Headers' },
+  cylinderHeads: { id: 33617, path: 'Engines & Components > Cylinder Heads & Parts' },
+  ignitionCoils: { id: 33689, path: 'Ignition Systems > Coils, Modules & Pick-Ups' },
+  airCleaners: { id: 43946, path: 'Air Intake & Fuel Delivery > Air Cleaner Assemblies' },
 } as const
 
 // Order matters: the first match wins ("hood scoop grille" is a grille, "fog light cover" is not a headlight).
@@ -46,7 +50,11 @@ const CATEGORY_RULES: [RegExp, keyof typeof EBAY_CATEGORIES][] = [
   [/interior door|door trim panel|door card/i, 'interiorDoorPanels'],
   [/\bdoor\b/i, 'doorPanels'],
   [/throttle body/i, 'throttleBody'],
+  [/exhaust manifold|header/i, 'exhaustManifolds'],
   [/intake manifold/i, 'intakeManifold'],
+  [/air (filter|cleaner) (housing|box|assembly)|air ?box/i, 'airCleaners'],
+  [/cylinder head/i, 'cylinderHeads'],
+  [/ignition coil|coil pack/i, 'ignitionCoils'],
   [/turbo/i, 'turbo'],
   [/valve cover/i, 'valveCovers'],
   [/radiator/i, 'radiators'],
