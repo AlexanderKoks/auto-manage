@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 import { publishedOrStaff, rolesOr, staffFieldOnly } from '../access/roles'
 import { PART_CHECKS, readinessFields } from '../lib/readiness'
+import { ebayDraftsEndpoint } from '../endpoints/ebay'
 
 export const PART_STATUSES = ['Draft', 'Ready', 'Listed', 'Sold', 'Shipped'] as const
 /** Statuses visible on the public site. */
@@ -27,7 +28,8 @@ const TITLE_MAX = 80 // eBay title limit
  * then trailing words of the part name, so the part number is never cut in half.
  */
 export const buildTitle = (d: Record<string, unknown>) => {
-  const years = d.yearTo && d.yearTo !== d.yearFrom ? `${d.yearFrom}-${d.yearTo}` : `${d.yearFrom ?? ''}`
+  // No year (empty or 0, as some imported parts have) = no year in the title, not a leading "0".
+  const years = !d.yearFrom ? '' : d.yearTo && d.yearTo !== d.yearFrom ? `${d.yearFrom}-${d.yearTo}` : `${d.yearFrom}`
   const ref = d.oemNumber ? `OEM ${d.oemNumber}` : [d.manufacturer, d.partslinkNumber].filter(Boolean).join(' ')
   const make = (name: unknown, extra: unknown) =>
     [years, d.make, d.model, d.position, name, extra, ref].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
@@ -61,7 +63,9 @@ export const Parts: CollectionConfig = {
     listSearchableFields: ['sku', 'title', 'oemNumber', 'partslinkNumber'],
     group: 'Stock',
     description: 'Used and new parts. Draft = hidden; Ready or Listed = on the website. A part needs photos and a price to go on the site.',
+    components: { beforeListTable: ['/components/admin/EbayExport#EbayExport'] },
   },
+  endpoints: [ebayDraftsEndpoint],
   access: {
     read: publishedOrStaff('status', PUBLIC_PART_STATUSES),
     create: rolesOr('parts-editor'),
@@ -183,6 +187,12 @@ export const Parts: CollectionConfig = {
     },
     { name: 'description', type: 'textarea', localized: true },
     { name: 'ebayUrl', type: 'text', admin: { position: 'sidebar' } },
+    {
+      name: 'ebayCategoryId',
+      label: 'eBay category ID',
+      type: 'number',
+      admin: { position: 'sidebar', description: 'For the eBay drafts file. Empty = guessed from the part name (headlights, fenders, grilles…)' },
+    },
     { name: 'donorVehicle', type: 'relationship', relationTo: 'vehicles', admin: { position: 'sidebar' } },
     // Internal fields: never readable by the public API.
     { name: 'location', type: 'text', access: { read: staffFieldOnly }, admin: { position: 'sidebar', description: 'Shelf / bin' } },

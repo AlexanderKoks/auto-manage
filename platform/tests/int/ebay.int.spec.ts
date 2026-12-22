@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+import { buildEbayDraftsCsv, DRAFT_COLUMNS, EBAY_CATEGORIES, guessEbayCategory, type EbayPart } from '@/lib/ebay'
+
+const part = (over: Partial<EbayPart> = {}): EbayPart => ({
+  id: 1,
+  sku: 'KIA-261205-0001',
+  title: '2023-2025 Kia Sportage Left Driver Side Headlight OEM 92101-DW',
+  partName: 'Headlight',
+  condition: 'Used',
+  price: 250,
+  quantity: 1,
+  description: 'Clean lens, "no cracks", all tabs intact.',
+  photoIds: [11, 12],
+  ...over,
+})
+
+const url = (id: number | string) => `https://example.test/api/media/${id}/ebay.jpg`
+
+describe('eBay category guess', () => {
+  it('maps common part names, first rule wins', () => {
+    expect(guessEbayCategory('Headlight Assembly')).toBe(EBAY_CATEGORIES.headlights.id)
+    expect(guessEbayCategory('Tail Light')).toBe(EBAY_CATEGORIES.tailLights.id)
+    expect(guessEbayCategory('Front Turn Signal Light')).toBe(EBAY_CATEGORIES.turnSignals.id)
+    expect(guessEbayCategory('Hood Scoop Grille')).toBe(EBAY_CATEGORIES.grilles.id)
+    expect(guessEbayCategory('Fender')).toBe(EBAY_CATEGORIES.fenders.id)
+    expect(guessEbayCategory('Throttle Body')).toBe(EBAY_CATEGORIES.throttleBody.id)
+    expect(guessEbayCategory('Mystery bracket')).toBeNull()
+  })
+})
+
+describe('eBay drafts CSV', () => {
+  it('has the template header and one Draft row per part', () => {
+    const { csv, exported, skipped } = buildEbayDraftsCsv([part()], url)
+    const lines = csv.trim().split('\r\n')
+    expect(lines[0].startsWith('#INFO')).toBe(true)
+    expect(lines[4]).toBe(DRAFT_COLUMNS.join(','))
+    expect(exported).toBe(1)
+    expect(skipped).toEqual([])
+    const row = lines[5]
+    expect(row.startsWith('Draft,KIA-261205-0001,33710,')).toBe(true)
+    expect(row).toContain(`${url(11)}|${url(12)}`)
+    expect(row).toContain(',3000,') // Used
+    expect(row).toContain('""no cracks""') // quotes doubled inside a quoted field
+    expect(row.endsWith(',FixedPrice')).toBe(true)
+    // every #INFO line is padded to the same number of columns
+    for (const l of lines.slice(0, 4)) expect(l.split(',').length).toBeGreaterThanOrEqual(DRAFT_COLUMNS.length)
+  })
+
+  it('uses a category set by hand and lists fitments in the description', () => {
+    const { csv } = buildEbayDraftsCsv(
+      [part({ partName: 'Bracket', ebayCategoryId: 12345, fitments: [{ make: 'BMW', model: '5 Series', yearFrom: 2017, yearTo: 2020 }] })],
+      url,
+    )
+    expect(csv).toContain('Draft,KIA-261205-0001,12345,')
+    expect(csv).toContain('<li>2017-2020 BMW 5 Series</li>')
+  })
+
+  it('leaves out parts eBay would reject and says why', () => {
+    const { exported, skipped } = buildEbayDraftsCsv([part({ sku: 'A', partName: 'Bracket' }), part({ sku: 'B', photoIds: [], price: null })], url)
+    expect(exported).toBe(0)
+    expect(skipped).toEqual([
+      { sku: 'A', reasons: ['no eBay category (set it on the part)'] },
+      { sku: 'B', reasons: ['no photos', 'no price'] },
+    ])
+  })
+})
+
+describe('part title without a year', () => {
+  it('does not start with "0"', async () => {
+    const { buildTitle } = await import('@/collections/Parts')
+    expect(buildTitle({ yearFrom: 0, make: 'Volkswagen', partName: 'Throttle Body', oemNumber: '06F133062AG' })).toBe(
+      'Volkswagen Throttle Body OEM 06F133062AG',
+    )
+  })
+})
