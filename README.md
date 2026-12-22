@@ -1,4 +1,4 @@
-# Auto-Manage — Mila Auto Group (Dallas, TX)
+# mila-auto-site — Mila Auto Group (Dallas, TX)
 
 Сайт и админка Mila Auto Group: автосервис и запчасти. Продажа машин живёт на отдельном сайте, https://milaautogroup.com, его код не здесь.
 

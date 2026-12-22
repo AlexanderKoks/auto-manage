@@ -26,7 +26,7 @@
 После правки скрипта: Deploy → Manage deployments → карандаш → Version: **New version** → Deploy. URL не меняется.
 
 ## 2. Vercel (5 мин)
-1. vercel.com → Sign up with GitHub → Add New → Project → Import репозиторий `auto-manage`.
+1. vercel.com → Sign up with GitHub → Add New → Project → Import репозиторий `mila-auto-site`.
 2. Framework Preset: **Other**. Root Directory: **demo/catalog**. Build Command: пусто.
 3. Environment Variables: `APPS_SCRIPT_URL` = URL из шага 1.5.
 4. Deploy. Внизу страницы сайта должно быть **Live inventory · updated …**. Если там «UI concept · sample data», сайт не достучался до API: открыть `<сайт>/api/parts`, там будет текст ошибки.

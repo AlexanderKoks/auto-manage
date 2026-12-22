@@ -68,7 +68,7 @@ Preview-сборки остальных веток отключены (Settings 
   - `S3_REGION=<регион проекта, напр. us-east-1>`
   - `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
 
-**2. Vercel (Hobby)** → Add New → Project → Import `auto-manage`.
+**2. Vercel (Hobby)** → Add New → Project → Import `mila-auto-site`.
 - Root Directory: `platform`, Framework: Next.js.
 - Build Command: `npm run build:deploy` (миграции → seed → сборка; seed повторно ничего не дублирует).
 - Environment Variables: всё из шага 1 плюс
