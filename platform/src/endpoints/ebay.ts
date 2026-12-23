@@ -51,11 +51,12 @@ export const ebayDraftsEndpoint: Endpoint = {
     const res = await req.payload.find({ collection: 'parts', where, depth: 0, limit: 1000, sort: 'sku', locale: 'en', req })
     const { csv, exported, skipped } = buildEbayDraftsCsv(res.docs.map(toEbayPart), (id) => `${env.SITE_URL}/api/media/${id}/ebay.jpg`)
     if (q.get('format') === 'json') return Response.json({ status, found: res.docs.length, exported, skipped })
-    const date = new Date().toISOString().slice(0, 10)
+    // Date, time and part count in the name: eBay may refuse a file whose name was uploaded before.
+    const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '')
     return new Response(csv, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="ebay-drafts-${date}.csv"`,
+        'Content-Disposition': `attachment; filename="ebay-drafts-${stamp}-${exported}.csv"`,
         'Cache-Control': 'no-store',
       },
     })
