@@ -8,6 +8,7 @@ import { getPartBySku, relatedParts } from '@/lib/data/parts'
 import { getSettings, getContacts } from '@/lib/data/settings'
 import { mediaUrl } from '@/lib/media'
 import { env } from '@/lib/env'
+import { stripLinks } from '@/lib/strip-links'
 import type { Media } from '@/payload-types'
 import { Header } from '@/components/Header'
 import { Crumbs } from '@/components/Crumbs'
@@ -59,7 +60,7 @@ export default async function PartPage({ params }: P) {
     [d.type, [p.partName, p.titleExtra].filter(Boolean).join(', ')],
     [d.condition, partTag(p, locale)],
   ] as [string, string | null | undefined][]).filter((r): r is [string, string] => !!r[1]) // a part without a known car has no make/years rows
-  const fits = (p.fitments ?? []).map((f) => `${yearsOf(f.yearFrom, f.yearTo)} ${f.make} ${f.model}${f.notes ? ` (${f.notes})` : ''}`.trim())
+  const fits = (p.fitments ?? []).map((f) => `${yearsOf(f.yearFrom, f.yearTo)} ${f.make} ${f.model}${stripLinks(f.notes ?? '') ? ` (${stripLinks(f.notes ?? '')})` : ''}`.trim())
   const crumbs = [{ label: t.nav.parts, href: '/parts' }, ...(cat ? [{ label: cat, href: `/parts?cat=${p.category}` }] : []), { label: p.title ?? p.sku }]
 
   return (

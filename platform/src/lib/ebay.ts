@@ -6,6 +6,8 @@
  * Pure functions only (no Payload, no env), so they are unit-tested in tests/int/ebay.int.spec.ts.
  */
 
+import { stripLinks } from './strip-links'
+
 /** Leaf categories from eBay's official list (CategoryIDs-Motors.csv, checked 2026-12-22). */
 export const EBAY_CATEGORIES = {
   headlights: { id: 33710, path: 'Lighting & Lamps > Headlights' },
@@ -31,7 +33,7 @@ export const EBAY_CATEGORIES = {
   interiorDoorPanels: { id: 33696, path: 'Interior > Interior Door Panels & Parts' },
   exhaustManifolds: { id: 33632, path: 'Exhaust > Exhaust Manifolds & Headers' },
   cylinderHeads: { id: 33617, path: 'Engines & Components > Cylinder Heads & Parts' },
-  ignitionCoils: { id: 33689, path: 'Ignition Systems > Coils, Modules & Pick-Ups' },
+  ignitionCoils: { id: 46101, path: 'Ignition Systems > Coils, Modules & Pick-Ups' },
   airCleaners: { id: 43946, path: 'Air Intake & Fuel Delivery > Air Cleaner Assemblies' },
 } as const
 
@@ -49,9 +51,9 @@ const CATEGORY_RULES: [RegExp, keyof typeof EBAY_CATEGORIES][] = [
   [/door handle/i, 'doorHandles'],
   [/interior door|door trim panel|door card/i, 'interiorDoorPanels'],
   [/\bdoor\b/i, 'doorPanels'],
+  [/intake manifold/i, 'intakeManifold'], // before throttle body: "Intake Manifold with Throttle Body"
   [/throttle body/i, 'throttleBody'],
   [/exhaust manifold|header/i, 'exhaustManifolds'],
-  [/intake manifold/i, 'intakeManifold'],
   [/air (filter|cleaner) (housing|box|assembly)|air ?box/i, 'airCleaners'],
   [/cylinder head/i, 'cylinderHeads'],
   [/ignition coil|coil pack/i, 'ignitionCoils'],
@@ -144,8 +146,9 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 /** Plain description plus an "Also fits" list; eBay renders the description as HTML. */
 export const buildEbayDescription = (p: EbayPart) => {
-  const parts = [`<p>${escapeHtml(p.description || p.title || '')}</p>`]
+  const parts = [`<p>${escapeHtml(stripLinks(p.description || '') || p.title || '')}</p>`]
   const fits = (p.fitments ?? [])
+    .map((f) => ({ ...f, notes: stripLinks(f.notes ?? '') }))
     .map((f) => [years(f.yearFrom, f.yearTo), f.make, f.model, f.notes && `(${f.notes})`].filter(Boolean).join(' '))
     .filter(Boolean)
   if (fits.length) parts.push(`<p>Also fits:</p><ul>${fits.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`)
