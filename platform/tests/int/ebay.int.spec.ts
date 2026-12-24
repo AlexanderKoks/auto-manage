@@ -37,6 +37,7 @@ describe('eBay category guess', () => {
     expect(guessEbayCategory('Ignition Coil')).toBe(EBAY_CATEGORIES.ignitionCoils.id)
     expect(guessEbayCategory('Engine Air Filter Housing')).toBe(EBAY_CATEGORIES.airCleaners.id)
     expect(guessEbayCategory('Intake Manifold')).toBe(EBAY_CATEGORIES.intakeManifold.id)
+    expect(guessEbayCategory('Upper Intake Manifold with Throttle Body')).toBe(EBAY_CATEGORIES.intakeManifold.id)
     expect(guessEbayCategory('Mystery bracket')).toBeNull()
   })
 })
@@ -66,6 +67,17 @@ describe('eBay drafts CSV', () => {
     )
     expect(csv).toContain('Draft,KIA-261205-0001,12345,')
     expect(csv).toContain('<li>2017-2020 BMW 5 Series</li>')
+  })
+
+  it('keeps links to other sites out of the description', () => {
+    const notes = '3.6L only. Verify VIN. https://shop.example.com/a/b-1'
+    const { csv } = buildEbayDraftsCsv(
+      [part({ description: 'See www.example.com or mail me@example.com. Fits 3.6L.', fitments: [{ make: 'Dodge', model: 'Charger', notes }, { make: 'Dodge', model: 'Dart', notes: 'https://example.com' }] })],
+      url,
+    )
+    expect(csv).not.toContain('example.com')
+    expect(csv).toContain('<li>Dodge Charger (3.6L only. Verify VIN.)</li><li>Dodge Dart</li>')
+    expect(csv).toContain('Fits 3.6L.')
   })
 
   it('leaves out parts eBay would reject and says why', () => {
