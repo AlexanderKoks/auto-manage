@@ -2,7 +2,8 @@ import type { Endpoint } from 'payload'
 import sharp from 'sharp'
 import { hasRole, isAdmin } from '../access/roles'
 import { env } from '../lib/env'
-import { buildEbayDraftsCsv, type EbayPart } from '../lib/ebay'
+import { addDays, isDay, shopInstant, shopTime } from '../lib/booking/time'
+import { buildEbayListingsCsv, checkStart, type EbayPart } from '../lib/ebay'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload documents
 type Doc = Record<string, any>
@@ -29,34 +30,64 @@ export const toEbayPart = (d: Doc): EbayPart => ({
   yearFrom: d.yearFrom,
   yearTo: d.yearTo,
   fitments: d.fitments,
+  ebayShipping: d.ebayShipping,
+  packageWeight: d.packageWeight,
+  packageLength: d.packageLength,
+  packageWidth: d.packageWidth,
+  packageHeight: d.packageHeight,
   photoIds: (d.photos ?? []).map(idOf).filter((v: unknown) => v !== null && v !== undefined),
 })
 
+/** "2027-01-12T12:00" in Dallas time → the instant; empty → in 7 days at noon. */
+const startFrom = (value: string | null) => {
+  if (!value) return shopInstant(addDays(shopTime(new Date()).day, 7), '12:00')
+  const [day, time] = value.split('T')
+  return isDay(day) && /^([01]\d|2[0-3]):[0-5]\d$/.test(time ?? '') ? shopInstant(day, time) : new Date(NaN)
+}
+
 /**
- * GET /api/parts/ebay-drafts → CSV for Seller Hub "Create new drafts".
- * ?status=Ready (default; also Listed, Draft), ?ids=1,2,3 for chosen parts, ?format=json for a summary.
- * Parts that already have an eBay link are left out unless ?includeListed=1.
+ * GET /api/parts/ebay-listings → CSV of scheduled listings for Seller Hub → Reports → Uploads.
+ * ?start=YYYY-MM-DDTHH:mm in Dallas time (default: in 7 days at noon), ?status=Ready (default; also Listed, Draft),
+ * ?ids=1,2,3 for chosen parts, ?format=json for a summary.
+ * Parts already on eBay (link filled in, or "Already uploaded to eBay" ticked) are left out unless ?includeListed=1:
+ * a second upload would create a duplicate listing.
  */
-export const ebayDraftsEndpoint: Endpoint = {
-  path: '/ebay-drafts',
+export const ebayListingsEndpoint: Endpoint = {
+  path: '/ebay-listings',
   method: 'get',
   handler: async (req) => {
     if (!isAdmin(req.user) && !hasRole(req.user, 'parts-editor')) return Response.json({ error: 'Forbidden' }, { status: 403 })
     const q = req.searchParams
+    const start = startFrom(q.get('start'))
+    const problem = checkStart(start)
+    if (problem) return Response.json({ error: problem }, { status: 400 })
     const status = q.get('status') || 'Ready'
     const ids = (q.get('ids') ?? '').split(',').map((s) => s.trim()).filter(Boolean)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload where clause
-    const where: any = ids.length ? { id: { in: ids } } : { status: { equals: status } }
-    if (!q.get('includeListed') && !ids.length) where.ebayUrl = { exists: false }
-    const res = await req.payload.find({ collection: 'parts', where, depth: 0, limit: 1000, sort: 'sku', locale: 'en', req })
-    const { csv, exported, skipped } = buildEbayDraftsCsv(res.docs.map(toEbayPart), (id) => `${env.SITE_URL}/api/media/${id}/ebay.jpg`)
-    if (q.get('format') === 'json') return Response.json({ status, found: res.docs.length, exported, skipped })
+    const and: any[] = [ids.length ? { id: { in: ids } } : { status: { equals: status } }]
+    if (!q.get('includeListed'))
+      and.push(
+        { or: [{ ebayUrl: { exists: false } }, { ebayUrl: { equals: '' } }] },
+        { or: [{ ebayUploaded: { exists: false } }, { ebayUploaded: { equals: false } }] },
+      )
+    const [res, settings] = await Promise.all([
+      req.payload.find({ collection: 'parts', where: { and }, depth: 0, limit: 1000, sort: 'sku', locale: 'en', req }),
+      req.payload.findGlobal({ slug: 'settings', depth: 0, req }),
+    ])
+    const postalCode = settings.address?.zip?.trim()
+    if (!postalCode) return Response.json({ error: 'Fill in the ZIP code in Company settings: eBay needs it.' }, { status: 400 })
+    const { csv, exported, skipped } = buildEbayListingsCsv(res.docs.map(toEbayPart), {
+      photoUrl: (id) => `${env.SITE_URL}/api/media/${id}/ebay.jpg`,
+      start,
+      postalCode,
+    })
+    if (q.get('format') === 'json') return Response.json({ status, found: res.docs.length, exported, skipped, start: start.toISOString() })
     // Date, time and part count in the name: eBay may refuse a file whose name was uploaded before.
     const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '')
     return new Response(csv, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="ebay-drafts-${stamp}-${exported}.csv"`,
+        'Content-Disposition': `attachment; filename="ebay-listings-${stamp}-${exported}.csv"`,
         'Cache-Control': 'no-store',
       },
     })

@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildEbayDraftsCsv,
-  DRAFT_COLUMNS,
+  buildEbayListingsCsv,
+  checkStart,
   EBAY_CATEGORIES,
+  EBAY_POLICIES,
   ebayItemSpecifics,
   ebayPlacement,
+  ebayShippingFor,
   guessEbayCategory,
+  LISTING_COLUMNS,
   type EbayPart,
 } from '@/lib/ebay'
 
@@ -19,10 +22,20 @@ const part = (over: Partial<EbayPart> = {}): EbayPart => ({
   quantity: 1,
   description: 'Clean lens, "no cracks", all tabs intact.',
   photoIds: [11, 12],
+  packageWeight: 13,
+  packageLength: 34,
+  packageWidth: 18,
+  packageHeight: 16,
   ...over,
 })
 
 const url = (id: number | string) => `https://example.test/api/media/${id}/ebay.jpg`
+const options = { photoUrl: url, start: new Date('2027-01-12T18:00:00Z'), postalCode: '75243' }
+/** The first data row as { column: value }; fine for rows without commas or quotes inside a field. */
+const firstRow = (csv: string) => {
+  const [header, row] = csv.trim().split('\r\n').map((l) => l.split(','))
+  return Object.fromEntries(header.map((h, i) => [h, row[i]]))
+}
 
 describe('eBay category guess', () => {
   it('maps common part names, first rule wins', () => {
@@ -42,38 +55,75 @@ describe('eBay category guess', () => {
   })
 })
 
-describe('eBay drafts CSV', () => {
-  it('has the template header and one Draft row per part', () => {
-    const { csv, exported, skipped } = buildEbayDraftsCsv([part()], url)
+describe('eBay scheduled listings CSV', () => {
+  it('has the header eBay accepted and one Add row per part', () => {
+    const { csv, exported, skipped } = buildEbayListingsCsv([part()], options)
     const lines = csv.trim().split('\r\n')
-    expect(lines[0].startsWith('#INFO')).toBe(true)
-    expect(lines[4]).toBe(DRAFT_COLUMNS.join(','))
+    expect(lines[0]).toBe(LISTING_COLUMNS.join(','))
+    expect(lines[0]).toContain('SiteID=eBayMotors')
+    expect(lines).toHaveLength(2)
     expect(exported).toBe(1)
     expect(skipped).toEqual([])
-    const row = lines[5]
-    expect(row.startsWith('Draft,KIA-261205-0001,33710,')).toBe(true)
-    expect(row).toContain(`${url(11)}|${url(12)}`)
-    expect(row).toContain(',3000,') // Used
-    expect(row).toContain('""no cracks""') // quotes doubled inside a quoted field
-    expect(row).toContain(',FixedPrice,') // item specifics follow (empty here)
-    // every #INFO line is padded to the same number of columns
-    for (const l of lines.slice(0, 4)) expect(l.split(',').length).toBeGreaterThanOrEqual(DRAFT_COLUMNS.length)
+    expect(lines[1].startsWith('Add,KIA-261205-0001,33710,')).toBe(true)
+    expect(lines[1]).toContain('""no cracks""') // quotes doubled inside a quoted field
+  })
+
+  it('fills schedule, place, policies and package', () => {
+    const { csv } = buildEbayListingsCsv([part({ description: 'Clean lens' })], options)
+    expect(firstRow(csv)).toMatchObject({
+      'Start price': '250',
+      'Item photo URL': `${url(11)}|${url(12)}`,
+      'Condition ID': '3000',
+      Format: 'FixedPrice',
+      Duration: 'GTC',
+      'Schedule Time': '2027-01-12 18:00:00',
+      PostalCode: '75243',
+      'Shipping profile name': EBAY_POLICIES.shipping.standard,
+      'Return profile name': EBAY_POLICIES.returns,
+      'Payment profile name': EBAY_POLICIES.payment.standard,
+      WeightMajor: '13',
+      WeightMinor: '0',
+      WeightUnit: 'lb',
+      PackageLength: '34',
+      PackageWidth: '18',
+      PackageDepth: '16',
+    })
+  })
+
+  it('writes part pounds as ounces', () => {
+    const weight = (packageWeight: number) => {
+      const row = firstRow(buildEbayListingsCsv([part({ description: 'x', packageWeight })], options).csv)
+      return [row.WeightMajor, row.WeightMinor]
+    }
+    expect(weight(1.5)).toEqual(['1', '8'])
+    expect(weight(2.999)).toEqual(['3', '0'])
+  })
+
+  it('pickup only: own policies, no package needed, a new part is fine', () => {
+    const p = part({ description: 'x', condition: 'New', ebayShipping: 'pickup', packageWeight: null })
+    expect(firstRow(buildEbayListingsCsv([p], options).csv)).toMatchObject({
+      'Shipping profile name': EBAY_POLICIES.shipping.pickup,
+      'Payment profile name': EBAY_POLICIES.payment.pickup,
+      WeightMajor: '',
+      WeightUnit: '',
+      PackageLength: '',
+    })
   })
 
   it('uses a category set by hand and lists fitments in the description', () => {
-    const { csv } = buildEbayDraftsCsv(
+    const { csv } = buildEbayListingsCsv(
       [part({ partName: 'Bracket', ebayCategoryId: 12345, fitments: [{ make: 'BMW', model: '5 Series', yearFrom: 2017, yearTo: 2020 }] })],
-      url,
+      options,
     )
-    expect(csv).toContain('Draft,KIA-261205-0001,12345,')
+    expect(csv).toContain('Add,KIA-261205-0001,12345,')
     expect(csv).toContain('<li>2017-2020 BMW 5 Series</li>')
   })
 
   it('keeps links to other sites out of the description', () => {
     const notes = '3.6L only. Verify VIN. https://shop.example.com/a/b-1'
-    const { csv } = buildEbayDraftsCsv(
+    const { csv } = buildEbayListingsCsv(
       [part({ description: 'See www.example.com or mail me@example.com. Fits 3.6L.', fitments: [{ make: 'Dodge', model: 'Charger', notes }, { make: 'Dodge', model: 'Dart', notes: 'https://example.com' }] })],
-      url,
+      options,
     )
     expect(csv).not.toContain('example.com')
     expect(csv).toContain('<li>Dodge Charger (3.6L only. Verify VIN.)</li><li>Dodge Dart</li>')
@@ -81,12 +131,43 @@ describe('eBay drafts CSV', () => {
   })
 
   it('leaves out parts eBay would reject and says why', () => {
-    const { exported, skipped } = buildEbayDraftsCsv([part({ sku: 'A', partName: 'Bracket' }), part({ sku: 'B', photoIds: [], price: null })], url)
+    const { exported, skipped } = buildEbayListingsCsv([part({ sku: 'A', partName: 'Bracket' }), part({ sku: 'B', photoIds: [], price: null })], options)
     expect(exported).toBe(0)
     expect(skipped).toEqual([
       { sku: 'A', reasons: ['no eBay category (set it on the part)'] },
       { sku: 'B', reasons: ['no photos', 'no price'] },
     ])
+    const reasons = (over: Partial<EbayPart>) => buildEbayListingsCsv([part(over)], options).skipped[0]?.reasons
+    expect(reasons({ packageHeight: null })).toEqual(['no packed weight and size'])
+    expect(reasons({ packageWeight: 0 })).toEqual(['no packed weight and size'])
+    expect(reasons({ quantity: 0 })).toEqual(['quantity is 0'])
+    expect(reasons({ condition: 'New' })?.[0]).toMatch(/free returns/)
+    expect(reasons({ ebayShipping: 'standard', packageWeight: 25, packageLength: 37, packageWidth: 27, packageHeight: 14 })?.[0]).toMatch(/too big/)
+  })
+})
+
+describe('eBay shipping policy by packed size', () => {
+  const by = (packageWeight: number, packageLength: number, packageWidth: number, packageHeight: number) =>
+    ebayShippingFor(part({ packageWeight, packageLength, packageWidth, packageHeight }))
+  it('matches the uploads eBay accepted and refused on 2026-12-24', () => {
+    expect(by(13, 34, 18, 16)).toBe('standard') // Rogue headlight
+    expect(by(36, 28, 18, 18)).toBe('standard') // cylinder head
+    expect(by(25, 37, 27, 14)).toBe('oversize') // Sportage headlight: refused as a standard parcel
+    expect(by(11, 53, 39, 6)).toBe('oversize') // Civic fender: over 130 in length + girth
+    expect(by(11, 6, 39, 53)).toBe('oversize') // the order of the sides does not matter
+  })
+  it('keeps the choice made on the part', () => {
+    expect(ebayShippingFor(part({ ebayShipping: 'oversize' }))).toBe('oversize')
+  })
+})
+
+describe('eBay start time', () => {
+  const now = new Date('2026-12-24T18:00:00Z')
+  it('allows 1 hour to 3 weeks ahead', () => {
+    expect(checkStart(new Date('2026-12-31T18:00:00Z'), now)).toBeNull()
+    expect(checkStart(new Date('2026-12-24T18:30:00Z'), now)).toMatch(/1 hour/)
+    expect(checkStart(new Date('2027-01-20T18:00:00Z'), now)).toMatch(/3 weeks/)
+    expect(checkStart(new Date(NaN), now)).toMatch(/valid date/)
   })
 })
 
@@ -105,10 +186,10 @@ describe('eBay item specifics', () => {
   })
 
   it('puts them in the row under the C: headers', () => {
-    const { csv } = buildEbayDraftsCsv([part({ make: 'Kia', oemNumber: '92101-DW', position: 'Left' })], url)
+    const { csv } = buildEbayListingsCsv([part({ make: 'Kia', oemNumber: '92101-DW', position: 'Left' })], options)
     const lines = csv.trim().split('\r\n')
-    expect(lines[4].endsWith('C:Brand,C:Manufacturer Part Number,C:OE/OEM Part Number,C:Interchange Part Number,C:Placement on Vehicle')).toBe(true)
-    expect(lines[5].endsWith('FixedPrice,Kia,92101-DW,92101-DW,,Left')).toBe(true)
+    expect(lines[0].endsWith('C:Brand,C:Manufacturer Part Number,C:OE/OEM Part Number,C:Interchange Part Number,C:Placement on Vehicle')).toBe(true)
+    expect(lines[1].endsWith(',34,18,16,Kia,92101-DW,92101-DW,,Left')).toBe(true)
   })
 })
 

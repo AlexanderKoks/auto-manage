@@ -1,34 +1,68 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { addDays, shopTime } from '@/lib/booking/time'
 
 type Summary = { found: number; exported: number; skipped: { sku: string; reasons: string[] }[] }
 
-/** Above the parts list: download Ready parts as an eBay Seller Hub drafts file, with what will be left out and why. */
+const defaultStart = () => `${addDays(shopTime(new Date()).day, 7)}T12:00`
+
+/** Above the parts list: download Ready parts as an eBay file of scheduled listings, with what is left out and why. */
 export function EbayExport() {
+  const [start, setStart] = useState(defaultStart)
   const [summary, setSummary] = useState<Summary | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState('')
+  const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
-    fetch('/api/parts/ebay-drafts?format=json', { credentials: 'include' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(setSummary)
-      .catch(() => setError(true))
-  }, [])
+    if (!start) return
+    const abort = new AbortController()
+    fetch(`/api/parts/ebay-listings?format=json&start=${encodeURIComponent(start)}`, { credentials: 'include', signal: abort.signal })
+      .then(async (r) => {
+        if (r.status === 401 || r.status === 403) return setHidden(true) // a role without access: show nothing
+        const body = await r.json()
+        setSummary(r.ok ? body : null)
+        setError(r.ok ? '' : (body.error ?? 'Could not prepare the file.'))
+      })
+      .catch(() => {
+        if (abort.signal.aborted) return
+        setSummary(null)
+        setError('Could not prepare the file. Reload the page and try again.')
+      })
+    return () => abort.abort()
+  }, [start])
 
-  if (error) return null // e.g. a role without access: show nothing
+  if (hidden) return null
   return (
     <div style={{ border: '1px solid var(--theme-elevation-150)', padding: '12px 16px', marginBottom: 16 }}>
       <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-        <strong>eBay drafts</strong>
-        <span>
-          {summary
-            ? `${summary.exported} Ready part(s) without an eBay link go into the file${summary.skipped.length ? `, ${summary.skipped.length} left out` : ''}.`
-            : 'Checking…'}
+        <strong>eBay listings</strong>
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          Go live (Dallas time)
+          <input
+            type="datetime-local"
+            suppressHydrationWarning // around midnight the server may give another default day
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+            style={{ padding: '4px 8px', background: 'var(--theme-input-bg)', color: 'inherit', border: '1px solid var(--theme-elevation-150)' }}
+          />
+        </label>
+        {summary && summary.exported > 0 && (
+          <a
+            className="btn btn--style-secondary btn--size-small"
+            href={`/api/parts/ebay-listings?start=${encodeURIComponent(start)}`}
+            download
+            style={{ margin: 0 }}
+          >
+            Download CSV for Seller Hub
+          </a>
+        )}
+        <span role="status">
+          {error ||
+            (summary
+              ? `${summary.exported} Ready part(s) not on eBay yet go into the file${summary.skipped.length ? `, ${summary.skipped.length} left out` : ''}.`
+              : 'Checking…')}
         </span>
-        <a className="btn btn--style-secondary btn--size-small" href="/api/parts/ebay-drafts" download style={{ margin: 0 }}>
-          Download CSV for Seller Hub
-        </a>
       </div>
       {summary && summary.skipped.length > 0 && (
         <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
@@ -40,8 +74,9 @@ export function EbayExport() {
         </ul>
       )}
       <p style={{ margin: '8px 0 0', opacity: 0.75 }}>
-        Upload it in eBay Seller Hub → Reports → Uploads → Upload template. The parts arrive in Drafts: check the category,
-        item specifics and compatibility there, then publish. Paste the eBay link into the part afterwards.
+        Upload it in eBay Seller Hub → Reports → Uploads. The listings wait in Scheduled and go live by themselves at this time:
+        check them there first. Then select the uploaded parts below → Edit → tick &quot;Already uploaded to eBay&quot;, or the next
+        file will create duplicates.
       </p>
     </div>
   )

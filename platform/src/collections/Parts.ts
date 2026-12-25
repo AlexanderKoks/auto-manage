@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 import { publishedOrStaff, rolesOr, staffFieldOnly } from '../access/roles'
 import { PART_CHECKS, readinessFields } from '../lib/readiness'
-import { ebayDraftsEndpoint } from '../endpoints/ebay'
+import { ebayListingsEndpoint } from '../endpoints/ebay'
 
 export const PART_STATUSES = ['Draft', 'Ready', 'Listed', 'Sold', 'Shipped'] as const
 /** Statuses visible on the public site. */
@@ -65,7 +65,7 @@ export const Parts: CollectionConfig = {
     description: 'Used and new parts. Draft = hidden; Ready or Listed = on the website. A part needs photos and a price to go on the site.',
     components: { beforeListTable: ['/components/admin/EbayExport#EbayExport'] },
   },
-  endpoints: [ebayDraftsEndpoint],
+  endpoints: [ebayListingsEndpoint],
   access: {
     read: publishedOrStaff('status', PUBLIC_PART_STATUSES),
     create: rolesOr('parts-editor'),
@@ -186,12 +186,47 @@ export const Parts: CollectionConfig = {
       ],
     },
     { name: 'description', type: 'textarea', localized: true },
+    {
+      type: 'collapsible',
+      label: 'Packed for shipping (for the eBay file)',
+      admin: { description: 'The part in its box. Not needed for pickup-only parts.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'packageWeight', label: 'Weight, lb', type: 'number', min: 0 },
+            { name: 'packageLength', label: 'Length, in', type: 'number', min: 0 },
+            { name: 'packageWidth', label: 'Width, in', type: 'number', min: 0 },
+            { name: 'packageHeight', label: 'Height, in', type: 'number', min: 0 },
+          ],
+        },
+      ],
+    },
     { name: 'ebayUrl', type: 'text', admin: { position: 'sidebar' } },
+    {
+      name: 'ebayUploaded',
+      label: 'Already uploaded to eBay',
+      type: 'checkbox',
+      defaultValue: false,
+      access: { read: staffFieldOnly },
+      admin: { position: 'sidebar', description: 'Leaves the part out of the next eBay file. Tick it after a successful upload; add the eBay link once the listing is live.' },
+    },
+    {
+      name: 'ebayShipping',
+      label: 'eBay shipping',
+      type: 'select',
+      options: [
+        { label: 'Standard parcel', value: 'standard' },
+        { label: 'Oversize: UPS or pickup', value: 'oversize' },
+        { label: 'Local pickup only', value: 'pickup' },
+      ],
+      admin: { position: 'sidebar', description: 'Empty = standard or oversize by the packed size' },
+    },
     {
       name: 'ebayCategoryId',
       label: 'eBay category ID',
       type: 'number',
-      admin: { position: 'sidebar', description: 'For the eBay drafts file. Empty = guessed from the part name (headlights, fenders, grilles…)' },
+      admin: { position: 'sidebar', description: 'For the eBay file. Empty = guessed from the part name (headlights, fenders, grilles…)' },
     },
     { name: 'donorVehicle', type: 'relationship', relationTo: 'vehicles', admin: { position: 'sidebar' } },
     // Internal fields: never readable by the public API.
