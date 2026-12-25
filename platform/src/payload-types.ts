@@ -486,9 +486,21 @@ export interface Part {
       }[]
     | null;
   description?: string | null;
+  packageWeight?: number | null;
+  packageLength?: number | null;
+  packageWidth?: number | null;
+  packageHeight?: number | null;
   ebayUrl?: string | null;
   /**
-   * For the eBay drafts file. Empty = guessed from the part name (headlights, fenders, grilles…)
+   * Leaves the part out of the next eBay file. Tick it after a successful upload; add the eBay link once the listing is live.
+   */
+  ebayUploaded?: boolean | null;
+  /**
+   * Empty = standard or oversize by the packed size
+   */
+  ebayShipping?: ('standard' | 'oversize' | 'pickup') | null;
+  /**
+   * For the eBay file. Empty = guessed from the part name (headlights, fenders, grilles…)
    */
   ebayCategoryId?: number | null;
   donorVehicle?: (number | null) | Vehicle;
@@ -733,7 +745,13 @@ export interface PartsSelect<T extends boolean = true> {
         id?: T;
       };
   description?: T;
+  packageWeight?: T;
+  packageLength?: T;
+  packageWidth?: T;
+  packageHeight?: T;
   ebayUrl?: T;
+  ebayUploaded?: T;
+  ebayShipping?: T;
   ebayCategoryId?: T;
   donorVehicle?: T;
   location?: T;

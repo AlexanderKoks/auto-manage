@@ -9,6 +9,7 @@ import * as migration_20261219_060148_parts_optional_vehicle from './20261219_06
 import * as migration_20261221_034751_rebrand_donor_cars from './20261221_034751_rebrand_donor_cars';
 import * as migration_20261221_215145_booking_places from './20261221_215145_booking_places';
 import * as migration_20261222_191640_ebay_category from './20261222_191640_ebay_category';
+import * as migration_20261225_000019_parts_ebay_listing from './20261225_000019_parts_ebay_listing';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261222_191640_ebay_category.up,
     down: migration_20261222_191640_ebay_category.down,
-    name: '20261222_191640_ebay_category'
+    name: '20261222_191640_ebay_category',
+  },
+  {
+    up: migration_20261225_000019_parts_ebay_listing.up,
+    down: migration_20261225_000019_parts_ebay_listing.down,
+    name: '20261225_000019_parts_ebay_listing'
   },
 ];

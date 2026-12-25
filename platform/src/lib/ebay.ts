@@ -1,7 +1,7 @@
 /**
- * eBay Seller Hub bulk upload: "Create new drafts" CSV built from parts in the site database.
+ * eBay Seller Hub bulk upload: a CSV of scheduled listings built from parts in the site database.
  * Works without an eBay developer account: staff download the file in /admin and upload it in
- * Seller Hub → Reports → Uploads. The drafts are then checked and published in eBay's Drafts folder.
+ * Seller Hub → Reports → Uploads. The listings wait in Scheduled and go live by themselves at the start time.
  *
  * Pure functions only (no Payload, no env), so they are unit-tested in tests/int/ebay.int.spec.ts.
  */
@@ -82,28 +82,45 @@ export const EBAY_CONDITION_IDS: Record<string, number> = {
 }
 
 /**
- * Header of eBay's "Create new drafts" template (Seller Hub → Reports → Uploads → Download template).
- * If eBay changes the template, compare it with a freshly downloaded one and update these lines only.
+ * Names of the business policies in the eBay account (Seller Hub → Business policies). eBay matches them by name:
+ * renaming a policy there means changing it here.
  */
-export const DRAFT_INFO_LINES = [
-  '#INFO,Version=0.0.2,Template= eBay-draft-listings-template_US',
-  '#INFO Action and Category ID are required fields. 1) Set Action to Draft 2) Please find the category ID for your listings here: https://pages.ebay.com/sellerinformation/news/categorychanges.html',
-  "#INFO After you've successfully uploaded your draft from the Seller Hub Reports tab, complete your drafts to active listings here: https://www.ebay.com/sh/lst/drafts",
-  '#INFO',
-]
-export const DRAFT_COLUMNS = [
-  'Action(SiteID=US|Country=US|Currency=USD|Version=1193|CC=UTF-8)',
+export const EBAY_POLICIES = {
+  shipping: {
+    standard: 'Ship - Standard parcel',
+    oversize: 'Ship - Oversize UPS or pickup',
+    pickup: 'Ship - Local pickup only',
+  },
+  returns: 'Returns - 30 days buyer pays',
+  // eBay does not allow "immediate payment" on pickup-only listings (error 21919177), so they have their own policy.
+  payment: { standard: 'Payment - Immediate', pickup: 'Payment - Pickup' },
+} as const
+export type EbayShipping = keyof typeof EBAY_POLICIES.shipping
+
+/** Header of a file eBay accepted on 2026-12-24 (20 of 20 parts). Categories need the eBayMotors site, not US. */
+export const LISTING_COLUMNS = [
+  'Action(SiteID=eBayMotors|Country=US|Currency=USD|Version=1193|CC=UTF-8)',
   'Custom label (SKU)',
   'Category ID',
   'Title',
-  'UPC',
-  'Price',
+  'Start price',
   'Quantity',
   'Item photo URL',
   'Condition ID',
   'Description',
   'Format',
-  // Item specifics: not in eBay's sample file, but the drafts upload carries "C:" columns into the draft.
+  'Duration',
+  'Schedule Time',
+  'PostalCode',
+  'Shipping profile name',
+  'Return profile name',
+  'Payment profile name',
+  'WeightMajor',
+  'WeightMinor',
+  'WeightUnit',
+  'PackageLength',
+  'PackageWidth',
+  'PackageDepth',
   'C:Brand',
   'C:Manufacturer Part Number',
   'C:OE/OEM Part Number',
@@ -134,6 +151,13 @@ export type EbayPart = {
   yearFrom?: number | null
   yearTo?: number | null
   fitments?: { make: string; model: string; yearFrom?: number | null; yearTo?: number | null; notes?: string | null }[] | null
+  /** Empty = worked out from the packed size. */
+  ebayShipping?: EbayShipping | null
+  /** Packed for shipping: pounds and inches. */
+  packageWeight?: number | null
+  packageLength?: number | null
+  packageWidth?: number | null
+  packageHeight?: number | null
   /** Ids of the photos, in order. */
   photoIds: (number | string)[]
 }
@@ -168,7 +192,7 @@ export const ebayPlacement = (position: unknown) => {
   return PLACEMENTS.filter((p) => words.includes(p.toLowerCase())).join('|')
 }
 
-/** Item specifics columns, in DRAFT_COLUMNS order. Brand: the aftermarket maker, else the car make (OEM part). */
+/** Item specifics columns, in LISTING_COLUMNS order. Brand: the aftermarket maker, else the car make (OEM part). */
 export const ebayItemSpecifics = (p: EbayPart) => {
   const oem = p.oemNumber?.trim() || ''
   const partslink = p.partslinkNumber?.trim() || ''
@@ -181,25 +205,78 @@ const csvField = (v: unknown) => {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
+/** Weight, length, width, height; null when one of them is missing or zero. */
+const packageOf = (p: EbayPart) => {
+  const v = [p.packageWeight, p.packageLength, p.packageWidth, p.packageHeight]
+  return v.every((n): n is number => typeof n === 'number' && n > 0) ? v : null
+}
+
+/**
+ * USPS takes parcels up to 70 lb and 130 in (length + girth). eBay also applies the 70 lb limit to the
+ * dimensional weight (volume / 166): a 25 lb headlight in a 37 x 27 x 14 box was refused.
+ */
+export const fitsStandardParcel = (weight: number, ...size: number[]) => {
+  const [l, w, h] = [...size].sort((a, b) => b - a)
+  return weight <= 70 && (l * w * h) / 166 <= 70 && l + 2 * (w + h) <= 130
+}
+
+/** The shipping policy set on the part, otherwise standard or oversize by the packed size. */
+export const ebayShippingFor = (p: EbayPart): EbayShipping | null => {
+  if (p.ebayShipping) return p.ebayShipping
+  const pack = packageOf(p)
+  if (!pack) return null
+  const [weight, ...size] = pack
+  return fitsStandardParcel(weight, ...size) ? 'standard' : 'oversize'
+}
+
 export function checkEbayPart(p: EbayPart): string[] {
   const reasons: string[] = []
   if (!(p.ebayCategoryId ?? guessEbayCategory(p.partName))) reasons.push('no eBay category (set it on the part)')
   if (!p.photoIds.length) reasons.push('no photos')
   if (p.price == null) reasons.push('no price')
+  if (p.quantity === 0) reasons.push('quantity is 0')
   if (!p.title) reasons.push('no title')
+  if (p.ebayShipping !== 'pickup') {
+    const pack = packageOf(p)
+    if (!pack) reasons.push('no packed weight and size')
+    else if (p.ebayShipping === 'standard' && !fitsStandardParcel(pack[0], ...pack.slice(1)))
+      reasons.push('too big or heavy for the standard parcel policy')
+    // eBay rule for this category: a shipped new part over $10 must have free returns, our policy is "buyer pays".
+    if (p.condition === 'New' && (p.price ?? 0) > 10) reasons.push('new part: eBay wants free returns, or set eBay shipping to pickup only')
+  }
   return reasons
 }
 
-/**
- * The drafts CSV. photoUrl turns a photo id into a public JPEG URL eBay can download.
- * Parts that fail checkEbayPart are left out and returned in `skipped`.
- */
-export function buildEbayDraftsCsv(parts: EbayPart[], photoUrl: (id: number | string) => string) {
+const SCHEDULE_MIN_MS = 60 * 60 * 1000 // time to download, upload and let eBay process the file
+const SCHEDULE_MAX_MS = 21 * 24 * 60 * 60 * 1000 // eBay: up to 3 weeks ahead
+
+/** Why a start time cannot be used, or null when it is fine. */
+export const checkStart = (start: Date, now = new Date()): string | null => {
+  const ahead = start.getTime() - now.getTime()
+  if (Number.isNaN(ahead)) return 'The start time is not a valid date.'
+  if (ahead < SCHEDULE_MIN_MS) return 'The start time must be at least 1 hour from now.'
+  if (ahead > SCHEDULE_MAX_MS) return 'eBay schedules listings up to 3 weeks ahead: pick an earlier start time.'
+  return null
+}
+
+export type ListingOptions = {
+  /** Turns a photo id into a public JPEG URL eBay can download. */
+  photoUrl: (id: number | string) => string
+  /** When the listings go live. Written in UTC, as eBay reads it. */
+  start: Date
+  /** ZIP code the parts ship from. */
+  postalCode: string
+}
+
+/** The scheduled listings CSV. Parts that fail checkEbayPart are left out and returned in `skipped`. */
+export function buildEbayListingsCsv(parts: EbayPart[], { photoUrl, start, postalCode }: ListingOptions) {
+  const scheduleTime = start.toISOString().slice(0, 19).replace('T', ' ')
   const rows: string[] = []
   const skipped: SkippedPart[] = []
   for (const p of parts) {
     const reasons = checkEbayPart(p)
-    if (reasons.length) {
+    const shipping = ebayShippingFor(p)
+    if (reasons.length || !shipping) {
       skipped.push({ sku: p.sku, reasons })
       continue
     }
@@ -209,27 +286,35 @@ export function buildEbayDraftsCsv(parts: EbayPart[], photoUrl: (id: number | st
       if (next.length > MAX_PHOTO_FIELD) break
       urls.push(photoUrl(id))
     }
+    const pickup = shipping === 'pickup'
+    const [weight, ...size] = (!pickup && packageOf(p)) || []
+    // Whole ounces first, so 2.999 lb becomes 3 lb 0 oz and not 2 lb 16 oz.
+    const ounces = weight === undefined ? undefined : Math.max(1, Math.ceil(weight * 16 - 1e-6))
     const row = [
-      'Draft',
+      'Add',
       p.sku,
       p.ebayCategoryId ?? guessEbayCategory(p.partName),
       p.title,
-      '',
       p.price,
       p.quantity ?? 1,
       urls.join('|'),
       EBAY_CONDITION_IDS[p.condition ?? 'Used'] ?? EBAY_CONDITION_IDS.Used,
       buildEbayDescription(p),
       'FixedPrice',
+      'GTC',
+      scheduleTime,
+      postalCode,
+      EBAY_POLICIES.shipping[shipping],
+      EBAY_POLICIES.returns,
+      pickup ? EBAY_POLICIES.payment.pickup : EBAY_POLICIES.payment.standard,
+      ounces === undefined ? '' : Math.floor(ounces / 16),
+      ounces === undefined ? '' : ounces % 16,
+      ounces === undefined ? '' : 'lb',
+      ...(size.length ? [...size].sort((a, b) => b - a).map((n) => Math.ceil(n)) : ['', '', '']),
       ...ebayItemSpecifics(p),
     ]
     rows.push(row.map(csvField).join(','))
   }
-  const width = DRAFT_COLUMNS.length
-  const info = DRAFT_INFO_LINES.map((l) => {
-    const cells = l.split(',')
-    return [...cells.map(csvField), ...Array(Math.max(0, width - cells.length)).fill('')].join(',')
-  })
-  const csv = [...info, DRAFT_COLUMNS.map(csvField).join(','), ...rows].join('\r\n') + '\r\n'
+  const csv = [LISTING_COLUMNS.map(csvField).join(','), ...rows].join('\r\n') + '\r\n'
   return { csv, exported: rows.length, skipped }
 }

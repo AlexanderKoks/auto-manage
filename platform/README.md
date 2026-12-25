@@ -101,20 +101,38 @@ npm run import:parts -- --dir "..." --publish SKU1,SKU2 --apply             # wr
 - Importing to the live site: set `DATABASE_URL` and `S3_*` from Vercel only for the time of the command, then put the local database back in `.env`.
 - Proven order: dry run, show the list, `--only` with the new SKUs, then `--apply`. The first parts are in the database as `MA-R01`…`MA-R09` and have other SKUs in the sheet: without `--only` they would be duplicated.
 
-## eBay drafts file (Seller Hub bulk upload)
+## eBay listings file (Seller Hub bulk upload)
 
-Works without an eBay developer account.
+Works without an eBay developer account. One file creates complete scheduled listings: category, photos, price, policies, packed weight and size, item specifics.
 
-1. `/admin` → Parts. The "eBay drafts" box above the list shows how many Ready parts without an eBay link go into the file, and which are left out and why (no photos, no price, no eBay category).
-2. Download CSV for Seller Hub. Same file: `GET /api/parts/ebay-drafts` (owner, admin, parts-editor). Options: `?status=Listed`, `?ids=1,2,3`, `?includeListed=1`, `?format=json`.
-3. eBay Seller Hub → Reports → Uploads → Upload template → choose the file. The parts arrive in Drafts (up to 1000, kept 120 days).
-4. In Drafts check the category, item specifics, shipping/return policies and compatibility, then publish. Paste the eBay link into the part's eBay URL field: it then drops out of the next file.
+1. In the part fill in "Packed for shipping" (weight in lb, sides in inches, in the box). Pickup-only parts do not need it: set eBay shipping to "Local pickup only".
+2. `/admin` → Parts. The "eBay listings" box above the list: choose when the listings go live (Dallas time, 1 hour to 3 weeks ahead). It shows how many Ready parts go into the file, and which are left out and why.
+3. Download CSV for Seller Hub. Same file: `GET /api/parts/ebay-listings` (owner, admin, parts-editor). Options: `?start=2027-01-12T12:00` (Dallas time), `?status=Listed`, `?ids=1,2,3`, `?includeListed=1`, `?format=json`.
+4. eBay Seller Hub → Reports → Uploads → choose the file. Open the result report: every row should be a success.
+5. The listings wait in Scheduled and **go live by themselves** at the start time. Check them there first.
+6. In `/admin` select the uploaded parts → Edit → tick "Already uploaded to eBay". Otherwise the next file contains them again and eBay gets duplicates. When the listings are live, paste the eBay link into each part's eBay URL field: the site then shows "Buy on eBay".
+
+What eBay requires (learned from real uploads, 2026-12-24)
+- The file must say `SiteID=eBayMotors`, otherwise eBay refuses the category ids. The header in `LISTING_COLUMNS` (`src/lib/ebay.ts`) is from a file eBay accepted.
+- Business policies are matched by name. The names are in `EBAY_POLICIES` (`src/lib/ebay.ts`): if a policy is renamed on eBay, rename it there too.
+
+| Part | Shipping policy | Payment policy |
+|---|---|---|
+| Fits USPS limits | `Ship - Standard parcel` | `Payment - Immediate` |
+| Too big or heavy | `Ship - Oversize UPS or pickup` | `Payment - Immediate` |
+| Local pickup only | `Ship - Local pickup only` | `Payment - Pickup` (eBay refuses immediate payment here) |
+
+- All parts use `Returns - 30 days buyer pays`. A shipped **new** part over $10 needs free returns on eBay, so it is left out unless it is pickup only.
+- Standard or oversize is worked out from the packed size: up to 70 lb, 130 in length + girth, and 70 lb dimensional weight (volume / 166). "eBay shipping" on the part overrides it.
+- The place is sent as the ZIP code from Company settings. eBay reads the schedule time as UTC: the export converts it.
+- No links, emails or phone numbers in the text: eBay hides such a listing ("Offering to buy or sell outside of eBay"). The export removes links and emails (`src/lib/strip-links.ts`), **not phone numbers**: do not write them in descriptions or fitment notes.
+- If an upload failed, fix it and download a new file: eBay may refuse a file name it has already seen.
 
 Notes
-- Category: the part's "eBay category ID" field, otherwise guessed from the part name (`src/lib/ebay.ts`, ids from eBay's official Motors category list). Unknown names are left out until the id is set.
+- Category: the part's "eBay category ID" field, otherwise guessed from the part name (`src/lib/ebay.ts`). Unknown names are left out until the id is set.
 - Photos go to eBay as JPEG via `/api/media/<id>/ebay.jpg` (uploads are stored as WebP). eBay downloads them from the live site, so the site must be online.
-- Compatibility rows are not in the drafts template: fitments are listed in the description, and eBay's Fitment Plus can add vehicles from brand + part number.
-- The column header follows eBay's "Create new drafts" template. If an upload fails with a format error, download a fresh template in Seller Hub and compare it with `DRAFT_COLUMNS` in `src/lib/ebay.ts`.
+- Fitments are listed in the description, not as eBay compatibility rows.
+- The older "Create new drafts" file is gone: eBay ignored policies and the place in it, and refused the categories.
 
 ## Where to change passwords and keys
 
