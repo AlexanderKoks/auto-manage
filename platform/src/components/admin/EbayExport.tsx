@@ -65,13 +65,16 @@ export function EbayExport() {
         </span>
       </div>
       {summary && summary.skipped.length > 0 && (
-        <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
-          {summary.skipped.map((s) => (
-            <li key={s.sku}>
-              {s.sku}: {s.reasons.join(', ')}
-            </li>
-          ))}
-        </ul>
+        <details style={{ marginTop: 8 }}>
+          <summary style={{ cursor: 'pointer' }}>Why {summary.skipped.length} part(s) are left out</summary>
+          <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+            {summary.skipped.map((s) => (
+              <li key={s.sku}>
+                {s.sku}: {s.reasons.join(', ')}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       <p style={{ margin: '8px 0 0', opacity: 0.75 }}>
         Upload it in eBay Seller Hub → Reports → Uploads. The listings wait in Scheduled and go live by themselves at this time:

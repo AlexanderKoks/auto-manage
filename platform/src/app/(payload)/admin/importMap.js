@@ -1,3 +1,8 @@
+import { PartStatusCell as PartStatusCell_7c53e221b2766b862576852c9decbb62 } from '../../../components/admin/PartListCells'
+import { PriceCell as PriceCell_7c53e221b2766b862576852c9decbb62 } from '../../../components/admin/PartListCells'
+import { PhotoCell as PhotoCell_7c53e221b2766b862576852c9decbb62 } from '../../../components/admin/PartListCells'
+import { EbayStateCell as EbayStateCell_7c53e221b2766b862576852c9decbb62 } from '../../../components/admin/PartListCells'
+import { EbayStateField as EbayStateField_7c53e221b2766b862576852c9decbb62 } from '../../../components/admin/PartListCells'
 import { EbayExport as EbayExport_91f63ce51be472687fb7f59095cba163 } from '../../../components/admin/EbayExport'
 import { VinDecode as VinDecode_fe470c041e20f9a4b88ccd556a706c77 } from '../../../components/admin/VinDecode'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -32,6 +37,11 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/PartListCells#PartStatusCell": PartStatusCell_7c53e221b2766b862576852c9decbb62,
+  "/components/admin/PartListCells#PriceCell": PriceCell_7c53e221b2766b862576852c9decbb62,
+  "/components/admin/PartListCells#PhotoCell": PhotoCell_7c53e221b2766b862576852c9decbb62,
+  "/components/admin/PartListCells#EbayStateCell": EbayStateCell_7c53e221b2766b862576852c9decbb62,
+  "/components/admin/PartListCells#EbayStateField": EbayStateField_7c53e221b2766b862576852c9decbb62,
   "/components/admin/EbayExport#EbayExport": EbayExport_91f63ce51be472687fb7f59095cba163,
   "/components/admin/VinDecode#VinDecode": VinDecode_fe470c041e20f9a4b88ccd556a706c77,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
