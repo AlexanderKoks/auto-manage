@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 /** Web app manifest: name and icons when the site is added to a phone home screen. Icons: public/brand (see docs/brand/README.md). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Mila Auto Group',
+    name: 'Mila Auto',
     short_name: 'Mila Auto',
     start_url: '/',
     display: 'browser',

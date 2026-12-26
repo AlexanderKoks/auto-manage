@@ -5,6 +5,8 @@ import { listServices } from '@/lib/data/services'
 import { searchParts } from '@/lib/data/parts'
 import { getContacts, getHeroCar, getSettings } from '@/lib/data/settings'
 import { getHomeContent } from '@/lib/data/pages'
+import { directionsUrl } from '@/lib/company'
+import { CallButton } from '@/components/CallButton'
 import { Header } from '@/components/Header'
 import { HeroDrive } from '@/components/HeroDrive'
 import { PartCard } from '@/components/PartCard'
@@ -27,7 +29,6 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   const a = s.address
   const addr = [a?.street, a?.city, [a?.region, a?.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')
   const shop = typeof s.shopPhoto === 'object' && s.shopPhoto ? (s.shopPhoto as Media) : null
-  const book = localePath(locale, '/book')
   return (
     <div className="pg">
       <Header locale={locale} t={t} />
@@ -45,13 +46,10 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               </h1>
               <p className="lead">{h.heroLead}</p>
               <div className="btn-row">
-                <Link className="btn btn-red" href={book}>
-                  {t.hero.ctaBook}
+                <CallButton c={c} label={h.call} />
+                <Link className="btn" href={localePath(locale, '/services')}>
+                  {h.allServices}
                 </Link>
-                {/* Placeholder phone, no call link, until Company settings → Show real contacts */}
-                <a className="btn btn-call" href={c.tel ?? undefined}>
-                  {h.call} {c.phone}
-                </a>
               </div>
               <Link className="more" href={localePath(locale, '/parts')}>
                 {h.findPart} →
@@ -86,7 +84,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
             </div>
             <div className="grid g3">
               {services.slice(0, 6).map((sv, i) => (
-                <ServiceCard key={sv.id} s={sv} i={i} locale={locale} t={t} cta={sv.priceFrom != null ? h.book : h.ask} />
+                <ServiceCard key={sv.id} s={sv} i={i} locale={locale} t={t} />
               ))}
             </div>
           </div>
@@ -119,9 +117,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                   </li>
                 ))}
               </ol>
-              <Link className="btn btn-red" href={book}>
-                {h.bookDiag}
-              </Link>
+              <CallButton c={c} label={h.call} />
             </div>
           </div>
         </section>
@@ -199,15 +195,12 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               </dl>
               <p>{h.serving}</p>
               <div className="btn-row">
-                <a
-                  className="btn"
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${a?.street ?? ''} ${a?.city ?? ''} ${a?.region ?? ''}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a className="btn" href={directionsUrl(a)} target="_blank" rel="noopener noreferrer">
                   {h.directions}
                 </a>
-                <span className="btn">{h.callShop}</span>
+                <a className="btn" href={c.tel ?? undefined}>
+                  {h.callShop}
+                </a>
               </div>
             </div>
             {s.showMap !== false && addr ? (
@@ -231,10 +224,10 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <p>{h.ctaLead}</p>
             </div>
             <div className="btn-row">
-              <Link className="btn btn-red" href={book}>
-                {t.hero.ctaBook}
-              </Link>
-              <span className="btn">{h.call}</span>
+              <CallButton c={c} label={h.call} />
+              <a className="btn" href={directionsUrl(a)} target="_blank" rel="noopener noreferrer">
+                {h.directions}
+              </a>
             </div>
           </div>
         </section>

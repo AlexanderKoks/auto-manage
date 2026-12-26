@@ -17,23 +17,23 @@ export function LeadForm({ locale, partId, t, extra }: { locale: Locale; partId:
       <input type="hidden" name="part" value={partId} />
       <Honeypot />
       <div className="two">
-        <Field name="name" label={t.book.name} state={state} autoComplete="name" required />
-        <Field name="phone" label={t.book.phone} state={state} type="tel" autoComplete="tel" required />
+        <Field name="name" label={t.form.name} state={state} autoComplete="name" required />
+        <Field name="phone" label={t.form.phone} state={state} type="tel" autoComplete="tel" required />
       </div>
       {extra ? (
         <div className="two">
-          <Field name="email" label={t.book.email} state={state} type="email" autoComplete="email" />
+          <Field name="email" label={t.form.email} state={state} type="email" autoComplete="email" />
           <div>
             <Field name="vin" label={extra.vin} state={state} />
             <small className="hint">{extra.vinHint}</small>
           </div>
         </div>
       ) : (
-        <Field name="email" label={t.book.email} state={state} type="email" autoComplete="email" />
+        <Field name="email" label={t.form.email} state={state} type="email" autoComplete="email" />
       )}
       <Field name="message" label={t.lead.message} state={state} textarea defaultValue={extra?.msgDefault} />
       <label className="check">
-        <input type="checkbox" name="smsConsent" /> {t.book.consent}
+        <input type="checkbox" name="smsConsent" /> {t.form.consent}
       </label>
       {state.message && <p className="err">{state.message}</p>}
       <button className="btn btn-red" type="submit" disabled={pending}>

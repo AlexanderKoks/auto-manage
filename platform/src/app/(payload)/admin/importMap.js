@@ -30,8 +30,6 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { EbayConnect as EbayConnect_c2b9a58041eb24af0ad8c02c287b73cd } from '../../../components/admin/EbayConnect'
 import { Attention as Attention_a4a2d6a5a045b31aec8273892d3416d3 } from '../../../components/admin/Attention'
-import { ScheduleLink as ScheduleLink_697e52e41d52e27d4d81ac8951942626 } from '../../../components/admin/ScheduleLink'
-import { Schedule as Schedule_68d55844cfcaf2c2d63b6de06361ddbe } from '../../../components/admin/Schedule'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -69,8 +67,6 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/EbayConnect#EbayConnect": EbayConnect_c2b9a58041eb24af0ad8c02c287b73cd,
   "/components/admin/Attention#Attention": Attention_a4a2d6a5a045b31aec8273892d3416d3,
-  "/components/admin/ScheduleLink#ScheduleLink": ScheduleLink_697e52e41d52e27d4d81ac8951942626,
-  "/components/admin/Schedule#Schedule": Schedule_68d55844cfcaf2c2d63b6de06361ddbe,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

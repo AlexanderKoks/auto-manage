@@ -41,4 +41,4 @@ To change an icon, replace the file with the same name and size.
 - Email and SMS signatures, PDF estimates and invoices.
 - Watermark on part photos (the photos already carry a "Mila Auto" text stamp).
 - Print: sign, stickers on sold cars and parts, uniforms (only after the letters are converted to outlines).
-- Name: "Mila Auto Group", same as the logo (since 2026-12-21).
+- Name: "Mila Auto" (since 2026-12-26). The registered name "Mila Auto Group LLC" stays in legal lines only.

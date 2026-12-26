@@ -1,4 +1,4 @@
-# Mila Auto Group: site and admin
+# Mila Auto: site and admin
 
 Public repo. Never commit secrets, personal data, customer data, or links to private docs, sheets and Drive.
 Everything in this repo is in English: docs, code, comments, commits and PRs. The only exception is the ES/RU translations of the site itself.
@@ -8,7 +8,7 @@ Everything in this repo is in English: docs, code, comments, commits and PRs. Th
 - `demo/catalog/`: first parts catalog, reads the Google Sheet. `poc/`: AppSheet and Apps Script prototype. `site/`: HTML mockups. No new features in these three.
 - Parts and their photos: the site database (`/admin`) is the only main list. The Google Sheet and AppSheet are retired: do not write to them or build on them.
 - `docs/`: research and decisions from December 2026. The code wins where they differ.
-- Setup, commands, keys, parts import, booking rules: `platform/README.md`. Folder map: `README.md`.
+- Setup, commands, keys, parts import: `platform/README.md`. Folder map: `README.md`.
 
 ## Checks before a PR (in `platform/`)
 ```bash

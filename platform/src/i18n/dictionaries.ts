@@ -1,13 +1,12 @@
 import type { Locale } from './config'
 
 const en = {
-  nav: { home: 'Home', services: 'Services', parts: 'Parts', cars: 'Cars for sale', newTab: '(opens in a new tab)', book: 'Book service', contact: 'Contact', theme: 'Light or dark theme', language: 'Language' },
+  nav: { home: 'Home', services: 'Services', parts: 'Parts', cars: 'Cars for sale', newTab: '(opens in a new tab)', contact: 'Contact', theme: 'Light or dark theme', language: 'Language' },
   pilotBanner: 'Pilot version for internal review. Not open to customers yet.',
   hero: {
     kicker: 'Auto repair · Used parts · Dallas, TX',
     title: 'Honest repair. Real parts. Done right.',
     lead: 'Diagnostics, maintenance and body work by technicians who show you the problem before they fix it. Quality used OEM parts from our own stock.',
-    ctaBook: 'Book service',
     ctaParts: 'Find a part',
   },
   services: { title: 'Services', from: 'from', quote: 'Call for quote', more: 'Details', minutes: 'min', includes: "What's included" },
@@ -29,21 +28,13 @@ const en = {
     ask: 'Ask about this part',
     count: (n: number) => `${n} part${n === 1 ? '' : 's'}`,
   },
-  book: {
-    title: 'Book a service',
-    lead: 'Pick a service and a time. We confirm by phone or text within business hours.',
-    service: 'Service',
-    date: 'Preferred date',
-    slot: 'Time',
-    vehicle: 'Vehicle (year, make, model)',
+  /** Labels and messages shared by the site's forms */
+  form: {
     name: 'Name',
     phone: 'Phone',
     email: 'Email (optional)',
-    message: 'What is going on with the car?',
     consent:
-      'I agree to receive text messages from Mila Auto Group about my appointment. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.',
-    submit: 'Send request',
-    ok: 'Thank you! We received your request and will contact you shortly.',
+      'I agree to receive text messages from Mila Auto about my request. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.',
     error: 'Please check the highlighted fields.',
     tooMany: 'Too many requests. Please call us instead.',
   },
@@ -54,13 +45,12 @@ const en = {
 export type Dictionary = typeof en
 
 const es: Dictionary = {
-  nav: { home: 'Inicio', services: 'Servicios', parts: 'Piezas', cars: 'Autos en venta', newTab: '(se abre en una pestaña nueva)', book: 'Agendar servicio', contact: 'Contacto', theme: 'Tema claro u oscuro', language: 'Idioma' },
+  nav: { home: 'Inicio', services: 'Servicios', parts: 'Piezas', cars: 'Autos en venta', newTab: '(se abre en una pestaña nueva)', contact: 'Contacto', theme: 'Tema claro u oscuro', language: 'Idioma' },
   pilotBanner: 'Versión piloto para revisión interna. Aún no está abierta a clientes.',
   hero: {
     kicker: 'Taller mecánico · Piezas usadas · Dallas, TX',
     title: 'Reparación honesta. Piezas reales. Bien hecho.',
     lead: 'Diagnóstico, mantenimiento y carrocería con técnicos que le muestran el problema antes de repararlo. Piezas OEM usadas de nuestro propio inventario.',
-    ctaBook: 'Agendar servicio',
     ctaParts: 'Buscar pieza',
   },
   services: { title: 'Servicios', from: 'desde', quote: 'Llame para cotizar', more: 'Detalles', minutes: 'min', includes: 'Qué incluye' },
@@ -82,21 +72,12 @@ const es: Dictionary = {
     ask: 'Preguntar por esta pieza',
     count: (n: number) => `${n} pieza${n === 1 ? '' : 's'}`,
   },
-  book: {
-    title: 'Agendar un servicio',
-    lead: 'Elija el servicio y la hora. Confirmamos por teléfono o mensaje en horario laboral.',
-    service: 'Servicio',
-    date: 'Fecha preferida',
-    slot: 'Hora',
-    vehicle: 'Vehículo (año, marca, modelo)',
+  form: {
     name: 'Nombre',
     phone: 'Teléfono',
     email: 'Correo (opcional)',
-    message: '¿Qué le pasa al auto?',
     consent:
-      'Acepto recibir mensajes de texto de Mila Auto Group sobre mi cita. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para cancelar, HELP para ayuda. El consentimiento no es condición de compra.',
-    submit: 'Enviar solicitud',
-    ok: '¡Gracias! Recibimos su solicitud y le contactaremos pronto.',
+      'Acepto recibir mensajes de texto de Mila Auto sobre mi solicitud. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para cancelar, HELP para ayuda. El consentimiento no es condición de compra.',
     error: 'Revise los campos marcados.',
     tooMany: 'Demasiadas solicitudes. Por favor llámenos.',
   },
@@ -105,13 +86,12 @@ const es: Dictionary = {
 }
 
 const ru: Dictionary = {
-  nav: { home: 'Главная', services: 'Услуги', parts: 'Запчасти', cars: 'Авто в продаже', newTab: '(откроется в новой вкладке)', book: 'Записаться', contact: 'Контакты', theme: 'Светлая или тёмная тема', language: 'Язык' },
+  nav: { home: 'Главная', services: 'Услуги', parts: 'Запчасти', cars: 'Авто в продаже', newTab: '(откроется в новой вкладке)', contact: 'Контакты', theme: 'Светлая или тёмная тема', language: 'Язык' },
   pilotBanner: 'Пилотная версия для внутреннего просмотра. Пока не открыта для клиентов.',
   hero: {
     kicker: 'Автосервис · Б/у запчасти · Даллас, Техас',
     title: 'Честный ремонт. Настоящие запчасти. Сделано на совесть.',
     lead: 'Диагностика, обслуживание и кузовной ремонт. Мастера сначала показывают проблему, потом чинят. Оригинальные б/у запчасти с нашего склада.',
-    ctaBook: 'Записаться',
     ctaParts: 'Найти запчасть',
   },
   services: { title: 'Услуги', from: 'от', quote: 'Цена по запросу', more: 'Подробнее', minutes: 'мин', includes: 'Что входит' },
@@ -133,21 +113,12 @@ const ru: Dictionary = {
     ask: 'Спросить об этой детали',
     count: (n: number) => `${n} шт.`,
   },
-  book: {
-    title: 'Запись на сервис',
-    lead: 'Выберите услугу и время. Мы подтвердим звонком или SMS в рабочее время.',
-    service: 'Услуга',
-    date: 'Желаемая дата',
-    slot: 'Время',
-    vehicle: 'Автомобиль (год, марка, модель)',
+  form: {
     name: 'Имя',
     phone: 'Телефон',
     email: 'Email (необязательно)',
-    message: 'Что происходит с машиной?',
     consent:
-      'Я согласен получать SMS от Mila Auto Group о моей записи. Может взиматься плата оператора. Ответьте STOP для отписки, HELP для помощи. Согласие не является условием покупки.',
-    submit: 'Отправить заявку',
-    ok: 'Спасибо! Мы получили заявку и скоро свяжемся с вами.',
+      'Я согласен получать SMS от Mila Auto о моей заявке. Может взиматься плата оператора. Ответьте STOP для отписки, HELP для помощи. Согласие не является условием покупки.',
     error: 'Проверьте отмеченные поля.',
     tooMany: 'Слишком много запросов. Пожалуйста, позвоните нам.',
   },
@@ -159,5 +130,5 @@ export const dictionaries: Record<Locale, Dictionary> = { en, es, ru }
 export const getDictionary = (locale: Locale) => dictionaries[locale]
 
 /** Serializable subset passed to client components (no functions). */
-export type FormDict = Pick<Dictionary, 'book' | 'lead'>
-export const formDict = (t: Dictionary): FormDict => ({ book: t.book, lead: t.lead })
+export type FormDict = Pick<Dictionary, 'form' | 'lead'>
+export const formDict = (t: Dictionary): FormDict => ({ form: t.form, lead: t.lead })

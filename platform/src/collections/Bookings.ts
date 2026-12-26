@@ -4,13 +4,13 @@ import { guardPlace } from '../lib/booking/guard'
 import { SHOP_TZ } from '../lib/booking/time'
 
 /**
- * Service bookings. The site creates them through the server action (overrideAccess), staff in the admin
- * for calls and walk-ins. Visitors can neither read nor create them through the API.
+ * Service bookings. Not in use: the site takes calls only and staff do not see this list. Visitors can neither read nor create them through the API.
  * guardPlace checks the free places on every save, whoever makes it.
  */
 export const Bookings: CollectionConfig = {
   slug: 'bookings',
-  admin: { useAsTitle: 'name', defaultColumns: ['startsAt', 'name', 'phone', 'vehicle', 'service', 'status', 'source'], group: 'Inbox', description: 'All service bookings. Add calls and walk-ins here too: the site counts them and hides the taken places.' },
+  // Online booking is off (2026-12-26): hidden from the menu, records and rules stay. See platform/README.md.
+  admin: { hidden: true, useAsTitle: 'name', defaultColumns: ['startsAt', 'name', 'phone', 'vehicle', 'service', 'status', 'source'], group: 'Inbox', description: 'All service bookings. Add calls and walk-ins here too: the site counts them and hides the taken places.' },
   defaultSort: '-startsAt',
   hooks: { beforeChange: [guardPlace] },
   access: {

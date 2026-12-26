@@ -56,13 +56,10 @@ section.alt{background:var(--dark-2)}
 .nav a:is([aria-current=page],[aria-current=location])::before{transform:scaleX(1)}
 .lang{display:flex;align-items:center;gap:6px;font:600 .8rem/1 var(--font-head)}
 .lang a{text-decoration:none;color:var(--mute);padding:6px}.lang a:hover{color:#fff}.lang a[aria-current=true]{color:#fff;border-bottom:2px solid var(--accent)}
-.hphone{display:flex;align-items:center;gap:8px;font:600 .9rem/1 var(--font-head);letter-spacing:.03em;white-space:nowrap;color:#fff}
-.hphone svg{color:var(--accent)}
-.hbook{align-self:center;min-height:52px;padding:2px 26px 0 22px;font-size:.82rem}
+.hcall{align-self:center;min-height:52px;padding:2px 24px 0 20px;font-size:.9rem;letter-spacing:.03em;white-space:nowrap}
+.call{white-space:nowrap}.call::before{content:none}.call svg{flex:none}
 .mnav{display:none}
-/* Menu has an extra external link (Cars for sale): phone hides earlier, then burger */
-@media (max-width:1366px){.hphone{display:none}}
-@media (max-width:1100px){.nav,.hbook,.header>.wrap>.lang{display:none}
+@media (max-width:1100px){.nav,.hcall,.header>.wrap>.lang{display:none}
   .header .wrap{min-height:64px}
   .mnav{display:block;margin-left:auto;align-self:center;position:relative}
   .mnav summary{list-style:none;width:48px;height:48px;display:grid;place-items:center;background:var(--dark-3);cursor:pointer}
@@ -88,7 +85,6 @@ section.alt{background:var(--dark-2)}
 .hero .more{display:inline-block;margin-top:26px}
 .more{font:600 .82rem/1.4 var(--font-head);text-transform:uppercase;letter-spacing:.05em;color:#fff;text-decoration:none;border-bottom:1px solid var(--mute);padding-bottom:4px}
 .more:hover{border-color:var(--accent)}
-.btn-call{cursor:default}.btn-call:hover{background:var(--dark-3)}.btn-call:hover::before{transform:none}
 /* Hero car driving: rims spin, road and light streaks run past (HeroDrive.tsx) */
 .drive{position:relative;padding:6% 0 10%;margin-right:-14%;isolation:isolate}
 .drive .road{position:absolute;inset:0 -40% 0 -6%;overflow:hidden;z-index:-1;
@@ -156,7 +152,7 @@ section.alt{background:var(--dark-2)}
 .mbar{display:none}
 @media (max-width:760px){
   .mbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px;background:rgb(0 0 0 / .92);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
-  .mbar .btn{min-height:52px;justify-content:center;padding:2px 12px 0}
+  .mbar .btn{min-height:52px;justify-content:center;gap:10px;padding:2px 8px 0;font-size:.84rem;white-space:nowrap}.mbar .btn::before{content:none}
   body{padding-bottom:70px}
 }
 .grid{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
@@ -216,7 +212,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .ph{aspect-ratio:4/3;background:#0d0d0d}
 
 /*
- * Light inner pages (catalog, product, services, booking), measured on the ShiftUp shop and product pages:
+ * Light inner pages (catalog, product, services), measured on the ShiftUp shop and product pages:
  * white page, #f3f3f3 breadcrumb band 111px and image panels, black Oxanium titles, grey #9a9a9a body,
  * #e1e1e1 field lines, grey buttons with black text, small accent corner squares on hover. Footer stays dark.
  */
@@ -264,7 +260,6 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .ok{background:#eaf7ee;color:#14532d}
 
 /* Follow-up after the live check (2026-12-16): phone readable on light pages; Russian headline is longer, keep it to 3-4 lines */
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .hphone{color:#000}
 :lang(ru) .hero h1{font-size:clamp(2.2rem,3.9vw,3.8rem);letter-spacing:-.03em}
 
 /* ===== Services list and service page (Claude Design mockup, 2026-12-17) ===== */
@@ -292,7 +287,6 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .svc-rows .price{font:600 1.6rem/1 var(--font-head);color:var(--head);letter-spacing:-.01em}
 .svc-rows .price.q{font-size:1.2rem;text-transform:uppercase}
 .svc-rows .acts{display:flex;gap:8px}
-.lnk{font:600 .74rem/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--head);text-decoration:none;padding:12px 10px;border-bottom:2px solid var(--accent)}
 .mini{font:600 .74rem/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--head);text-decoration:none;background:var(--surface);border-left:4px solid var(--accent);padding:12px 14px;transition:background var(--ease),color var(--ease)}
 .mini:hover{background:var(--accent);color:#fff}
 .unsure{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--band);padding:30px 36px;margin-top:6px}
@@ -303,7 +297,6 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .svc-prices .card,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .svc-prices .card:hover{background:var(--panel)}
 .light .svc-prices .card::before,.light .svc-prices .card::after{display:none}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .cta-band{background:var(--panel)}
-:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .cta-band .btn-call{color:#000;background:#fff}
 /* service page */
 .sd-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:64px;align-items:start}
 .sd-hero .lead{max-width:560px}
@@ -339,8 +332,7 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .sd-side .big{font:600 2.2rem/1 var(--font-head);color:var(--head);margin-bottom:22px}
 .sd-side .specs{margin-bottom:26px}.sd-side .specs li{font-size:.9rem;padding:13px 0}
 .sd-side .btn{width:100%;justify-content:center;padding:2px 20px 0}
-.sd-side .or{text-align:center;margin:16px 0 18px;font:600 .8rem/1.3 var(--font-head);text-transform:uppercase;letter-spacing:.04em;color:var(--head)}
-.sd-side .small{margin:0;font-size:.82rem;line-height:1.5}
+.sd-side .small{margin:18px 0 0;font-size:.82rem;line-height:1.5}
 .light section.sd-related{padding:100px 0 120px;border-top:1px solid var(--line)}
 .more-link{font:600 .78rem/1 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--head);text-decoration:none;padding-bottom:12px;border-bottom:2px solid var(--accent)}
 @media (max-width:1100px){
@@ -487,84 +479,8 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 }
 .mini{white-space:nowrap}
 
-/* ===== Booking (Claude Design mockup, 2026-12-17) ===== */
-.light section.bk-top{padding:80px 0 120px}
-.bk-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:56px}
-.bk-intro .lead{margin:0}
-.bk-talk{margin:0;text-align:right;font-size:.9rem}
-.bk-talk b{display:block;font:600 1.05rem/1.4 var(--font-head);color:var(--head);border-bottom:2px solid var(--accent)}
-.bk{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}
-.bk-steps{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.bk-steps li{display:flex;align-items:center;gap:10px;padding-top:14px;border-top:4px solid var(--line);font:600 .74rem/1.2 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
-.bk-steps .dot{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--panel);flex:none}
-.bk-steps li.now{border-top-color:var(--accent);color:var(--head)}.bk-steps li.now .dot{background:var(--accent);color:#fff}
-.bk-steps li.done{border-top-color:var(--head);color:var(--head)}.bk-steps li.done .dot{background:var(--head);color:var(--surface)}
-.bk-of{display:none;margin:0 0 18px;font:600 .74rem/1 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--head)}
-.bk-strip{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--panel);padding:14px 18px;margin-bottom:34px;font-size:.9rem;color:var(--head)}
-.bk-strip button{background:none;border:0;padding:6px 0;cursor:pointer;font:600 .72rem/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--head);border-bottom:2px solid var(--accent)}
-.bk-form fieldset{border:0;margin:0;padding:0;display:grid;gap:26px}
-.bk-h{font-size:clamp(1.5rem,2.4vw,2.1rem);line-height:1.1;margin:0}
-.bk-lead{margin:-14px 0 0}
-.bk-h3{margin:12px 0 -8px;font-size:1.05rem}
-.pick{background:var(--panel);border:0;border-left:4px solid transparent;color:var(--head);cursor:pointer;font:inherit;text-align:left;transition:background var(--ease)}
-.pick:hover{background:#e9e9e9}
-.pick[aria-pressed=true]{background:var(--head);color:var(--surface);border-left-color:var(--accent)}
-.pick:disabled{opacity:.45;cursor:not-allowed}
-.bk-svcs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.bk-svcs .pick{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px 22px;min-height:66px}
-.bk-svcs .pick[aria-pressed=true]{background:var(--surface);color:var(--head);outline:2px solid var(--head);outline-offset:-2px}
-.bk-svcs b{font:600 .95rem/1.2 var(--font-head);text-transform:uppercase;letter-spacing:.02em}
-.bk-svcs span{font:600 .85rem/1 var(--font-head);color:var(--mute);white-space:nowrap}
-.bk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.bk-dow{padding-bottom:4px;text-align:center;font:600 .7rem/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.bk-cal .pick{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:12px 4px;border-left:0;border-top:4px solid transparent}
-.bk-cal .pick[aria-pressed=true]{border-top-color:var(--accent)}
-.bk-cal b{font:600 1.05rem/1 var(--font-head)}
-.bk-cal small{font:600 .64rem/1.1 var(--font-head);letter-spacing:.03em;text-transform:uppercase;text-align:center}
-.bk-cal .mon{min-height:.64rem;color:var(--mute)}
-.bk-cal .pick[aria-pressed=true] .mon{color:inherit}
-.bk-cal .few small:last-child{color:var(--accent-dark)}
-.bk-cal .pick[aria-pressed=true] small:last-child{color:inherit}
-.bk-cal .pick:disabled{background:none;opacity:1;color:var(--mute);outline:1px solid var(--line);outline-offset:-1px}
-.bk-cal .full b{text-decoration:line-through}
-.bk-times{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.bk-times .pick{padding:16px 10px;text-align:center;border-left:0;font:600 .9rem/1 var(--font-head)}
-.bk-car{display:grid;grid-template-columns:140px 1fr 1fr;gap:24px}
-.bk-two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.bk-form label em{font-style:normal;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:400}
-.bk-form .lbl{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--head);margin-bottom:10px}
-.bk-langs{display:flex;gap:6px;flex-wrap:wrap}
-.bk-langs .pick{padding:13px 20px;border-left:0;font:600 .82rem/1 var(--font-head)}
-.bk-alert{margin:0;background:#fdecec;border-left:4px solid var(--accent-dark);padding:14px 18px;color:#7a0b0f;font-size:.9rem}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .err{color:#b80f16}
-.bk-nav{display:flex;align-items:center;gap:6px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
-.bk-back{background:var(--panel);border:0;min-height:var(--btn-h);padding:0 26px;cursor:pointer;font:600 .85rem/1 var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--head)}
-.bk-nav .btn:disabled{background:var(--field);color:var(--mute);border-left-color:#d4d4d4;cursor:not-allowed}
-.bk-aside{position:sticky;top:110px;background:var(--panel);border-top:var(--bar) solid var(--accent);padding:28px 28px 26px}
-.bk-aside .specs li{flex-wrap:wrap;font-size:.9rem}
-.bk-aside .specs span:last-child{text-align:right}
-.bk-aside em{display:block;font-style:normal;color:var(--mute);font-size:.82rem}
-.bk-aside .talk{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:.88rem}
-.bk-aside .talk b{display:block;font:600 1.05rem/1.4 var(--font-head);color:var(--head)}
 .small{font-size:.82rem;line-height:1.5}
-.bk-done{max-width:720px}
-.ok-box{background:#eaf7ee;border-left:6px solid #1f9d55;padding:26px 30px;margin-bottom:26px}
-.ok-box h2{color:#14532d!important;font-size:1.6rem;margin:0 0 10px}
-.ok-box p{margin:0;color:#14532d}
-.bk-done .btn{margin:10px 0 18px}
-@media (max-width:1100px){.bk{grid-template-columns:1fr}.bk-aside{position:static}}
-@media (max-width:760px){
-  .bk-steps li span:last-child{display:none}
-  .bk-steps li{justify-content:center}
-  .bk-of{display:block}
-  .bk-svcs{grid-template-columns:1fr}
-  .bk-cal{gap:4px}.bk-cal .pick{padding:9px 1px;gap:5px}.bk-cal small{font-size:.54rem;letter-spacing:0}
-  .bk-times{grid-template-columns:repeat(3,1fr)}
-  .bk-car,.bk-two{grid-template-columns:1fr}
-  .bk-nav{margin-top:28px}
-  .bk-nav .btn{flex:1;justify-content:center;padding:2px 16px 0}
-  .bk-talk{text-align:left}
-}
 
 /* ===== Home shop photo, map, 404 (2026-12-17) ===== */
 .shop-photo{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
@@ -574,12 +490,6 @@ label{display:block;font:600 .78rem/1.2 var(--font-head);letter-spacing:.05em;te
 .nf-num{position:absolute;right:-2%;top:50%;transform:translateY(-50%);font:700 clamp(10rem,30vw,26rem)/1 var(--font-head);color:transparent;-webkit-text-stroke:2px var(--panel-2);pointer-events:none}
 .nf .wrap{position:relative}
 .nf .lead{max-width:520px;margin-bottom:36px}
-
-/* Form consent checkbox and invalid fields (booking, part questions) */
-.consent{display:flex;gap:14px;align-items:flex-start;font:400 .86rem/1.5 var(--font);letter-spacing:0;text-transform:none;color:var(--mute)!important}
-.consent input{width:20px;min-height:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
-.consent.miss span{color:#b80f16}
-.bk-form input[aria-invalid=true]{border-bottom-color:#e1141c}
 
 /* Theme switch (sun/moon) next to the languages. "Light scope" (same specificity as plain .light) = designed light pages unless the visitor
    picked dark, or every page when they picked light (ThemeToggle.tsx). Footer and mobile bar stay dark. */

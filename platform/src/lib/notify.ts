@@ -2,8 +2,8 @@ import 'server-only'
 import { env } from './env'
 import { sendEmail } from './email'
 
-/** Staff notification about a new booking or lead. Never includes more personal data than needed. */
-export async function notifyStaff(kind: 'booking' | 'lead', summary: string, adminPath: string) {
+/** Staff notification about a new lead. Never includes more personal data than needed. */
+export async function notifyStaff(kind: 'lead', summary: string, adminPath: string) {
   if (!env.NOTIFY_EMAIL) {
     console.info(`[notify] new ${kind}: ${summary}`)
     return

@@ -12,7 +12,6 @@ const UNCONFIRMED = [
   ['Facts under the hero: years, warranty, rating, certification', 'Website → Home page → Hero', 'stats'],
   ['Real Google reviews', 'Website → Home page → Reviews', 'reviews'],
   ['Repair warranty terms', 'Services pages'],
-  ['Cars per day and drop-off times', 'Company settings → Booking'],
   ['Reply time for requests', 'Parts'],
   ['Used-part grade scale A/B/C', 'Parts → Grade'],
   ['Shipping and returns policy', 'Part pages'],
@@ -27,11 +26,10 @@ const q = (where: Record<string, unknown>) => {
 }
 
 export async function Attention({ payload }: { payload: Payload }) {
-  const n = async (collection: 'bookings' | 'leads' | 'parts', where: Where) =>
+  const n = async (collection: 'leads' | 'parts', where: Where) =>
     (await payload.count({ collection, where, overrideAccess: true })).totalDocs
 
-  const [bookings, leads, partDrafts, live, services, settings, home] = await Promise.all([
-    n('bookings', { status: { equals: 'New' } }),
+  const [leads, partDrafts, live, services, settings, home] = await Promise.all([
     n('leads', { status: { equals: 'New' } }),
     n('parts', { status: { equals: 'Draft' } }),
     payload.find({ collection: 'parts', where: { status: { in: ['Ready', 'Listed'] } }, limit: 1000, depth: 0, overrideAccess: true, pagination: false }),
@@ -51,7 +49,6 @@ export async function Attention({ payload }: { payload: Payload }) {
   const svcNoPhoto = services.docs.filter((d) => !d.image).length
 
   const rows: [number, string, string, boolean][] = [
-    [bookings, 'new service bookings', `/admin/collections/bookings${q({ status: { equals: 'New' } })}`, true],
     [leads, 'new requests (parts, questions)', `/admin/collections/leads${q({ status: { equals: 'New' } })}`, true],
     [noPhoto, 'parts on the site without photos', `/admin/collections/parts${q({ status: { in: 'Ready,Listed' } })}`, true],
     [noPrice, 'parts on the site without a price (shown as "$[XX]")', `/admin/collections/parts${q({ status: { in: 'Ready,Listed' } })}`, true],
