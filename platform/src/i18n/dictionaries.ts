@@ -3,6 +3,7 @@ import type { Locale } from './config'
 const en = {
   nav: { home: 'Home', services: 'Services', parts: 'Parts', cars: 'Cars for sale', newTab: '(opens in a new tab)', contact: 'Contact', theme: 'Light or dark theme', language: 'Language' },
   pilotBanner: 'Pilot version for internal review. Not open to customers yet.',
+  testBanner: 'Test site for checking changes. The data here is not real.',
   hero: {
     kicker: 'Auto repair · Used parts · Dallas, TX',
     title: 'Honest repair. Real parts. Done right.',
@@ -47,6 +48,7 @@ export type Dictionary = typeof en
 const es: Dictionary = {
   nav: { home: 'Inicio', services: 'Servicios', parts: 'Piezas', cars: 'Autos en venta', newTab: '(se abre en una pestaña nueva)', contact: 'Contacto', theme: 'Tema claro u oscuro', language: 'Idioma' },
   pilotBanner: 'Versión piloto para revisión interna. Aún no está abierta a clientes.',
+  testBanner: 'Sitio de prueba para revisar cambios. Los datos no son reales.',
   hero: {
     kicker: 'Taller mecánico · Piezas usadas · Dallas, TX',
     title: 'Reparación honesta. Piezas reales. Bien hecho.',
@@ -88,6 +90,7 @@ const es: Dictionary = {
 const ru: Dictionary = {
   nav: { home: 'Главная', services: 'Услуги', parts: 'Запчасти', cars: 'Авто в продаже', newTab: '(откроется в новой вкладке)', contact: 'Контакты', theme: 'Светлая или тёмная тема', language: 'Язык' },
   pilotBanner: 'Пилотная версия для внутреннего просмотра. Пока не открыта для клиентов.',
+  testBanner: 'Тестовый сайт для проверки изменений. Данные здесь не настоящие.',
   hero: {
     kicker: 'Автосервис · Б/у запчасти · Даллас, Техас',
     title: 'Честный ремонт. Настоящие запчасти. Сделано на совесть.',

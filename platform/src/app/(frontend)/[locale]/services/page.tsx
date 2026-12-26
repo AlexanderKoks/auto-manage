@@ -9,6 +9,8 @@ import { CallButton } from '@/components/CallButton'
 import { Header } from '@/components/Header'
 import { Crumbs } from '@/components/Crumbs'
 import { serviceTime } from '@/components/ServiceCard'
+import { ServiceShop, type ShopService } from '@/components/service-shop/ServiceShop'
+import { getShopDict } from '@/i18n/shop'
 
 const CATS = ['maintenance', 'repair', 'body'] as const
 type Cat = (typeof CATS)[number]
@@ -34,11 +36,26 @@ export default async function ServicesPage({ params, searchParams }: P) {
     { key: null, label: d.all, n: all.length },
     ...CATS.map((c) => ({ key: c, label: d.cats[c], n: all.filter((s) => (s.category ?? 'repair') === c).length })).filter((x) => x.n > 0),
   ]
+  const inShop = Object.fromEntries(
+    all.map((s): [string, ShopService] => [
+      s.slug ?? '',
+      {
+        title: s.title ?? '',
+        summary: s.summary ?? '',
+        price: s.priceFrom != null ? `${t.services.from} $${s.priceFrom}` : t.services.quote,
+        time: serviceTime(s, t.services.minutes, d.afterInspection),
+        includes: (s.includes ?? []).map((x) => x.item),
+        signs: (s.signs ?? []).slice(0, 4).map((x) => x.item),
+        href: localePath(locale, `/services/${s.slug}`),
+      },
+    ]),
+  )
   return (
     <div className="light pg">
       <Header locale={locale} t={t} path="/services" />
       <Crumbs locale={locale} t={t} items={[{ label: t.nav.services }]} />
       <main id="main">
+        <ServiceShop services={inShop} t={getShopDict(locale)} labels={{ price: d.price, time: d.time, includes: d.includedKicker, signs: d.signsTitle, call: d.call }} contacts={{ phone: c.phone, tel: c.tel }} />
         <section className="svc-top">
           <div className="wrap">
             <div className="svc-intro">

@@ -48,11 +48,26 @@ CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int tests, bu
 
 ## Deploy
 
-Vercel builds production from `main`: a merge to `main` goes live. Every build runs `build:deploy`: migrations → seed → build.
+| | Test site | Main site |
+|---|---|---|
+| Branch | `staging` | `main` |
+| Vercel project | its own (test) | `mila-pilot` |
+| Database and photos | its own Supabase project | the live Supabase project |
+| `SITE_STAGE` | `test` | `pilot`, then `production` |
+
+1. Work in a feature branch, open a PR to `main`.
+2. Merge the feature branch into `staging` and push: the test site is updated. Alex checks it there.
+3. After Alex's OK merge the PR to `main`: it goes live. Never merge `staging` into `main` or into a feature branch: it can hold work that was not approved.
+
+`staging` is disposable. When it holds rejected work or conflicts, recreate it from `main` plus the branches being checked.
+A rejected migration stays in the test database: then empty that database (test project only) and redeploy, the seed fills it again.
+Never give the test site the live `DATABASE_URL`, `S3_*` or eBay production keys, and do not copy customer requests to it.
+
+Every build, on both sites, runs `build:deploy`: migrations → seed → build.
 
 Preview builds of other branches are off (Settings → Build and Deployment → Ignored Build Step → *Only build production*):
 Preview and Production share `DATABASE_URL` and `S3_*`, so a migration from a branch would change the live database before the merge.
-Turn them back on only together with a separate database and storage for Preview.
+Turn them back on only together with a separate database and storage for Preview. The test site does not need them.
 
 ## First setup (free plans, about 10 minutes)
 
@@ -84,6 +99,16 @@ so only two accounts are needed: Supabase and Vercel. In production, photos can 
 In the pilot: `noindex`, a red "Pilot" banner, emails and SMS go to the log (no own domain and no 10DLC yet).
 Supabase Free pauses after a week without requests and makes no backups.
 Vercel Hobby is for non-commercial use only: showing the pilot to the owner is fine, taking customers is not.
+
+**Test site.** The same steps with their own database, storage and keys, and these differences:
+- Supabase: a new project in its own Free organization (in a paid organization a second project is billed). New bucket `media`, new S3 keys.
+- Vercel: a second project from the same repository. Production Branch: `staging`. `SITE_STAGE=test`, a new `PAYLOAD_SECRET`, `SITE_URL` = the address of the test project.
+- Leave eBay, Resend, Twilio and Turnstile variables empty.
+- Set `SEED_ADMIN_*` before the first build: while there is no admin, anyone who opens `/admin` can create one.
+- Vercel first builds `main`. After the import switch the Production Branch to `staging` and push to `staging`: Redeploy would build `main` again.
+- Set Ignored Build Step to *Only build production* here too. Otherwise every branch builds against the test database at the same time.
+- Variables can be imported from a file (Environment Variables → Import .env). `SITE_URL` needs `https://`. Use only letters and digits in the database password, or percent-encode it in `DATABASE_URL`.
+- Check that it is not the live database: the site and `/admin` show a yellow "Test site" bar, and Parts has only `MA-R01`…`MA-R09`.
 
 ## Importing a batch of parts (folder + xlsx)
 
@@ -180,6 +205,22 @@ the database is plain Postgres, files are any S3. The code does not change, only
 - The rate limit is kept in process memory (weak on serverless); the main protection is Turnstile, turned on by its keys.
 - Customer accounts (Google/Apple) are phase 2, in a separate table, not through Payload Users.
 - Selling parts: for now a "Buy on eBay" button + a request form; cart and payment are still to be decided.
+
+## Interactive 3D shop (services page)
+
+`src/components/service-shop/`: the shop from the inside. Point at a bay, click, and the camera flies to the hood, the wheel or the paint booth.
+
+| File | What |
+|---|---|
+| `nodes.ts` | the path shop → bay → service, which service each point opens, symptom shortcuts |
+| `models.ts` | cars, engine, lift, tools: all drawn in code, no downloaded models |
+| `scene.ts` | room, light, cameras, animations (three.js, loaded only when the section is near the screen) |
+| `ServiceShop.tsx` | labels, buttons, service panel. Texts of the shop: `src/i18n/shop.ts` |
+
+- Title, price, time and lists come from Services in `/admin`. An unpublished service disappears from the shop too.
+- A new service shows in the list at once. To put it into the shop, follow the steps at the top of `nodes.ts`.
+- Links straight to a service in the shop: `/services#shop-brakes` (names in `POINTS`).
+- Without WebGL the picture `public/img/shop/poster*.webp` stays, with the buttons. After a visible change of the shop, make the pictures again from a screenshot of the canvas.
 
 ## Service booking (off)
 Removed from the site and the admin on 2026-12-26: the shop does not take online bookings. Customers call; `CallButton` is the main action on every page, and `/book` redirects to `/services` (307).
