@@ -11,9 +11,14 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 export const EBAY_ENVS = ['production', 'sandbox'] as const
 export type EbayEnv = (typeof EBAY_ENVS)[number]
 
-export const EBAY_HOSTS: Record<EbayEnv, { auth: string; api: string; apiz: string }> = {
-  production: { auth: 'https://auth.ebay.com', api: 'https://api.ebay.com', apiz: 'https://apiz.ebay.com' },
-  sandbox: { auth: 'https://auth.sandbox.ebay.com', api: 'https://api.sandbox.ebay.com', apiz: 'https://apiz.sandbox.ebay.com' },
+export const EBAY_HOSTS: Record<EbayEnv, { auth: string; api: string; apiz: string; web: string }> = {
+  production: { auth: 'https://auth.ebay.com', api: 'https://api.ebay.com', apiz: 'https://apiz.ebay.com', web: 'https://www.ebay.com' },
+  sandbox: {
+    auth: 'https://auth.sandbox.ebay.com',
+    api: 'https://api.sandbox.ebay.com',
+    apiz: 'https://apiz.sandbox.ebay.com',
+    web: 'https://sandbox.ebay.com',
+  },
 }
 
 /** Scopes asked from the seller: listings, business policies, orders, and their user name. */
