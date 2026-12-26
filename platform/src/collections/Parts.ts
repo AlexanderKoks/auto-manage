@@ -3,6 +3,7 @@ import { APIError } from 'payload'
 import { publishedOrStaff, rolesOr, staffFieldOnly } from '../access/roles'
 import { PART_CHECKS, readinessFields } from '../lib/readiness'
 import { ebayListingsEndpoint } from '../endpoints/ebay'
+import { ebayListState } from '../lib/ebay'
 
 export const PART_STATUSES = ['Draft', 'Ready', 'Listed', 'Sold', 'Shipped'] as const
 /** Statuses visible on the public site. */
@@ -59,7 +60,7 @@ export const Parts: CollectionConfig = {
   slug: 'parts',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['sku', 'title', 'price', 'status', 'readiness', 'updatedAt'],
+    defaultColumns: ['photos', 'sku', 'title', 'price', 'status', 'ebayState', 'readiness', 'updatedAt'],
     listSearchableFields: ['sku', 'title', 'oemNumber', 'partslinkNumber'],
     group: 'Stock',
     description: 'Used and new parts. Draft = hidden; Ready or Listed = on the website. A part needs photos and a price to go on the site.',
@@ -104,7 +105,15 @@ export const Parts: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'sku', type: 'text', required: true, unique: true, index: true, admin: { description: 'last6VIN-partcode-NN or MA-xxx' } },
-        { name: 'status', type: 'select', required: true, defaultValue: 'Draft', index: true, options: [...PART_STATUSES] },
+        {
+          name: 'status',
+          type: 'select',
+          required: true,
+          defaultValue: 'Draft',
+          index: true,
+          options: [...PART_STATUSES],
+          admin: { components: { Cell: '/components/admin/PartListCells#PartStatusCell' } },
+        },
       ],
     },
     { name: 'title', type: 'text', admin: { readOnly: true, description: 'Built automatically (max 80 chars, eBay limit)' } },
@@ -162,11 +171,18 @@ export const Parts: CollectionConfig = {
           ],
           admin: { description: 'Used-part grade (proposal, confirm the scale with the shop)' },
         },
-        { name: 'price', type: 'number', min: 0 },
+        { name: 'price', type: 'number', min: 0, admin: { components: { Cell: '/components/admin/PartListCells#PriceCell' } } },
         { name: 'quantity', type: 'number', defaultValue: 1, min: 0 },
       ],
     },
-    { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true, maxRows: 12 },
+    {
+      name: 'photos',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      maxRows: 12,
+      admin: { components: { Cell: '/components/admin/PartListCells#PhotoCell' } },
+    },
     { name: 'diagram', type: 'upload', relationTo: 'media', admin: { description: 'Location diagram' } },
     {
       name: 'fitments',
@@ -201,6 +217,24 @@ export const Parts: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      // Computed on every read, not stored (no migration): link, "Already uploaded" tick and the CSV checks.
+      name: 'ebayState',
+      label: 'eBay',
+      type: 'text',
+      virtual: true,
+      access: { read: staffFieldOnly },
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        disableListFilter: true,
+        components: {
+          Cell: '/components/admin/PartListCells#EbayStateCell',
+          Field: '/components/admin/PartListCells#EbayStateField',
+        },
+      },
+      hooks: { afterRead: [({ data }) => JSON.stringify(ebayListState(data ?? {}))] },
     },
     { name: 'ebayUrl', type: 'text', admin: { position: 'sidebar' } },
     {

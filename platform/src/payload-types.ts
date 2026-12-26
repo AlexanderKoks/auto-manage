@@ -492,6 +492,7 @@ export interface Part {
   packageLength?: number | null;
   packageWidth?: number | null;
   packageHeight?: number | null;
+  ebayState?: string | null;
   ebayUrl?: string | null;
   /**
    * Leaves the part out of the next eBay file. Tick it after a successful upload; add the eBay link once the listing is live.
@@ -777,6 +778,7 @@ export interface PartsSelect<T extends boolean = true> {
   packageLength?: T;
   packageWidth?: T;
   packageHeight?: T;
+  ebayState?: T;
   ebayUrl?: T;
   ebayUploaded?: T;
   ebayShipping?: T;

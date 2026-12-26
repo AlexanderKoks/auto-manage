@@ -318,3 +318,55 @@ export function buildEbayListingsCsv(parts: EbayPart[], { photoUrl, start, posta
   const csv = [LISTING_COLUMNS.map(csvField).join(','), ...rows].join('\r\n') + '\r\n'
   return { csv, exported: rows.length, skipped }
 }
+
+// ---- from a Payload document ----
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload documents
+type Doc = Record<string, any>
+
+const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as Doc).id : v) as number | string
+
+/** A part document (depth 0 or populated) → the fields the eBay helpers read. */
+export const toEbayPart = (d: Doc): EbayPart => ({
+  id: d.id,
+  sku: d.sku,
+  // Titles saved before the year fix can start with "0 " (no year known): drop it rather than send it to eBay.
+  title: typeof d.title === 'string' ? d.title.replace(/^0\s+/, '') : d.title,
+  partName: d.partName,
+  ebayCategoryId: d.ebayCategoryId,
+  condition: d.condition,
+  price: d.price,
+  quantity: d.quantity,
+  description: d.description,
+  make: d.make,
+  model: d.model,
+  oemNumber: d.oemNumber,
+  partslinkNumber: d.partslinkNumber,
+  manufacturer: d.manufacturer,
+  position: d.position,
+  yearFrom: d.yearFrom,
+  yearTo: d.yearTo,
+  fitments: d.fitments,
+  ebayShipping: d.ebayShipping,
+  packageWeight: d.packageWeight,
+  packageLength: d.packageLength,
+  packageWidth: d.packageWidth,
+  packageHeight: d.packageHeight,
+  photoIds: (d.photos ?? []).map(idOf).filter((v: unknown) => v !== null && v !== undefined),
+})
+
+
+export type EbayListState = 'on-ebay' | 'uploaded' | 'next-file' | 'not-ready' | 'off'
+
+/**
+ * Where the part stands with eBay, from what the site knows (no eBay call): its link, the "Already uploaded"
+ * tick, and the same checks as the CSV export. Draft, Sold and Shipped parts are "off" (not for a new listing).
+ */
+export function ebayListState(d: Doc): { state: EbayListState; url?: string; reasons?: string[] } {
+  const url = typeof d.ebayUrl === 'string' && /^https:\/\//.test(d.ebayUrl.trim()) ? d.ebayUrl.trim() : undefined
+  if (url) return { state: 'on-ebay', url }
+  if (d.ebayUploaded) return { state: 'uploaded' }
+  if (d.status !== 'Ready' && d.status !== 'Listed') return { state: 'off' }
+  const reasons = checkEbayPart(toEbayPart(d))
+  return reasons.length ? { state: 'not-ready', reasons } : { state: 'next-file' }
+}

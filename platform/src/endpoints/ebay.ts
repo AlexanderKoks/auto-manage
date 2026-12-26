@@ -3,40 +3,7 @@ import sharp from 'sharp'
 import { hasRole, isAdmin } from '../access/roles'
 import { env } from '../lib/env'
 import { addDays, isDay, shopInstant, shopTime } from '../lib/booking/time'
-import { buildEbayListingsCsv, checkStart, type EbayPart } from '../lib/ebay'
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload documents
-type Doc = Record<string, any>
-
-const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as Doc).id : v) as number | string
-
-export const toEbayPart = (d: Doc): EbayPart => ({
-  id: d.id,
-  sku: d.sku,
-  // Titles saved before the year fix can start with "0 " (no year known): drop it rather than send it to eBay.
-  title: typeof d.title === 'string' ? d.title.replace(/^0\s+/, '') : d.title,
-  partName: d.partName,
-  ebayCategoryId: d.ebayCategoryId,
-  condition: d.condition,
-  price: d.price,
-  quantity: d.quantity,
-  description: d.description,
-  make: d.make,
-  model: d.model,
-  oemNumber: d.oemNumber,
-  partslinkNumber: d.partslinkNumber,
-  manufacturer: d.manufacturer,
-  position: d.position,
-  yearFrom: d.yearFrom,
-  yearTo: d.yearTo,
-  fitments: d.fitments,
-  ebayShipping: d.ebayShipping,
-  packageWeight: d.packageWeight,
-  packageLength: d.packageLength,
-  packageWidth: d.packageWidth,
-  packageHeight: d.packageHeight,
-  photoIds: (d.photos ?? []).map(idOf).filter((v: unknown) => v !== null && v !== undefined),
-})
+import { buildEbayListingsCsv, checkStart, toEbayPart } from '../lib/ebay'
 
 /** "2027-01-12T12:00" in Dallas time → the instant; empty → in 7 days at noon. */
 const startFrom = (value: string | null) => {

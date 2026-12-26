@@ -5,6 +5,7 @@ import {
   EBAY_CATEGORIES,
   EBAY_POLICIES,
   ebayItemSpecifics,
+  ebayListState,
   ebayPlacement,
   ebayShippingFor,
   guessEbayCategory,
@@ -199,5 +200,22 @@ describe('part title without a year', () => {
     expect(buildTitle({ yearFrom: 0, make: 'Volkswagen', partName: 'Throttle Body', oemNumber: '06F133062AG' })).toBe(
       'Volkswagen Throttle Body OEM 06F133062AG',
     )
+  })
+})
+
+describe('ebayListState', () => {
+  const ready = {
+    id: 1, sku: 'X', status: 'Ready', title: 'T', partName: 'Headlight', price: 50, condition: 'Used', photos: [1],
+    packageWeight: 5, packageLength: 20, packageWidth: 12, packageHeight: 10,
+  }
+  it('link first, then the uploaded tick, then the CSV checks', () => {
+    expect(ebayListState({ ...ready, ebayUrl: 'https://www.ebay.com/itm/1', ebayUploaded: true })).toEqual({ state: 'on-ebay', url: 'https://www.ebay.com/itm/1' })
+    expect(ebayListState({ ...ready, ebayUploaded: true }).state).toBe('uploaded')
+    expect(ebayListState(ready).state).toBe('next-file')
+    expect(ebayListState({ ...ready, price: null })).toEqual({ state: 'not-ready', reasons: ['no price'] })
+  })
+  it('Draft, Sold and Shipped are not for a new listing; a non-https link is ignored', () => {
+    for (const status of ['Draft', 'Sold', 'Shipped']) expect(ebayListState({ ...ready, status }).state).toBe('off')
+    expect(ebayListState({ ...ready, ebayUrl: 'javascript:alert(1)' }).state).toBe('next-file')
   })
 })
