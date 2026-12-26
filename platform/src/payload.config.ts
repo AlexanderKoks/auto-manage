@@ -19,6 +19,8 @@ import { Settings } from './globals/Settings'
 import { HomePage } from './globals/HomePage'
 import { LOCALES, DEFAULT_LOCALE } from './i18n/config'
 import { ebayAccountDeletionChallenge, ebayAccountDeletionNotice } from './endpoints/ebayAccountDeletion'
+import { ebayConnect, ebayOAuthCallback } from './endpoints/ebayOAuth'
+import { EbayAccounts } from './collections/EbayAccounts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -36,9 +38,9 @@ export default buildConfig({
     },
   },
   // Order = admin menu order: Inbox, Stock, Website, System (Company settings follow as a global).
-  collections: [Bookings, BookingExceptions, Leads, Parts, Vehicles, Media, Services, Users],
+  collections: [Bookings, BookingExceptions, Leads, Parts, Vehicles, Media, Services, Users, EbayAccounts],
   globals: [HomePage, Settings],
-  endpoints: [ebayAccountDeletionChallenge, ebayAccountDeletionNotice],
+  endpoints: [ebayAccountDeletionChallenge, ebayAccountDeletionNotice, ebayConnect, ebayOAuthCallback],
   localization: {
     locales: LOCALES.map((code) => ({ code, label: code.toUpperCase() })),
     defaultLocale: DEFAULT_LOCALE,

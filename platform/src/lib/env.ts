@@ -37,6 +37,14 @@ const schema = z.object({
     .string()
     .regex(/^[A-Za-z0-9_-]{32,80}$/, '32-80 characters: letters, digits, _ and -')
     .optional(),
+  // eBay app keys (developer.ebay.com → Application Keysets) and RuName (User Tokens → eBay Redirect URL).
+  // Empty = that environment cannot be connected.
+  EBAY_CLIENT_ID: z.string().optional(),
+  EBAY_CLIENT_SECRET: z.string().optional(),
+  EBAY_RU_NAME: z.string().optional(),
+  EBAY_SANDBOX_CLIENT_ID: z.string().optional(),
+  EBAY_SANDBOX_CLIENT_SECRET: z.string().optional(),
+  EBAY_SANDBOX_RU_NAME: z.string().optional(),
 })
 
 const parsed = schema.safeParse(process.env)
@@ -52,4 +60,13 @@ export const env = {
   SITE_URL: parsed.data.SITE_URL.replace(/\/$/, ''),
   isPilot: parsed.data.SITE_STAGE === 'pilot',
   hasS3: Boolean(parsed.data.S3_BUCKET && parsed.data.S3_ACCESS_KEY_ID),
+}
+
+/** App credentials for one eBay environment, or null when any of them is missing. */
+export const ebayApp = (target: 'production' | 'sandbox') => {
+  const [clientId, clientSecret, ruName] =
+    target === 'production'
+      ? [env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, env.EBAY_RU_NAME]
+      : [env.EBAY_SANDBOX_CLIENT_ID, env.EBAY_SANDBOX_CLIENT_SECRET, env.EBAY_SANDBOX_RU_NAME]
+  return clientId && clientSecret && ruName ? { clientId, clientSecret, ruName } : null
 }

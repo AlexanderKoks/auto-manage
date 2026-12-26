@@ -75,6 +75,7 @@ export interface Config {
     media: Media;
     services: Service;
     users: User;
+    'ebay-accounts': EbayAccount;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -90,6 +91,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'ebay-accounts': EbayAccountsSelect<false> | EbayAccountsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -550,6 +552,28 @@ export interface Vehicle {
   createdAt: string;
 }
 /**
+ * eBay seller accounts the site may list for. Connect with the button below; the seller signs in on eBay and presses Agree.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ebay-accounts".
+ */
+export interface EbayAccount {
+  id: number;
+  username?: string | null;
+  ebayUserId?: string | null;
+  environment: 'production' | 'sandbox';
+  /**
+   * "needs-reconnect": eBay refused the token. Connect again.
+   */
+  status?: ('connected' | 'needs-reconnect') | null;
+  refreshToken?: string | null;
+  refreshTokenExpiresAt?: string | null;
+  connectedAt?: string | null;
+  connectedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -604,6 +628,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'ebay-accounts';
+        value: number | EbayAccount;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -904,6 +932,22 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ebay-accounts_select".
+ */
+export interface EbayAccountsSelect<T extends boolean = true> {
+  username?: T;
+  ebayUserId?: T;
+  environment?: T;
+  status?: T;
+  refreshToken?: T;
+  refreshTokenExpiresAt?: T;
+  connectedAt?: T;
+  connectedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
