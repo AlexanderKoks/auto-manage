@@ -23,15 +23,18 @@ export const ebayConnect: Endpoint = {
 /**
  * GET /api/ebay/oauth/callback?code&state → the RuName's "accept URL" on developer.ebay.com points here.
  * Exchanges the code, saves the encrypted refresh token for that seller and environment, back to the list.
+ *
+ * No admin session is required here: the seller may press Agree in another browser or on a phone where
+ * nobody is signed in to /admin. The signed state (HMAC with PAYLOAD_SECRET, 15 minutes) proves an admin
+ * started this connection; a code alone, without our state, is refused.
  */
 export const ebayOAuthCallback: Endpoint = {
   path: '/ebay/oauth/callback',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req.user)) return Response.json({ error: 'Sign in to /admin first, then connect again.' }, { status: 403 })
     const q = req.searchParams
     const state = verifyState(q.get('state') ?? '', env.PAYLOAD_SECRET)
-    if (!state || String(state.userId) !== String(req.user!.id)) return back('Connection expired or was started by another user. Try again.')
+    if (!state) return back('Connection link expired (15 minutes) or was not started from /admin. Press Connect again.')
     const code = q.get('code')
     if (!code) return back('eBay did not grant access')
     const app = ebayApp(state.env)
@@ -49,7 +52,7 @@ export const ebayOAuthCallback: Endpoint = {
         refreshToken: encryptToken(token.refresh_token, env.PAYLOAD_SECRET),
         refreshTokenExpiresAt: new Date(now + (token.refresh_token_expires_in ?? 0) * 1000).toISOString(),
         connectedAt: new Date(now).toISOString(),
-        connectedBy: req.user!.id,
+        connectedBy: Number(state.userId) || null,
       }
       const existing = await req.payload.find({
         collection: 'ebay-accounts',
