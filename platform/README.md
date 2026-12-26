@@ -48,11 +48,26 @@ CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int tests, bu
 
 ## Deploy
 
-Vercel builds production from `main`: a merge to `main` goes live. Every build runs `build:deploy`: migrations → seed → build.
+| | Test site | Main site |
+|---|---|---|
+| Branch | `staging` | `main` |
+| Vercel project | its own (test) | `mila-pilot` |
+| Database and photos | its own Supabase project | the live Supabase project |
+| `SITE_STAGE` | `test` | `pilot`, then `production` |
+
+1. Work in a feature branch, open a PR to `main`.
+2. Merge the feature branch into `staging` and push: the test site is updated. Alex checks it there.
+3. After Alex's OK merge the PR to `main`: it goes live. Never merge `staging` into `main` or into a feature branch: it can hold work that was not approved.
+
+`staging` is disposable. When it holds rejected work or conflicts, recreate it from `main` plus the branches being checked.
+A rejected migration stays in the test database: then empty that database (test project only) and redeploy, the seed fills it again.
+Never give the test site the live `DATABASE_URL`, `S3_*` or eBay production keys, and do not copy customer requests to it.
+
+Every build, on both sites, runs `build:deploy`: migrations → seed → build.
 
 Preview builds of other branches are off (Settings → Build and Deployment → Ignored Build Step → *Only build production*):
 Preview and Production share `DATABASE_URL` and `S3_*`, so a migration from a branch would change the live database before the merge.
-Turn them back on only together with a separate database and storage for Preview.
+Turn them back on only together with a separate database and storage for Preview. The test site does not need them.
 
 ## First setup (free plans, about 10 minutes)
 
@@ -84,6 +99,14 @@ so only two accounts are needed: Supabase and Vercel. In production, photos can 
 In the pilot: `noindex`, a red "Pilot" banner, emails and SMS go to the log (no own domain and no 10DLC yet).
 Supabase Free pauses after a week without requests and makes no backups.
 Vercel Hobby is for non-commercial use only: showing the pilot to the owner is fine, taking customers is not.
+
+**Test site.** The same steps with their own database, storage and keys, and these differences:
+- Supabase: a new project in its own Free organization (in a paid organization a second project is billed). New bucket `media`, new S3 keys.
+- Vercel: a second project from the same repository. Production Branch: `staging`. `SITE_STAGE=test`, a new `PAYLOAD_SECRET`, `SITE_URL` = the address of the test project.
+- Leave eBay, Resend, Twilio and Turnstile variables empty.
+- Set `SEED_ADMIN_*` before the first build: while there is no admin, anyone who opens `/admin` can create one.
+- Vercel first builds `main`. Switch the Production Branch to `staging`, then Redeploy or push to `staging`.
+- Check that it is not the live database: the site and `/admin` show a yellow "Test site" bar, and Parts has only `MA-R01`…`MA-R09`.
 
 ## Importing a batch of parts (folder + xlsx)
 

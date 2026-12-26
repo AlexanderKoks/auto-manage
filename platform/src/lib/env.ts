@@ -10,8 +10,9 @@ const schema = z.object({
   SITE_URL: z.string().url().default('http://localhost:3000'),
   DATABASE_URL: z.string().min(1),
   PAYLOAD_SECRET: z.string().min(16),
-  // "pilot" = noindex + test banner; "production" = indexable.
-  SITE_STAGE: z.enum(['pilot', 'production']).default('pilot'),
+  // "test" = the test site (staging branch, own database): noindex + "Test site" bar, also in the admin.
+  // "pilot" = the main site before launch: noindex + pilot banner. "production" = open to customers and indexable.
+  SITE_STAGE: z.enum(['test', 'pilot', 'production']).default('pilot'),
 
   // S3-compatible storage (Cloudflare R2 in the pilot and production). Empty = local disk (dev only).
   S3_BUCKET: z.string().optional(),
@@ -58,7 +59,9 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   SITE_URL: parsed.data.SITE_URL.replace(/\/$/, ''),
+  isTest: parsed.data.SITE_STAGE === 'test',
   isPilot: parsed.data.SITE_STAGE === 'pilot',
+  isIndexable: parsed.data.SITE_STAGE === 'production',
   hasS3: Boolean(parsed.data.S3_BUCKET && parsed.data.S3_ACCESS_KEY_ID),
 }
 

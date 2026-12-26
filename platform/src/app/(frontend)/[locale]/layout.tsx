@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(env.SITE_URL),
     title: { default: 'Mila Auto · Auto repair & used parts in Dallas', template: '%s · Mila Auto' },
     description: 'Auto repair, diagnostics, body work and quality used OEM parts in Dallas, TX.',
-    robots: env.isPilot ? { index: false, follow: false } : undefined,
+    robots: env.isIndexable ? undefined : { index: false, follow: false },
     alternates: {
       canonical: localePath(l, '/'),
       languages: Object.fromEntries(LOCALES.map((x) => [x, localePath(x, '/')])),
@@ -63,6 +63,7 @@ export default async function LocaleLayout({
           Skip to content
         </a>
         {env.isPilot && <div className="pilot">{t.pilotBanner}</div>}
+        {env.isTest && <div className="pilot test">{t.testBanner}</div>}
         {children}
         <Footer t={t} s={settings} locale={locale} />
         {/* Mobile: call and route always in reach */}

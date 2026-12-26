@@ -22,11 +22,13 @@ Run `dev`, tests and `migrate` only with a local `DATABASE_URL`. Check the host 
 ## Migrations
 - Change the schema only with `npm run migrate:create <name>`. Commit the `.ts`, the `.json` and `src/migrations/index.ts`, plus the regenerated `payload-types.ts` (`npm run generate:types`).
 - Never edit a migration that has been pushed: add a new one.
-- Every Vercel build runs migrations and the seed on the live database. Vercel therefore builds only `main`: Preview builds are off (Settings → Build and Deployment → Ignored Build Step). Do not turn them on until Preview has its own database and storage.
+- Every Vercel build runs migrations and the seed on the live database. The live Vercel project therefore builds only `main`: Preview builds are off (Settings → Build and Deployment → Ignored Build Step). Do not turn them on until Preview has its own database and storage.
 - Keep migrations backward compatible: the old code keeps serving the live site while the new build runs. Add first; drop or rename columns in a later PR, after the new code is live.
 
 ## Deploy
-- Work in a branch and open a PR. There is no preview link: put screenshots of visible changes in the PR. Merging to `main` deploys to production.
+- Two sites: `staging` builds the test site (own Vercel project and database), `main` builds the live one. Setup and flow: `platform/README.md`, "Deploy".
+- Work in a branch and open a PR to `main`, with screenshots of visible changes. New features and migrations go to `staging` first, and Alex checks them on the test site. Merging to `main` deploys to production.
+- Never merge `staging` into `main`: merge the feature branch.
 - Merge only with Alex's OK for that PR. Exception agreed on 2026-12-21: a small, checked fix may go live without asking. A migration, a new feature, or a change to env, dependencies or access rules is never small.
 - After the deploy, open the changed page on the live site and check it.
 

@@ -29,9 +29,10 @@ export default buildConfig({
   serverURL: env.SITE_URL,
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · Mila Auto Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
+    meta: { titleSuffix: env.isTest ? ' · TEST · Mila Auto Admin' : ' · Mila Auto Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
     importMap: { baseDir: path.resolve(dirname) },
     components: {
+      header: ['/components/admin/TestSiteBar#TestSiteBar'],
       beforeDashboard: ['/components/admin/Attention#Attention'],
     },
   },
