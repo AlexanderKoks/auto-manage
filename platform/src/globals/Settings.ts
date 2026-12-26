@@ -42,7 +42,7 @@ export const Settings: GlobalConfig = {
         {
           label: 'Company',
           description:
-            'Entered once, used everywhere: header, footer, contact block, booking and Google business data.',
+            'Entered once, used everywhere: header, footer, contact block and Google business data.',
           fields: [
             {
               name: 'contactsConfirmed',
@@ -54,7 +54,7 @@ export const Settings: GlobalConfig = {
                   'Off: the site shows placeholders, (214) [000-0000] and [hours], with no call links. Turn on only after the owner confirms the phone and hours below.',
               },
             },
-            { name: 'businessName', type: 'text', defaultValue: 'Mila Auto Group' },
+            { name: 'businessName', type: 'text', defaultValue: 'Mila Auto' },
             {
               name: 'phone',
               type: 'text',
@@ -106,8 +106,10 @@ export const Settings: GlobalConfig = {
           ],
         },
         {
+          // Online booking is off (2026-12-26). The rules stay in the database, see platform/README.md.
           label: 'Booking',
-          description: 'How many cars the site can book on /book. Holidays and busy days: Inbox → Closed days & limits.',
+          admin: { condition: () => false },
+          description: 'How many cars can be booked. Holidays and busy days: Closed days & limits.',
           fields: [
             {
               type: 'row',

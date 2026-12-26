@@ -1,6 +1,6 @@
-# mila-auto-site: Mila Auto Group (Dallas, TX)
+# mila-auto-site: Mila Auto (Dallas, TX)
 
-Website and admin for Mila Auto Group: auto service and used parts. Car sales live on a separate site, https://milaautogroup.com, whose code is not here.
+Website and admin for Mila Auto: auto service and used parts. Car sales live on a separate site, https://milaautogroup.com, whose code is not here.
 
 ## What is where
 | Folder | What | State |

@@ -41,7 +41,7 @@ async function run() {
   if (!current.phone) await payload.updateGlobal({
     slug: 'settings',
     data: {
-      businessName: 'Mila Auto Group',
+      businessName: 'Mila Auto',
       phone: '(469) 587-7645',
       hours: [
         { days: 'Mon–Fri', open: '09:00', close: '18:00' },

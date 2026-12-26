@@ -1,12 +1,14 @@
 import type { Setting } from '@/payload-types'
 import { env } from '@/lib/env'
+import { LEGAL_NAME } from '@/lib/company'
 
 /** AutoRepair + AutoPartsStore markup (vehicle listing rich results were retired by Google in 2025). */
 export function BusinessJsonLd({ s }: { s: Setting }) {
   const data = {
     '@context': 'https://schema.org',
     '@type': ['AutoRepair', 'AutoPartsStore'],
-    name: s.businessName ?? 'Mila Auto Group',
+    name: s.businessName ?? 'Mila Auto',
+    legalName: LEGAL_NAME,
     url: env.SITE_URL,
     logo: `${env.SITE_URL}/brand/icon-512.png`,
     image: `${env.SITE_URL}/brand/icon-512.png`,

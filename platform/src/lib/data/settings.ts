@@ -36,6 +36,8 @@ export const getContacts = cache(async (locale: Locale) => {
   return { live, phone, tel: live && digits.length >= 10 ? `tel:+1${digits.slice(-10)}` : null, hours }
 })
 
+export type Contacts = Awaited<ReturnType<typeof getContacts>>
+
 /** Wheel centres are the hub centres (rotation axis), in % of the image; rimD is the spinning disc, % of width. */
 export type HeroCar = { src: string; ratio: number; rearX: number; rearY: number; frontX: number; frontY: number; rimD: number; rearRim?: string; frontRim?: string }
 

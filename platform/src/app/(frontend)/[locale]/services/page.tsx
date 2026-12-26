@@ -5,6 +5,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { getServicesDict } from '@/i18n/services'
 import { listServices } from '@/lib/data/services'
 import { getContacts } from '@/lib/data/settings'
+import { CallButton } from '@/components/CallButton'
 import { Header } from '@/components/Header'
 import { Crumbs } from '@/components/Crumbs'
 import { serviceTime } from '@/components/ServiceCard'
@@ -29,7 +30,6 @@ export default async function ServicesPage({ params, searchParams }: P) {
   const all = await listServices(locale)
   const shown = cat ? all.filter((s) => (s.category ?? 'repair') === cat) : all
   const base = localePath(locale, '/services')
-  const book = localePath(locale, '/book')
   const tabs: { key: Cat | null; label: string; n: number }[] = [
     { key: null, label: d.all, n: all.length },
     ...CATS.map((c) => ({ key: c, label: d.cats[c], n: all.filter((s) => (s.category ?? 'repair') === c).length })).filter((x) => x.n > 0),
@@ -105,11 +105,8 @@ export default async function ServicesPage({ params, searchParams }: P) {
                       <div className="buy">
                         <span className={priced ? 'price' : 'price q'}>{priced ? `${t.services.from} $${s.priceFrom}` : t.services.quote}</span>
                         <span className="acts">
-                          <Link className="lnk" href={href}>
+                          <Link className="mini" href={href}>
                             {d.details}
-                          </Link>
-                          <Link className="mini" href={`${book}?service=${s.id}`}>
-                            + {priced ? d.book : d.ask}
                           </Link>
                         </span>
                       </div>
@@ -123,9 +120,7 @@ export default async function ServicesPage({ params, searchParams }: P) {
                 <h2>{d.unsureTitle}</h2>
                 <p>{d.unsureLead}</p>
               </div>
-              <span className="btn btn-call">
-                {d.call} {c.phone}
-              </span>
+              <CallButton c={c} label={d.call} />
             </div>
           </div>
         </section>
@@ -148,14 +143,11 @@ export default async function ServicesPage({ params, searchParams }: P) {
         <section className="cta-band">
           <div className="wrap">
             <div>
-              <h2>{d.bookTitle}</h2>
-              <p>{d.bookLead}</p>
+              <h2>{d.callTitle}</h2>
+              <p>{d.callLead}</p>
             </div>
             <div className="btn-row">
-              <Link className="btn btn-red" href={book}>
-                {t.nav.book}
-              </Link>
-              <span className="btn btn-call">{d.call}</span>
+              <CallButton c={c} label={d.call} />
             </div>
           </div>
         </section>

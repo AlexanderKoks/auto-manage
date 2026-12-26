@@ -29,12 +29,10 @@ export default buildConfig({
   serverURL: env.SITE_URL,
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · Mila Auto Group Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
+    meta: { titleSuffix: ' · Mila Auto Admin', icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }] },
     importMap: { baseDir: path.resolve(dirname) },
     components: {
       beforeDashboard: ['/components/admin/Attention#Attention'],
-      beforeNavLinks: ['/components/admin/ScheduleLink#ScheduleLink'],
-      views: { schedule: { Component: '/components/admin/Schedule#Schedule', path: '/schedule', meta: { title: 'Schedule' } } },
     },
   },
   // Order = admin menu order: Inbox, Stock, Website, System (Company settings follow as a global).

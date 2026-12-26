@@ -8,6 +8,7 @@ import { getServicesDict } from '@/i18n/services'
 import { getService, listServices } from '@/lib/data/services'
 import type { Media } from '@/payload-types'
 import { getContacts } from '@/lib/data/settings'
+import { CallButton } from '@/components/CallButton'
 import { Header } from '@/components/Header'
 import { Crumbs } from '@/components/Crumbs'
 import { ServiceCard, serviceTime } from '@/components/ServiceCard'
@@ -32,8 +33,6 @@ export default async function ServicePage({ params }: P) {
   const price = s.priceFrom != null ? `$${s.priceFrom}` : null
   const priceText = price ? `${t.services.from} ${price}` : t.services.quote
   const time = serviceTime(s, t.services.minutes, d.afterInspection)
-  const book = `${localePath(locale, '/book')}?service=${s.id}`
-  const cta = price ? d.bookThis : d.askQuote
   const img = typeof s.image === 'object' && s.image ? (s.image as Media) : null
   const faq = s.faq?.length ? s.faq.map((f) => ({ q: f.q, a: f.a })) : d.faq
   const related = all.filter((x) => x.id !== s.id).slice(0, 3)
@@ -66,12 +65,7 @@ export default async function ServicePage({ params }: P) {
                 </div>
               </dl>
               <div className="btn-row">
-                <Link className="btn btn-red" href={book}>
-                  {cta}
-                </Link>
-                <span className="btn btn-call">
-                  {d.call} {c.phone}
-                </span>
+                <CallButton c={c} label={d.call} />
               </div>
             </div>
             {img?.url ? (
@@ -154,17 +148,8 @@ export default async function ServicePage({ params }: P) {
                   <span>{d.warranty}</span>
                   <span>{d.warrantyLong}</span>
                 </li>
-                <li>
-                  <span>{d.nextSlot}</span>
-                  <span>{d.nextSlotVal}</span>
-                </li>
               </ul>
-              <Link className="btn btn-red" href={book}>
-                {cta}
-              </Link>
-              <p className="or">
-                {d.orCall} {c.phone}
-              </p>
+              <CallButton c={c} label={d.call} />
               <p className="small">{d.note}</p>
             </aside>
           </div>

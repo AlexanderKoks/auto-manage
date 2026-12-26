@@ -7,6 +7,7 @@ export const BookingExceptions: CollectionConfig = {
   slug: 'booking-exceptions',
   labels: { singular: 'Closed day or limit', plural: 'Closed days & limits' },
   admin: {
+    hidden: true, // online booking is off (2026-12-26), see platform/README.md
     group: 'Inbox',
     useAsTitle: 'note',
     defaultColumns: ['from', 'to', 'maxCars', 'note'],

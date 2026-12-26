@@ -1,4 +1,4 @@
-# Mila Auto Group: platform (pilot)
+# Mila Auto: platform (pilot)
 
 Auto service and parts website plus admin in one project: **Next.js 16 + Payload CMS 3 + Postgres + S3** (in the pilot, the database and photos are in Supabase).
 Live pilot: https://mila-pilot-taupe.vercel.app, admin at `/admin`.
@@ -9,13 +9,13 @@ All site content and data are in English; ES/RU are translations (Payload locali
 
 | Path | What |
 |---|---|
-| `src/collections/` | Services, Parts (+fitments), Vehicles (donor cars, staff only), Bookings, Leads, Media, Users (staff) |
-| `src/globals/Settings.ts` | phone, address, hours, booking rules |
+| `src/collections/` | Services, Parts (+fitments), Vehicles (donor cars, staff only), Leads, Media, Users (staff), Bookings (not in use, hidden) |
+| `src/globals/Settings.ts` | phone, address, hours |
 | `src/access/roles.ts` | roles: owner, admin, parts-editor, service-advisor, content-editor |
 | `src/lib/env.ts` | **all configuration**: environment variables are validated at startup |
 | `src/lib/data/*` | the only data access layer for pages |
 | `src/lib/email.ts`, `sms.ts`, `security.ts` | email/SMS providers and form protection behind one interface |
-| `src/app/(frontend)/[locale]/` | site: home, services, parts (search/filters), part page + question form, booking |
+| `src/app/(frontend)/[locale]/` | site: home, services, parts (search/filters), part page + question form |
 | `src/proxy.ts` | languages: EN without a prefix, `/es`, `/ru`; `/en/...` → 301 |
 | `src/migrations/` | database schema migrations (the only way to change the schema in production) |
 | `src/seed/`, `seed-data/` | pilot test data: admin, services in EN/ES/RU, 9 real parts with photos |
@@ -34,14 +34,14 @@ npm run dev                   # http://localhost:3000, admin at /admin
 Local Postgres: `docker compose up db` or any Postgres 16.
 
 **For `dev` and tests, `DATABASE_URL` in `.env` must be local.** `npm run dev` changes the database schema by itself unless `PAYLOAD_DB_PUSH=false` is set,
-and `test:int` and `test:e2e` create records, change booking settings and add a test admin.
+and `test:int` and `test:e2e` create records, change booking rules and add a test admin.
 
 ## Checks
 
 ```bash
 npm run typecheck && npm run lint
 npm run test:int              # access rules: only Ready/Listed are public, without internal fields
-npm run test:e2e              # languages, /en redirect, booking form (needs a running site)
+npm run test:e2e              # languages, redirects, call buttons (needs a running site)
 ```
 
 CI: `.github/workflows/platform-ci.yml` (typecheck, lint, migrate, int tests, build).
@@ -181,10 +181,12 @@ the database is plain Postgres, files are any S3. The code does not change, only
 - Customer accounts (Google/Apple) are phase 2, in a separate table, not through Payload Users.
 - Selling parts: for now a "Buy on eBay" button + a request form; cart and payment are still to be decided.
 
-## Service booking
-- Rules: Company settings → Booking (opening hours and number of cars for each weekday, minimum hours before a booking, how many days ahead).
-- Holidays and days with a different limit: Inbox → Closed days & limits. Week view: Schedule (`/admin/schedule`).
-- Phone calls and walk-ins are entered there too, with the New booking button: the site hides the taken slot at once.
-- Slot calculation: `src/lib/booking/availability.ts` (pure functions). Check on every save: `src/lib/booking/guard.ts`; it locks the day inside a transaction, so two people cannot take the same slot.
-- Times are stored in UTC, rules are applied in Dallas time (`src/lib/booking/time.ts`).
+## Service booking (off)
+Removed from the site and the admin on 2026-12-26: the shop does not take online bookings. Customers call; `CallButton` is the main action on every page, and `/book` redirects to `/services` (307).
+
+Kept, so it can come back without losing data:
+- Tables and collections `bookings`, `booking-exceptions` (hidden in the admin), the booking fields in Company settings and Services (hidden tab and row).
+- The rules and their tests: `src/lib/booking/`. `time.ts` is also used by the eBay schedule. Times are stored in UTC, rules are applied in Dallas time.
+
+To bring it back, take the page, the form and the Schedule view from git history before this change (`git log -- platform/src/components/BookingForm.tsx`), then unhide the collections, the settings tab and the service fields.
 - The columns `preferred_date`, `time_slot` (bookings) and `time_slots` (settings) are no longer used. A later migration can drop them after the rollout.

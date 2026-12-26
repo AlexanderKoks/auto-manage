@@ -50,6 +50,7 @@ export const Services: CollectionConfig = {
     },
     {
       type: 'row',
+      admin: { condition: () => false }, // online booking is off (2026-12-26), see platform/README.md
       fields: [
         {
           name: 'bookingMode',
