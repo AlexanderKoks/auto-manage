@@ -516,3 +516,55 @@ html[data-theme=light]{color-scheme:light}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .home .steps .n{-webkit-text-stroke-color:#000}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .home .review blockquote{color:#000}
 :is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .home .more,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .home .score b,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .home .svc-card .go,:is(.light,.pg):where(html:not([data-theme=dark]) .light,html[data-theme=light] .pg) .home .facts dd{color:#000}
+
+/* Interactive 3D shop on the services page (components/service-shop). Always dark, in both themes. */
+:is(.shop,.light .shop){position:relative;height:clamp(560px,calc(100svh - 150px),800px);padding:0;overflow:hidden;background:#0b0b0d;color:#fff;isolation:isolate;scroll-margin-top:94px;outline-offset:-3px}
+.shop canvas,.shop-poster{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shop canvas{touch-action:pan-y;opacity:0;transition:opacity .4s}
+.shop.ready canvas{opacity:1}
+.shop-poster{object-fit:cover}
+.shop.idle canvas,.shop.off canvas{pointer-events:none}
+.shop-top{position:absolute;inset:0 0 auto;z-index:2;padding:28px max(24px,calc((100% - var(--max))/2 + 24px)) 50px;pointer-events:none;background:linear-gradient(rgb(11 11 13 / .85),transparent)}
+.shop .shop-top h2{color:#fff;margin:0 0 10px;font-size:clamp(1.7rem,3vw,2.6rem)}
+.shop-top p{margin:0;color:#e2e2e6;line-height:1.4}
+.shop-top .touch{display:none}
+@media (hover:none){.shop-top .mouse{display:none}.shop-top .touch{display:inline}}
+.shop-top nav{display:inline-flex;flex-wrap:wrap;background:rgb(11 11 13 / .88);pointer-events:auto}
+.shop-top nav button{position:relative;min-height:44px;padding:0 16px;border:0;background:none;color:#c4c4ca;font:600 .88rem/1 var(--font-head);cursor:pointer}
+.shop-top nav button+button::before{content:"/";position:absolute;left:-3px;color:var(--accent)}
+.shop-top nav button:is(:hover,[aria-current]){color:#fff}
+.shop-lines{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.shop-lines path{stroke:#fff;stroke-width:1.5}
+.shop-lines circle{fill:var(--accent);stroke:#fff;stroke-width:2}
+.shop-tag{position:absolute;left:0;top:0;z-index:2;visibility:hidden;min-height:44px;padding:7px 14px 7px 11px;border:0;border-left:4px solid var(--accent);background:rgb(11 11 13 / .88);color:#fff;font:600 .92rem/1.25 var(--font-head);text-align:left;white-space:nowrap;cursor:pointer}
+.shop-tag small{display:block;font:400 .82rem/1.3 var(--font);color:#dcdce0}
+.shop-tag:hover,.shop-tag.on{background:var(--accent)}
+.shop-foot{position:absolute;inset:auto 0 0;z-index:2;padding:44px max(24px,calc((100% - var(--max))/2 + 24px)) 22px;background:linear-gradient(transparent,#0b0b0d 70%);pointer-events:none}
+.shop-foot p{margin:0 0 10px;font:600 .95rem/1.2 var(--font-head)}
+.shop-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+.shop-chips button{flex:none;min-height:46px;padding:0 17px;border:0;background:#2d2d32;color:#fff;font:500 .92rem/1 var(--font-head);cursor:pointer;transition:background var(--ease)}
+.shop-chips button:hover{background:var(--accent)}
+.shop-chips button:focus-visible{outline-offset:-3px;outline-color:#fff}
+.shop-panel{position:absolute;inset:0 0 0 auto;z-index:3;width:min(420px,42%);background:#fff;color:#4c4c50;overflow:hidden;transform:translateX(102%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.7,.2,1),visibility .45s}
+.shop-panel.open{transform:none;visibility:visible}
+.shop-panel .in{height:100%;overflow:auto;padding:34px 32px 28px}
+.shop .shop-panel h3{min-height:40px;color:#000;font-size:1.7rem;line-height:1.08;margin:0 56px 10px 0;overflow-wrap:break-word}
+.shop-panel p{margin:0;line-height:1.5}
+.shop-panel dl{display:flex;flex-wrap:wrap;gap:12px 28px;margin:20px 0}
+.shop-panel dl div{display:flex;flex-direction:column-reverse}
+.shop-panel dt{font-size:.86rem;line-height:1.4}
+.shop-panel dd{margin:0;color:#000;font:600 1.35rem/1.15 var(--font-head)}
+.light .shop-panel .btn{width:100%;justify-content:center;padding:2px 16px 0;color:#fff;text-decoration:none}
+.shop-panel h4{margin:22px 0 6px;color:#000;font:600 1rem/1.2 var(--font-head)}
+.shop-panel ul{margin:0;padding-left:20px;line-height:1.6}
+.shop-panel li::marker{color:var(--accent)}
+.shop-panel a:not(.btn){display:inline-block;margin-top:20px;padding:10px 0;color:#000;font:600 .95rem/1.2 var(--font-head)}
+.shop-panel .x{position:absolute;right:16px;top:16px;width:48px;height:48px;border:0;background:#f0f0f1;color:#000;font-size:1.6rem;line-height:1;cursor:pointer}
+@media (max-width:699px){
+  :is(.shop,.light .shop){height:clamp(540px,calc(100svh - 170px),700px);scroll-margin-top:64px}
+  .shop-top,.shop-foot{padding-left:16px;padding-right:16px}.shop-top{padding-top:18px}.shop-foot{padding-bottom:16px}
+  .shop-top nav button{padding:0 9px;font-size:.8rem;white-space:nowrap}
+  .shop-tag{font-size:.86rem}.shop-tag small{display:none}
+  .shop-panel{inset:auto 0 0;width:auto;height:56%;transform:translateY(102%)}
+  .shop-panel .in{padding:20px 18px}.shop .shop-panel h3{font-size:1.4rem}.shop-panel dl{margin:12px 0 14px}.shop-panel dd{font-size:1.15rem}
+}

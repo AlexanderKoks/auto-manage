@@ -181,6 +181,22 @@ the database is plain Postgres, files are any S3. The code does not change, only
 - Customer accounts (Google/Apple) are phase 2, in a separate table, not through Payload Users.
 - Selling parts: for now a "Buy on eBay" button + a request form; cart and payment are still to be decided.
 
+## Interactive 3D shop (services page)
+
+`src/components/service-shop/`: the shop from the inside. Point at a bay, click, and the camera flies to the hood, the wheel or the paint booth.
+
+| File | What |
+|---|---|
+| `nodes.ts` | the path shop → bay → service, which service each point opens, symptom shortcuts |
+| `models.ts` | cars, engine, lift, tools: all drawn in code, no downloaded models |
+| `scene.ts` | room, light, cameras, animations (three.js, loaded only when the section is near the screen) |
+| `ServiceShop.tsx` | labels, buttons, service panel. Texts of the shop: `src/i18n/shop.ts` |
+
+- Title, price, time and lists come from Services in `/admin`. An unpublished service disappears from the shop too.
+- A new service shows in the list at once. To put it into the shop, follow the steps at the top of `nodes.ts`.
+- Links straight to a service in the shop: `/services#shop-brakes` (names in `POINTS`).
+- Without WebGL the picture `public/img/shop/poster*.webp` stays, with the buttons. After a visible change of the shop, make the pictures again from a screenshot of the canvas.
+
 ## Service booking (off)
 Removed from the site and the admin on 2026-12-26: the shop does not take online bookings. Customers call; `CallButton` is the main action on every page, and `/book` redirects to `/services` (307).
 

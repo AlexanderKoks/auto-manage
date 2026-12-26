@@ -35,3 +35,31 @@ test('call buttons follow "Show real contacts"', async ({ page }) => {
     else await expect(a).not.toHaveAttribute('href')
   }
 })
+
+test('3D shop leads from the shop to a service and back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }) // the camera jumps instead of flying
+  await page.goto(BASE + '/services')
+  const shop = page.locator('.shop')
+  await expect(shop).toHaveClass(/ready/, { timeout: 30_000 })
+  await shop.locator('.shop-tag', { hasText: 'Under the hood' }).click()
+  await shop.locator('.shop-tag', { hasText: 'Oil & filter' }).click()
+  await expect(shop.locator('.shop-panel h3')).toHaveText('Oil change & maintenance')
+  await expect(shop.locator('.shop-panel a.call')).toBeVisible()
+  await expect(shop.locator('.shop-panel a', { hasText: 'Full details' })).toHaveAttribute('href', '/services/oil-change')
+  await page.keyboard.press('Escape')
+  await expect(shop.locator('.shop-panel')).not.toHaveClass(/open/)
+  await shop.locator('.shop-chips button', { hasText: 'Squealing brakes' }).click()
+  await expect(shop.locator('.shop-panel h3')).toHaveText('Brakes')
+  await expect(page).toHaveURL(/#shop-brakes$/)
+})
+
+test('services stay reachable without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null
+  })
+  await page.goto(BASE + '/services')
+  await expect(page.locator('.shop')).toHaveClass(/off/, { timeout: 30_000 })
+  await page.locator('.shop-chips button', { hasText: 'A/C blows warm' }).click()
+  await expect(page.locator('.shop-panel h3')).toHaveText('A/C repair')
+  await expect(page.locator('.svc-rows > li')).toHaveCount(6)
+})
