@@ -30,6 +30,13 @@ const schema = z.object({
   // Bot protection. Empty = disabled (honeypot + rate limit still active).
   TURNSTILE_SECRET_KEY: z.string().optional(),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
+
+  // eBay API. Verification token for Marketplace Account Deletion (32-80 chars: letters, digits, _ and -),
+  // entered both here and on developer.ebay.com → Alerts & Notifications. Empty = endpoint answers 400.
+  EBAY_VERIFICATION_TOKEN: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{32,80}$/, '32-80 characters: letters, digits, _ and -')
+    .optional(),
 })
 
 const parsed = schema.safeParse(process.env)
