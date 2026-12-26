@@ -105,7 +105,9 @@ Vercel Hobby is for non-commercial use only: showing the pilot to the owner is f
 - Vercel: a second project from the same repository. Production Branch: `staging`. `SITE_STAGE=test`, a new `PAYLOAD_SECRET`, `SITE_URL` = the address of the test project.
 - Leave eBay, Resend, Twilio and Turnstile variables empty.
 - Set `SEED_ADMIN_*` before the first build: while there is no admin, anyone who opens `/admin` can create one.
-- Vercel first builds `main`. Switch the Production Branch to `staging`, then Redeploy or push to `staging`.
+- Vercel first builds `main`. After the import switch the Production Branch to `staging` and push to `staging`: Redeploy would build `main` again.
+- Set Ignored Build Step to *Only build production* here too. Otherwise every branch builds against the test database at the same time.
+- Variables can be imported from a file (Environment Variables → Import .env). `SITE_URL` needs `https://`. Use only letters and digits in the database password, or percent-encode it in `DATABASE_URL`.
 - Check that it is not the live database: the site and `/admin` show a yellow "Test site" bar, and Parts has only `MA-R01`…`MA-R09`.
 
 ## Importing a batch of parts (folder + xlsx)
